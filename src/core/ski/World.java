@@ -12,7 +12,7 @@ public final class World extends Hill {
   static float[] floats(ByteBuffer b,int n){ float[] f=new float[n]; for(int i=0;i<n;i++) f[i]=b.getFloat(); return f; }
   public static synchronized Data data(){ if(D!=null) return D; Data d=new Data(); ByteBuffer b=Res.buf("spindl.bin"); b.getInt(); d.x0=b.getFloat();d.z0=b.getFloat();d.gs=b.getFloat();d.ms=b.getFloat(); d.gw=b.getInt();d.gh=b.getInt();d.mw=b.getInt();d.mh=b.getInt(); d.g=grid(b,d.gw,d.gh,.05f); d.tree=new byte[d.mw*d.mh];b.get(d.tree);d.misc=new byte[d.mw*d.mh];b.get(d.misc);
     d.wx=b.getFloat();d.wz=b.getFloat();d.ws=b.getFloat();d.ww=b.getInt();d.wh=b.getInt(); d.wide=grid(b,d.ww,d.wh,.2f); int n=b.getInt(); d.runs=new Run[n]; for(int i=0;i<n;i++){ Run r=d.runs[i]=new Run(); r.no=str(b);r.name=str(b);r.col=b.get();r.grp=b.get();r.road=b.get()!=0;r.pubLen=b.getFloat();r.pubDrop=b.getFloat();r.len3=b.getFloat();int k=b.getInt(); r.x=floats(b,k);r.z=floats(b,k);r.y=floats(b,k);r.w=floats(b,k); }
-    n=b.getInt(); d.lifts=new Lift[n]; for(int i=0;i<n;i++){ Lift l=d.lifts[i]=new Lift(); l.name=str(b);l.kind=b.get();l.seats=b.get();l.ax=b.getFloat();l.az=b.getFloat();l.bx=b.getFloat();l.bz=b.getFloat(); } n=b.getInt(); d.houses=floats(b,n*6); return D=d; }
+    n=b.getInt(); d.lifts=new Lift[n]; for(int i=0;i<n;i++){ Lift l=d.lifts[i]=new Lift(); l.name=str(b);l.kind=b.get();l.seats=b.get();l.ax=b.getFloat();l.az=b.getFloat();l.bx=b.getFloat();l.bz=b.getFloat(); } n=b.getInt(); d.houses=floats(b,n*7); return D=d; }
   // ---- ground
   static float cr(float a,float b,float c,float d,float t){ return b+.5f*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))); }
   static float sample(float[] g,int w,int h,float u,float v){ u=U.cl(u,0,w-1.001f);v=U.cl(v,0,h-1.001f); int i=(int)u,j=(int)v; u-=i;v-=j; int i0=Math.max(i-1,0),i2=Math.min(i+1,w-1),i3=Math.min(i+2,w-1),j0=Math.max(j-1,0)*w,j2=Math.min(j+1,h-1)*w,j3=Math.min(j+2,h-1)*w; j*=w; return cr(cr(g[j0+i0],g[j0+i],g[j0+i2],g[j0+i3],u),cr(g[j+i0],g[j+i],g[j+i2],g[j+i3],u),cr(g[j2+i0],g[j2+i],g[j2+i2],g[j2+i3],u),cr(g[j3+i0],g[j3+i],g[j3+i2],g[j3+i3],u),v); }
@@ -28,7 +28,7 @@ public final class World extends Hill {
     first=PRE; ps[first]=0; for(int i=first+1;i<np;i++) ps[i]=ps[i-1]+(float)Math.hypot(px[i]-px[i-1],pz[i]-pz[i-1]); for(int i=first-1;i>=0;i--) ps[i]=ps[i+1]-(float)Math.hypot(px[i]-px[i+1],pz[i]-pz[i+1]); len=(int)ps[first+n-1];
     float prev=0; for(int i=0;i<np;i++){ int a=Math.max(0,i-2),b=Math.min(np-1,i+3); float h=(float)Math.atan2(px[b]-px[a],-(pz[b]-pz[a])); if(i>0) h=prev+U.wrap(h-prev); pd[i]=h; prev=h; }
     float[] q=pd.clone(); for(int i=0;i<np;i++){ float t=0,w=0; for(int e=-3;e<=3;e++){ int o=i+e; if(o<0||o>=np) continue; t+=q[o];w++; } pd[i]=t/w; }
-    gateGap=run.road?44:level==0?36:level==1?33:34; build(); gatesAlong(); forest(); }
+    gateGap=run.road?44:level==0?36:level==1?33:34; build(); gatesAlong(); forest(); town=Town.build(this); woods=Forest.far(this); }  public Town town; public Forest.Far woods;
   int idx(float s){ int i=(int)((s-ps[0])/((ps[np-1]-ps[0])/(np-1))); i=i<0?0:i>np-2?np-2:i; while(i<np-2&&ps[i+1]<=s) i++; while(i>0&&ps[i]>s) i--; return i; }
   float lerp(float[] a,float s){ int i=idx(s); return U.mix(a[i],a[i+1],U.c01((s-ps[i])/(ps[i+1]-ps[i]))); }
   public float hw(float s){ return lerp(pw,s); } public float cx(float s){ return lerp(px,s); } public float cz(float s){ return lerp(pz,s); } public float dir(float s){ return lerp(pd,s); }

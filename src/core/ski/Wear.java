@@ -1,0 +1,15 @@
+package ski;
+import java.nio.*; import java.util.*;
+/** The skied-out snow: a repeating 22 m picture of old ski tracks, skid marks and clods. red, green: slope of the surface, blue: height, alpha: clods. */
+public final class Wear {
+  static final int N=1024; static final float SIZE=22, PX=SIZE/N;
+  static void add(float[] h,float x,float y,float v){ int i=(int)Math.floor(x),j=(int)Math.floor(y); float u=x-i,w=y-j; i&=N-1;j&=N-1; int k=(i+1)&(N-1),l=(j+1)&(N-1); h[j*N+i]+=v*(1-u)*(1-w);h[j*N+k]+=v*u*(1-w);h[l*N+i]+=v*(1-u)*w;h[l*N+k]+=v*u*w; }
+  static ByteBuffer paint(){ float[] h=new float[N*N]; Random r=new Random(12); float st=.8f;
+    for(int p=0;p<34;p++){ float x=r.nextFloat()*N,y=r.nextFloat()*N, base=1.5708f+(r.nextFloat()-.5f)*1.2f, amp=.35f+.95f*r.nextFloat(), wl=(7+16*r.nextFloat())/PX, ph=r.nextFloat()*6.28f; boolean skid=r.nextFloat()<.42f; float dep=(.010f+.022f*r.nextFloat())*(skid?.8f:1), gap=(.16f+.22f*r.nextFloat())/PX; int len=(int)((8+22*r.nextFloat())/PX/st); float fr=r.nextFloat()*100;
+      for(int i=0;i<len;i++){ float a=base+amp*U.sin(ph+i*st*6.2832f/wl), cs=U.cos(a),sn=U.sin(a); x+=cs*st;y+=sn*st; float t=i/(float)len, e=U.ss(0,.06f,t)*(1-U.ss(.94f,1,t)); float turn=U.cos(ph+i*st*6.2832f/wl);
+        if(!skid) for(int s=-1;s<=1;s+=2){ float ox=x-sn*gap*s*.5f,oy=y+cs*gap*s*.5f; float side=turn>0?1:-1, k=e*(.55f+.45f*Math.abs(turn))*(.8f+.4f*U.vn(i*.05f,fr)); for(float q=-5.5f;q<=5.5f;q+=.7f){ float d=q*PX, v=-dep*(float)Math.exp(-(d*d)/(.021f*.021f)) + dep*.75f*(float)Math.exp(-Math.pow((d-side*.062f)/.030f,2))*(.6f+.8f*U.vn(i*.16f,fr+s)); add(h,ox-sn*q,oy+cs*q,v*k*.7f*st); } }
+        else { float w=(.18f+.62f*Math.abs(turn))/PX, side=turn>0?1:-1, k=e*(.35f+.65f*Math.abs(turn)); for(float q=-w*.5f;q<=w*.5f;q+=.8f){ float d=q/w; float v=-dep*.45f*(1+1.1f*U.vn(q*.33f+fr,i*.004f)) + dep*1.9f*(float)Math.exp(-Math.pow((d*side-.46f)/.09f,2))*(.4f+1.2f*U.c01(.5f+U.vn(i*.11f,q*.3f+fr))); add(h,x-sn*q,y+cs*q,v*k*.8f*st); } } } }
+    float[] c=new float[N*N]; for(int p=0;p<5200;p++){ float x=r.nextFloat()*N,y=r.nextFloat()*N; if(U.vn(x*.012f+40,y*.012f)<.0f&&r.nextFloat()<.8f) continue; float s=(.012f+.038f*(float)Math.pow(r.nextFloat(),3.2f))/PX, e=.7f+.6f*r.nextFloat(); int R=(int)(s*1.5f)+2; for(int j=-R;j<=R;j++)for(int i=-R;i<=R;i++){ float d=(i*i/e+j*j*e)/(s*s); if(d<1){ int o=(((int)y+j)&(N-1))*N+(((int)x+i)&(N-1)); float v=(float)Math.sqrt(1-d)*s*PX*.8f; h[o]+=v; c[o]=1; } } }
+    ByteBuffer b=U.buf(N*N*4); for(int y=0;y<N;y++)for(int x=0;x<N;x++){ int o=y*N+x; float dx=(h[y*N+((x+1)&(N-1))]-h[y*N+((x-1)&(N-1))])/(2*PX),dy=(h[((y+1)&(N-1))*N+x]-h[((y-1)&(N-1))*N+x])/(2*PX); b.put(R.u8(.5f-dx*.55f)).put(R.u8(.5f-dy*.55f)).put(R.u8(.5f+h[o]*9)).put(R.u8(c[o])); } b.flip(); return b; }
+  static int make(){ int t=Gx.genTexture(); Gx.bindTexture(G.TEXTURE_2D,t); Gx.texImage2D(G.TEXTURE_2D,0,G.RGBA8,N,N,G.RGBA,G.UNSIGNED_BYTE,paint()); Gx.generateMipmap(G.TEXTURE_2D); R.par(G.LINEAR_MIPMAP_LINEAR,G.LINEAR,G.REPEAT); return t; }
+}

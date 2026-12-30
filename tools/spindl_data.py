@@ -153,6 +153,7 @@ for r in rows('infrastructure'):
     LF.append((kinds[t['aerialway']],(r.get('names') or {}).get('primary') or '',int(t.get('aerialway:occupancy') or 1),a,b)); print('lift',LF[-1][:3],round(math.dist(a,b)),'%.0f-%.0f'%(min(za,zb),max(za,zb)))
 # ---------------------------------------------------------------- buildings
 BL=[]
+hi2=np.where(bad|(top2<100),0,top2-raw2)
 for r in rows('building'):
     p=G(r)
     if p.geom_type!='Polygon' or p.area<30: continue
@@ -160,9 +161,15 @@ for r in rows('building'):
     if not(E0<m[0]<E1 and N0<m[1]<N1): continue
     u=c[1]-c[0]; v=c[2]-c[1]; a,b=np.hypot(*u),np.hypot(*v)
     if a<b: u,a,b=v,b,a
-    h=r.get('height') or (r.get('num_floors') or 0)*3.0 or min(14,4.5+p.area**.5*.25); fill=p.area/(a*b)
-    BL.append((m[0]-O[0],-(m[1]-O[1]),a*math.sqrt(fill),b*math.sqrt(fill),math.atan2(u[1],u[0]),h))
-print('buildings',len(BL))
+    # height from the measured surface over the outline: top of the roof, and how much lower its edge is
+    x0,y0,x1,y1=p.bounds; hs=[hi2[j,i] for j in range(int((N1-y1)/2),int((N1-y0)/2)+1) for i in range(int((x0-E0)/2),int((x1-E0)/2)+1) if 0<=i<hi2.shape[1] and 0<=j<hi2.shape[0] and p.contains(Point(E0+i*2+1,N1-j*2-1))]
+    guess=r.get('height') or (r.get('num_floors') or 0)*3.0 or min(14,4.5+p.area**.5*.25)
+    if len(hs)>=3 and np.percentile(hs,85)>2.4: top,mid,low=np.percentile(hs,90),np.percentile(hs,50),np.percentile(hs,20)
+    else: top,mid,low=guess,guess*.85,guess*.7
+    cl=r.get('class') or ''; flat=(top-low)<max(1.3,b*.10) or b>17
+    kind=2 if flat and top>13 else 1 if flat else 3 if cl=='hotel' or a*b>350 else 0
+    fill=p.area/(a*b); BL.append((m[0]-O[0],-(m[1]-O[1]),a*math.sqrt(fill),b*math.sqrt(fill),math.atan2(u[1],u[0]),min(38,max(2.6,top)),kind))
+print('buildings',len(BL),'by kind',np.bincount([int(q[6]) for q in BL]))
 # ---------------------------------------------------------------- the snow surface: groomed runs are smoother than the summer ground, new runs are graded
 yy,xx=np.mgrid[0:gh,0:gw]; CE=E0+(xx+.5)*GS; CN=N1-(yy+.5)*GS
 smooth=gaussian_filter(ground,6/GS); snow=gaussian_filter(ground,2.2/GS); groom=np.zeros_like(ground); near=np.full(ground.shape,1e9)
