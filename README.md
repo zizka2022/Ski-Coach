@@ -9,7 +9,24 @@ An Android game you can ski down a mountain in, and a coach that shows you how t
 
 You may use, change and share Ski Coach for free, but not commercially: see [Licence](#licence).
 
-It needs Android 8 or newer. It works without internet, asks for no permissions and has no ads.
+## Install it on a Samsung tablet or phone
+
+**[Download the newest version](https://github.com/zizka2022/Ski-Coach/releases/latest/download/SkiCoach.apk)** (about 5 MB, for Android 8 or newer)
+
+1. Open this page on the tablet and tap the link above. If the browser warns about the file type, tap **Download anyway**.
+2. Open the downloaded file. Find it in **My Files > Downloads** if it does not open by itself.
+3. If Android asks, allow your browser or My Files to install apps, then go back and tap **Install**.
+4. Open **Ski Coach** and hold the tablet sideways.
+
+If the tablet refuses to install it:
+
+- **Auto Blocker:** newer Samsung tablets block apps from outside the shops. Turn it off in **Settings > Security and privacy > Auto Blocker**, install the app, then turn it on again.
+- **A child's account:** Family Link can block these installs. A parent allows it in the Family Link app.
+- **Play Protect** may say it does not know the app. Choose to install it anyway if you trust this page.
+
+To update, download the newest version again and install it over the old one. Best times and settings stay.
+
+The app works without internet, asks for no permissions and has no ads. If a tablet is slow, the app makes the picture simpler by itself.
 
 | | |
 |---|---|
