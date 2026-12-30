@@ -2,7 +2,7 @@ package ski;
 import java.nio.*; import java.util.*;
 /** Draws the world. */
 public final class R {
-  public static final class Light { public V sun=V.t(.45f,.62f,-.30f).nrm().keep(), col=new V(1.65f,1.52f,1.34f), top=new V(.085f,.25f,.66f), low=new V(.42f,.63f,.95f), haze=new V(.70f,.81f,.96f); public float fog=.00016f,cloud=.12f,snow=0;
+  public static final class Light { public V sun=V.t(.45f,.62f,-.30f).nrm().keep(), col=new V(1.65f,1.52f,1.34f), top=new V(.085f,.25f,.66f), low=new V(.42f,.63f,.95f), haze=new V(.70f,.81f,.96f); public float fog=.00016f,cloud=.12f,snow=0,rain=0,wx=.8f,wz=0,wind=1,night=0; /* wx,wz: wind in m/s */
     /** clear winter day; the run decides which way the sun stands so the slope is lit */
     static Light real(int k){ Light l=new Light(); l.sun=V.t(-.52f,.60f,.50f).nrm().keep(); l.fog=.000085f; l.cloud=.13f; return l; }
     static Light day(int k){ Light l=new Light(); if(k==0){ l.sun=V.t(.62f,.60f,.12f).nrm().keep(); }
@@ -133,18 +133,18 @@ public final class R {
     boolean sunny=L.cloud<.6f;
     for(int i=0;i<2;i++){ Gx.bindFramebuffer(G.FRAMEBUFFER,sf[i]);Gx.viewport(0,0,SM,SM);Gx.clear(G.DEPTH_BUFFER_BIT);Gx.enable(G.POLYGON_OFFSET_FILL);Gx.polygonOffset(1.6f,2.5f); float[] M=i==0?S0:S1;
       skinD.use().m("uVP",M); for(int k=0;k<skiers.size();k++){Skier s=skiers.get(k); if(s.visible&&s.ghost<=0) drawSk(s,skinD);} 
-      objD.use().m("uVP",M).f("uTime",time).f("uWind",1); if(i==1&&showTrees) trees(true,135,30); objD.f("uWind",0); things(i==0?25:130); }
+      objD.use().m("uVP",M).f("uTime",time).f("uWind",L.wind); if(i==1&&showTrees) trees(true,135,30); objD.f("uWind",0); things(i==0?25:130); }
     Gx.disable(G.POLYGON_OFFSET_FILL);
     Gx.bindFramebuffer(G.FRAMEBUFFER,fbo);Gx.viewport(0,0,sw,sh);Gx.clearColor(.8f,.85f,.9f,1);Gx.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT);
     bindT(3,st[0]);bindT(4,st[1]);bindT(0,noise);
     // skiers first: they cover most of the close view
     common(skin,true); for(int k=0;k<skiers.size();k++){Skier s=skiers.get(k); if(s.visible&&s.ghost<=0){ if(!vis(s.b.pelvis.x,s.b.pelvis.y,s.b.pelvis.z,2.2f)) continue; skin.vs4("uC",s.col,6).f("uGhost",0); drawSk(s,skin);} }
-    common(obj,true).f("uSnowy",0).f("uWind",0); things(900); if(showTrees){ obj.f("uSnowy",1).f("uWind",1); trees(false,700,46); }
+    common(obj,true).f("uSnowy",0).f("uWind",0); things(900); if(showTrees){ obj.f("uSnowy",1).f("uWind",L.wind); trees(false,700,46); }
     // snow
     bindT(1,tN);bindT(5,tH);if(real!=null) bindT(6,tMap); mapU(common(terr,true)).i("uHgt",5).i("uNrm",1).f2("uSize",H.texW,H.texH);
     for(int t=0;t<ta.length/2;t++){ float mn=cmin[t],mx=cmax[t],X=to[t*2]+16,Z=to[t*2+1]-16; float Y=(mn+mx)*.5f,ra=23+(mx-mn)*.5f; if(!vis(X,Y,Z,ra)) continue; float d=(float)Math.sqrt((X-eye.x)*(X-eye.x)+(Z-eye.z)*(Z-eye.z)); int lod=d<75?0:d<170?1:d<380?2:3; Gx.bindVertexArray(gridVao[lod]); terr.f4("uChunk",ta[t*2],ta[t*2+1],1<<lod,1.2f+lod*1.5f).f2("uOrg",to[t*2],to[t*2+1]); Gx.drawElements(G.TRIANGLES,gridN[lod],G.UNSIGNED_SHORT,0); }
     mapU(common(far,false)).f("uTreeY",real!=null?1330:40); Gx.bindVertexArray(farVao); Gx.drawElements(G.TRIANGLES,farN,G.UNSIGNED_INT,0);
-    sky.use(); common(sky,false).m("uInv",INV); Gx.depthMask(false); Gx.bindVertexArray(quad); Gx.drawArrays(G.TRIANGLE_STRIP,0,4);
+    sky.use(); common(sky,false).m("uInv",INV).f("uNight",L.night); Gx.depthMask(false); Gx.bindVertexArray(quad); Gx.drawArrays(G.TRIANGLE_STRIP,0,4);
     Gx.enable(G.BLEND);Gx.blendFuncSeparate(G.SRC_ALPHA,G.ONE_MINUS_SRC_ALPHA,G.ONE,G.ONE_MINUS_SRC_ALPHA);
     Gx.enable(G.POLYGON_OFFSET_FILL);Gx.polygonOffset(-1,-2); common(track,true); trails.draw(); Gx.disable(G.POLYGON_OFFSET_FILL);
     boolean gh=false; for(int k=0;k<skiers.size();k++){Skier s=skiers.get(k); if(s.visible&&s.ghost>0){ common(skin,false).f("uGhost",0); Gx.colorMask(false,false,false,false);Gx.depthMask(true);drawSk(s,skin);Gx.colorMask(true,true,true,true);Gx.depthMask(false); skin.f("uGhost",s.ghost).v("uGhostC",s.ghostC); drawSk(s,skin);} }
