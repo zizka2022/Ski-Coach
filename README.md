@@ -7,6 +7,8 @@ An Android game you can ski down a mountain in, and a coach that shows you how t
 - **Ski:** 17 real runs of Špindlerův Mlýn, built from survey heights, plus three made-up ones. Race through gates or ski freely. One trip follows the link that opened in December 2026: from Medvědín to the reservoir, up the Přehradní chairlift and down from Hromovka to Svatý Petr.
 - **Learn:** twelve lessons with a 3D skier. You see how to stand, where the weight goes and when to shift it, next to the usual mistakes. In four of them your thumbs become your feet and you try it yourself.
 
+You may use, change and share Ski Coach for free, but not commercially: see [Licence](#licence).
+
 It needs Android 8 or newer. It works without internet, asks for no permissions and has no ads.
 
 | | |
@@ -66,9 +68,19 @@ To make the slopes again, install `python3 -m pip install numpy scipy pillow pya
 
 ## Where the data and the teaching come from
 
-- **Runs, lifts, houses, roads and water:** © OpenStreetMap contributors, through Overture Maps, under the ODbL. `spindl.bin` and the files in `geodata` that come from it are under the same licence.
-- **Heights and forest:** © ČÚZK, 2026, under CC BY 4.0, changed as described in [SOURCES.md](SOURCES.md).
-- **Far mountains:** Copernicus GLO-30, © DLR and Airbus, provided under COPERNICUS by the European Union and ESA.
-- **Lessons:** written in our own words after US, Canadian, British and Czech instructor material.
+[SOURCES.md](SOURCES.md) lists the teaching sources, what on the slopes is measured and what is a guess, and how each run compares with the resort's own figures. The lessons are in our own words, after US, Canadian, British and Czech instructor material. The app is not made or approved by the resort, and it does not replace a ski lesson on snow.
 
-[SOURCES.md](SOURCES.md) lists the teaching sources, what on the slopes is measured and what is a guess, and how each run compares with the resort's own figures. [LICENSES.txt](LICENSES.txt) has the full credits. The app is not made or approved by the resort, and it does not replace a ski lesson on snow.
+## Licence
+
+**You may not use Ski Coach commercially.** Our own work, which is the code, 3D models, sounds, lesson texts and pictures, is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use it, change it and share it for any noncommercial purpose.
+
+These parts come from others and keep their own licences, so that limit does not apply to them:
+
+| Files | From | Licence |
+|---|---|---|
+| `assets/spindl.bin`, `geodata/*.parquet` | © OpenStreetMap contributors, through Overture Maps, with some houses from Microsoft and Esri | ODbL 1.0 (three Esri houses: CC BY 4.0) |
+| `geodata/heights.npz` | © ČÚZK, 2026, changed as described in LICENSES.txt | CC BY 4.0 |
+| `geodata/glo_wide.npz` | Copernicus WorldDEM-30, © DLR e.V. and © Airbus Defence and Space GmbH, provided under COPERNICUS by the European Union and ESA | Copernicus DEM licence |
+| `assets/font.bin` | Inter font, © The Inter Project Authors | SIL OFL 1.1 |
+
+[LICENSES.txt](LICENSES.txt) has the full credits and is also inside the app.
