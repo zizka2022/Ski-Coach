@@ -28,6 +28,8 @@ public final class World extends Hill {
     first=PRE; ps[first]=0; for(int i=first+1;i<np;i++) ps[i]=ps[i-1]+(float)Math.hypot(px[i]-px[i-1],pz[i]-pz[i-1]); for(int i=first-1;i>=0;i--) ps[i]=ps[i+1]-(float)Math.hypot(px[i]-px[i+1],pz[i]-pz[i+1]); len=(int)ps[first+n-1];
     float prev=0; for(int i=0;i<np;i++){ int a=Math.max(0,i-2),b=Math.min(np-1,i+3); float h=(float)Math.atan2(px[b]-px[a],-(pz[b]-pz[a])); if(i>0) h=prev+U.wrap(h-prev); pd[i]=h; prev=h; }
     float[] q=pd.clone(); for(int i=0;i<np;i++){ float t=0,w=0; for(int e=-3;e<=3;e++){ int o=i+e; if(o<0||o>=np) continue; t+=q[o];w++; } pd[i]=t/w; }
+    // start and stop in the open, not under a station roof
+    int cut=0; for(;cut<64;cut+=2){ boolean ok=true; for(int e=-4;e<=24&&ok;e+=4) if(Town.solid(cx(len-cut+e),cz(len-cut+e),2.5f)) ok=false; if(ok) break; } if(cut<64) len-=cut; for(s0=3;s0<60;s0+=2){ boolean ok=true; for(int e=-7;e<=10&&ok;e+=3) if(Town.solid(cx(s0+e),cz(s0+e),e<-2?1.2f:2.6f)) ok=false; if(ok) break; } if(s0>=60) s0=3;
     gateGap=run.road?44:level==0?36:level==1?33:34; build(); gatesAlong(); forest(); town=Town.build(this); woods=Forest.far(this); }  public Town town; public Forest.Far woods;
   int idx(float s){ int i=(int)((s-ps[0])/((ps[np-1]-ps[0])/(np-1))); i=i<0?0:i>np-2?np-2:i; while(i<np-2&&ps[i+1]<=s) i++; while(i>0&&ps[i]>s) i--; return i; }
   float lerp(float[] a,float s){ int i=idx(s); return U.mix(a[i],a[i+1],U.c01((s-ps[i])/(ps[i+1]-ps[i]))); }

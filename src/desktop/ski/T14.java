@@ -1,0 +1,3 @@
+package ski;
+/** Start and end of every real run: T14 first last */
+public class T14 { public static void main(String[] v) throws Exception { Bench.gl(); App a=new App(T3.H); a.init(); T3.a=a; T3.kv.put("hint","1"); a.r.waitShade=true; a.ui.insL=a.ui.insR=Bench.INS; for(int k=Integer.parseInt(v[0]);k<=Integer.parseInt(v[1]);k++){ if(k==27) k=90; a.run=k; a.race=false; a.trip=k>=90; World h=(World)a.hill(k); System.out.println("run "+k+" "+h.no+" start at "+h.s0+" len "+h.len+" of "+(int)h.ps[h.np-1-World.POST]); T3.mode(App.PLAY); T3.f(8); T3.shot("s"+k); T3.all=true; T3.f(200); T3.all=false; T3.shot("m"+k); a.sim.startAt(h.len-26,0,8); a.snap(); T3.all=true; T3.f(150); T3.all=false; T3.shot("e"+k); a.made.clear(); a.asked.clear(); } } }

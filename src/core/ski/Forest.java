@@ -49,7 +49,7 @@ public final class Forest {
       g.tv(l[i],nl,l0);g.tv(m[i],up,c0);g.tv(m[i+1],up,c1); g.tv(l[i],nl,l0);g.tv(m[i+1],up,c1);g.tv(l[i+1],nl,l1); g.tv(m[i],up,c0);g.tv(rr[i],nr,r0);g.tv(rr[i+1],nr,r1); g.tv(m[i],up,c0);g.tv(rr[i+1],nr,r1);g.tv(m[i+1],up,c1); }
     if(hang){ int hc=r.nextInt(2); float h0=hc*.25f+.004f,h1=h0+.242f; float dp=L*(.42f+.25f*r.nextFloat()); V n=V.t(ca*.75f,.12f,sa*.75f).nrm().keep(); V e=m[S]; V A=m[0],B=p(U.mix(m[0].x,e.x,.93f),U.mix(m[S-1].y,e.y,.8f),U.mix(m[0].z,e.z,.93f)); int q0=uv(h0,.504f,.14f,0),q1=uv(h1,.504f,.75f,.1f),q2=uv(h1,.996f,.55f,0),q3=uv(h0,.996f,.08f,0); V C=p(B.x,B.y-dp,B.z),D=p(A.x,A.y-dp,A.z); g.tv(A,n,q0);g.tv(B,n,q1);g.tv(C,n,q2);g.tv(A,n,q0);g.tv(C,n,q2);g.tv(D,n,q3); } }
   // ---- set up
-  public void init(){ boughs=Gx.genTexture(); Gx.bindTexture(G.TEXTURE_2D,boughs); Gx.texImage2D(G.TEXTURE_2D,0,G.RGBA8,W,W,G.RGBA,G.UNSIGNED_BYTE,paint()); Gx.generateMipmap(G.TEXTURE_2D); R.par(G.LINEAR_MIPMAP_LINEAR,G.LINEAR,G.CLAMP_TO_EDGE);
+  public void init(ByteBuffer b){ boughs=Gx.genTexture(); Gx.bindTexture(G.TEXTURE_2D,boughs); Gx.texImage2D(G.TEXTURE_2D,0,G.RGBA8,W,W,G.RGBA,G.UNSIGNED_BYTE,b); Gx.generateMipmap(G.TEXTURE_2D); R.par(G.LINEAR_MIPMAP_LINEAR,G.LINEAR,G.CLAMP_TO_EDGE);
     for(int k=0;k<KINDS;k++) near[k]=spruce(k); card=new Geo(); V n=V.t(0,0,1).keep(); card.tv(p(-1,0,0),n,-1);card.tv(p(1,0,0),n,-1);card.tv(p(1,1,0),n,-1);card.tv(p(-1,0,0),n,-1);card.tv(p(1,1,0),n,-1);card.tv(p(-1,1,0),n,-1); card.done(); photograph(); }
   // ---- far forest: pictures of small groups of trees, one for every 30 m of wood
   public int grove,groveN; static final int GV=4,GPW=1024,GPH=512; static final float GW=8.5f,GY=-1,GH=17f;

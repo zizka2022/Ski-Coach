@@ -3,7 +3,7 @@ import java.util.*;
 /** One ski run: shape of the snow, where trees, gates and jumps are. d = metres down the hill = -z. */
 public class Hill {
   public static final int TOP=70, OUT=230; static final int NX=449, MAXT=30000, OLDT=17000; public static final float X0=-224;
-  public String name,key,no=""; public int level, len; public int nz; public float[] h; public float[] line; public boolean real; // line: centre, half width per row
+  public float s0=3; public String name,key,no=""; public int level, len; public int nz; public float[] h; public float[] line; public boolean real; // line: centre, half width per row
   float[] base; float[][] knots; float amp,wave,wide; int seed;
   public float[] jumps=new float[0]; public final ArrayList<float[]> gates=new ArrayList<float[]>(); // x,z,half width,dir,d,heading
   public float[] trees; public int nTrees; // x,y,z,scale,rot,tint,snow,variant
