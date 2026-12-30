@@ -81,12 +81,24 @@ for r in pq.read_table('geodata/building.parquet').to_pylist():
             if p[5] and p[7]-p[6]<.7: p[5]=0; p[6]=p[7]
             st[p[5]]+=1
         out.append((x,z,base-0.0,low,kind,int(fl),n,P,q,g.area))
+# every tree that stands free among the houses: tops in the 2 m surface model, not on a building and not in closed wood
+from scipy.ndimage import maximum_filter,uniform_filter,gaussian_filter
+from rasterio.features import rasterize
+from affine import Affine
+polys=[shapely.transform(shapely.wkb.loads(r['geometry']),lambda q:np.c_[T.transform(q[:,0],q[:,1])]).buffer(2.2) for r in pq.read_table('geodata/building.parquet').to_pylist()]
+house=rasterize([(g,1) for g in polys],out_shape=(ny,nx),transform=Affine(2,0,E0,0,-2,N1)).astype(bool); town=uniform_filter(house.astype(np.float32),75)>.004 # within about 75 m of houses
+C=np.where(house,0,np.clip(D,0,40)); C=gaussian_filter(C,.45); wood=uniform_filter((C>4).astype(np.float32),13)
+top=(C==maximum_filter(C,size=3))&(C>3.2)&town&(wood<.62); jj,ii=np.nonzero(top); hh=C[jj,ii]; ring4=np.mean([C[np.clip(jj+a,0,ny-1),np.clip(ii+b,0,nx-1)] for a,b in((2,0),(-2,0),(0,2),(0,-2),(1,2),(-1,-2),(2,-1),(-2,1))],0)
+bare=ring4>.50*hh; TR=[(E0+2*i+1-542300.0,5619200.0-(N1-2*j-1),min(h,28),int(b)) for j,i,h,b in zip(jj,ii,hh,bare) if not(b and h<6)]
+print('trees',len(TR),'broad crowns',int(bare.sum()))
 print('houses',len(out),'wings',sum(len(o[7]) for o in out),'flat, gable, hip',st[:3],'poor outline fit',sum(o[8]<.75 for o in out))
 with open('assets/town.bin','wb') as f:
     f.write(struct.pack('<i',len(out)))
     for x,z,b,lo,k,fl,n,P,q,ar in out:
         nb=n.encode(); f.write(struct.pack('<ffffbbb',x,z,b,lo,k,fl,len(P))+struct.pack('<b',len(nb[:60]))+nb[:60])
         for p in P: f.write(struct.pack('<fffffbff',*p))
+    f.write(struct.pack('<i',len(TR)))
+    for x,z,h,b in TR: f.write(struct.pack('<hhBB',int(round(x*5)),int(round(z*5)),int(h*9),b))
 if len(sys.argv)>1:
     for o in out:
         if sys.argv[1] in o[6]: print(o[6],[round(v,1) for v in o[:4]],o[4:6],round(o[8],2),[[round(v,1) for v in p] for p in o[7]])
