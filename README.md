@@ -5,14 +5,14 @@ An Android game you can ski down a mountain in, and a coach that shows you how t
 ![Skiing down Medvědín](docs/medvedin.jpg)
 
 - **Ski:** 17 real runs of Špindlerův Mlýn, built from survey heights, plus three made-up ones. Race through gates or ski freely. One trip follows the link that opened in December 2026: from Medvědín to the reservoir, up the Přehradní chairlift and down from Hromovka to Svatý Petr.
-- **Live weather:** the Špindlerův Mlýn runs show the sun, clouds, snowfall, fog and wind there now, and the time of day. One tap on **Pick a run** gives you a clear sky instead.
+- **Live weather, coming in 1.4:** the Špindlerův Mlýn runs show the sun, clouds, snowfall, fog and wind there now, and the time of day. One tap on **Pick a run** gives you a clear sky instead.
 - **Learn:** twelve lessons with a 3D skier. You see how to stand, where the weight goes and when to shift it, next to the usual mistakes. In four of them your thumbs become your feet and you try it yourself.
 
 You may use, change and share Ski Coach for free, but not commercially: see [Licence](#licence).
 
 ## Install it on a Samsung tablet or phone
 
-**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.4, about 5 MB, for Android 8 or newer)
+**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.3, about 5 MB, for Android 8 or newer)
 
 1. Open this page on the tablet and tap the link above. If the browser warns about the file type, tap **Download anyway**.
 2. Open the downloaded file. Find it in **My Files > Downloads** if it does not open by itself.
@@ -27,7 +27,7 @@ If the tablet refuses to install it:
 
 To update, download the newest version again and install it over the old one. Best times and settings stay.
 
-The app works without internet and has no ads. With internet it loads the current weather of Špindlerův Mlýn, about every half hour while you play. It sends nothing about you or the tablet's place, only the fixed position of the resort. If a tablet is slow, the app makes the picture simpler by itself.
+The app works without internet, asks for no permissions and has no ads. If a tablet is slow, the app makes the picture simpler by itself.
 
 | | |
 |---|---|
