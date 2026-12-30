@@ -29,7 +29,7 @@ public final class Body {
       V sf=ortho(V.t(U.sin(yw),0,-U.cos(yw)),n), sr=sf.cross(n);
       V P=r.pos.mad(rt,sg*r.width).mad(f,sg*r.lead*.5f).mad(n,lift);
       V X=sr.mul(U.cos(th)).mad(n,-U.sin(th)), Y=n.mul(U.cos(th)).mad(sr,U.sin(th)), Z=sf.mul(-1);
-      float e=.036f*U.cl(th*6,-1,1), sink=(.006f+.022f*Math.abs(U.sin(th)))*(lift>.01f||r.air>.5f?0:1);
+      float e=.036f*U.cl(th*6,-1,1), sink=(.002f+.024f*Math.abs(U.sin(th)))*(lift>.01f||r.air>.5f?0:1);
       V O=P.mad(sr,e).mad(n,-sink).mad(X,-e);
       skiO[s].set(O); skiF[s].set(sf); skiU[s].set(Y); skiR[s].set(X);
       put(16+s,X,Y,Z,O); V fo=O.mad(Y,BIND); bone(s==0?12:15,X,Y,Z,fo,sg*.11f,0,0);

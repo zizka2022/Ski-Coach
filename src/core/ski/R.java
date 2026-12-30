@@ -78,7 +78,13 @@ public final class R {
     if(farVao==0){farVao=Gx.genVertexArray();farVb=Gx.genBuffer();farEb=Gx.genBuffer();} Gx.bindVertexArray(farVao); Gx.bindBuffer(G.ARRAY_BUFFER,farVb); Gx.bufferData(G.ARRAY_BUFFER,b,G.STATIC_DRAW); Gx.enableVertexAttribArray(0);Gx.vertexAttribPointer(0,3,G.FLOAT,false,28,0);Gx.enableVertexAttribArray(1);Gx.vertexAttribPointer(1,4,G.FLOAT,false,28,12); Gx.bindBuffer(G.ELEMENT_ARRAY_BUFFER,farEb); Gx.bufferData(G.ELEMENT_ARRAY_BUFFER,x,G.STATIC_DRAW); farN=cnt; Gx.bindVertexArray(0); }
   static final class L8{ float[] a=new float[800]; int n; void put(float x,float y,float z,float s,float r,float ys){ if(n+8>a.length)a=Arrays.copyOf(a,a.length*2); a[n]=x;a[n+1]=y;a[n+2]=z;a[n+3]=s;a[n+4]=r;a[n+5]=.5f;a[n+6]=0;a[n+7]=ys;n+=8; } float[] get(){return Arrays.copyOf(a,n);} }
   public float[] gateR8,gateB8; public Prop gR,gB;
-  static final class Rope{ String name=""; float[] x,y,z; float len,sp; int kind; } final ArrayList<Rope> ropes=new ArrayList<Rope>(); Geo bridge; Town town; public int font; public float[] cam; final V dv=new V();
+  static final class Rope{ String name=""; float[] x,y,z; float len,sp; int kind; } final ArrayList<Rope> ropes=new ArrayList<Rope>(); Geo bridge; Town town; final Geo[] folkG=new Geo[Town.FIG]; final L8[] folkL=new L8[Town.FIG]; { for(int i=0;i<Town.FIG;i++) folkL[i]=new L8(); }
+  final ArrayList<Skier> cast=new ArrayList<Skier>(); final Skier[] fk=new Skier[14];
+  /** people standing about: real figures close by, simple ones further off */
+  void moveFolk(){ cast.clear(); cast.addAll(skiers); for(L8 l:folkL) l.n=0; if(town==null) return; float mx=detail==2?420:detail==1?260:150; int full=detail==2?14:detail==1?6:3, m=0; float fd=detail==2?46:detail==1?26:16; for(float[] f:town.folk){ float dx=f[0]-eye.x,dz=f[1]-eye.z; if(dx*dx+dz*dz>mx*mx) continue; int v=(int)f[3]; if(folkG[v]==null) folkG[v]=Town.figure(v); Town.now(f,time,f4); if(m<full&&dx*dx+dz*dz<fd*fd&&vis(f4[0],f4[1]+1,f4[2],3)){ if(fk[m]==null){ fk[m]=new Skier(0); fk[m].lo=true; } Skier s=fk[m++]; int h=(int)(f[4]*997); int[] gy=Town.GAY; if(s.id!=h){ s.id=h; int jk=gy[h%gy.length],p2=(h/10%3)==0?gy[(h/7)%gy.length]:0x20242c; s.kit(new int[]{jk,(h&1)==0?jk:0x23272f,p2,0xe9ecef,(h&2)==0?0x1b1f27:0xe4e6e8,(h&4)==0?0x1b1f27:gy[(h/3)%gy.length]}); } boolean on=(v&1)==1; Ride q=s.r; q.pos.set(f4[0],f4[1],f4[2]); H.normal(f4[0],f4[2],q.n); if(!on) q.n.set(0,1,0); float base=f[5]>0?f4[3]:f[2]; q.yaw=U.PI-base; q.headYaw=f[5]>0?.25f*U.sin(time*.4f+f[4]):.8f*(f4[3]-f[2])*-1; q.twist=q.headYaw*.35f; float br=U.sin(time*1.1f+f[4]); q.h=(on?.875f:.905f)+.006f*br; q.pitch=on?.20f:.05f+.02f*br; q.wR=.5f+.22f*U.sin(time*.31f+f[4]*2); q.width=on?.13f:.10f+.03f*(h%3); q.wedge=0; q.stiff=on?.15f:(h%4)==0?.25f:.9f; q.arms=on?.1f:0; q.onSnow=true; s.solve(); if(!on) for(int b=16;b<20;b++){ int o=b*16; Arrays.fill(s.b.skin,o,o+12,0); s.b.skin[o+12]=f4[0];s.b.skin[o+13]=f4[1]+.1f;s.b.skin[o+14]=f4[2]; } cast.add(s); continue; } folkL[v].put(f4[0],f4[1],f4[2],1,f4[3],1); } }
+  final float[] f4=new float[4];
+  void drawFolk(float maxD){ for(int i=0;i<Town.FIG;i++) if(folkL[i].n>0) chairs(folkG[i],folkL[i],maxD); }
+  public int font; public float[] cam; final V dv=new V();
   void on(L8 l,Hill h,float s,float off,float dy,float sc,float rot){ V q=h.at(s,off,dv); l.put(q.x,q.y+dy,q.z,sc,rot-h.dir(s),1); }
   void rope(Hill hl,L8 py,L8 pt,Geo cb,float ax,float az,float bx,float bz,int kind,float from){ float L=(float)Math.hypot(bx-ax,bz-az); int n=Math.max(2,Math.round(L/(kind==0?66:52))); Rope r=new Rope(); r.kind=kind;r.len=L;r.sp=kind==0?20:14; r.x=new float[n+1];r.y=new float[n+1];r.z=new float[n+1]; float sc=kind==0?1:.62f, rot=(float)Math.atan2(-(bx-ax),-(bz-az)); float ux=(bx-ax)/L,uz=(bz-az)/L,rx=-uz,rz=ux;
     for(int i=0;i<=n;i++){ float u=i/(float)n; if(i>0&&i<n&&hl.real){ float best=u; for(int t=0;t<9;t++){ float v=u+((t&1)==0?1:-1)*((t+1)/2)*4.5f/L; if(hl.off(ax+(bx-ax)*v,az+(bz-az)*v)>1.5f){best=v;break;} } u=best; } /* towers stand beside the runs, not on them */ float x=ax+(bx-ax)*u,z=az+(bz-az)*u; r.x[i]=x;r.z[i]=z;r.y[i]=hl.y(x,z)+9.15f*sc; if(!(kind==0&&hl.real&&(i==0||i==n))) (kind==0?py:pt).put(x,r.y[i]-9.15f*sc,z,sc,rot,1); }
@@ -153,21 +159,21 @@ public final class R {
   /** world point to UI pixels; returns z<0 when behind */
   public V project(V p){ float x=VP[0]*p.x+VP[4]*p.y+VP[8]*p.z+VP[12],y=VP[1]*p.x+VP[5]*p.y+VP[9]*p.z+VP[13],ww=VP[3]*p.x+VP[7]*p.y+VP[11]*p.z+VP[15]; return V.t((x/ww*.5f+.5f)*w,(.5f-y/ww*.5f)*h,ww); }
   public boolean hidden; public void draw(){ if(hidden){camera();return;}
-    camera(); moveChairs(); shade();
+    camera(); moveChairs(); moveFolk(); shade();
     // shadows
     lightCam(S0,focus,7.5f); V c1=V.t(eye.x,focus.y,eye.z).lerp(focus,.5f).mad(V.t(cf.x,0,cf.z).nrm(),42); c1.y=focus.y-6; lightCam(S1,c1,78);
     Gx.enable(G.DEPTH_TEST);Gx.depthFunc(G.LEQUAL);Gx.depthMask(true);Gx.disable(G.BLEND);Gx.disable(G.CULL_FACE);Gx.colorMask(true,true,true,true);
     boolean sunny=L.cloud<.6f;
     for(int i=0;i<2;i++){ Gx.bindFramebuffer(G.FRAMEBUFFER,sf[i]);Gx.viewport(0,0,SM,SM);Gx.clear(G.DEPTH_BUFFER_BIT);Gx.enable(G.POLYGON_OFFSET_FILL);Gx.polygonOffset(1.6f,2.5f); float[] M=i==0?S0:S1;
-      skinD.use().m("uVP",M); for(int k=0;k<skiers.size();k++){Skier s=skiers.get(k); if(s.visible&&s.ghost<=0&&s.b.pelvis.sub(focus).len()<(i==0?9:90)) drawSk(s,skinD,i==0?1:2);} 
-      objD.use().m("uVP",M).f("uTime",time).f("uWind",L.wind); if(i==1&&showTrees) treeShade(135); objD.f("uWind",0); things(i==0?25:130); if(i==1&&town!=null&&town.near(eye,170)){ houseD.use().m("uVP",M); Gx.bindVertexArray(town.vao); Gx.drawArrays(G.TRIANGLES,town.own,town.count-town.own); } }
+      skinD.use().m("uVP",M); for(int k=0;k<cast.size();k++){Skier s=cast.get(k); if(s.visible&&s.ghost<=0&&s.b.pelvis.sub(focus).len()<(i==0?9:90)) drawSk(s,skinD,i==0?1:2);} 
+      objD.use().m("uVP",M).f("uTime",time).f("uWind",L.wind); if(i==1&&showTrees) treeShade(135); objD.f("uWind",0); things(i==0?25:130); objD.f("uWind",9); drawFolk(i==0?25:130); if(i==1&&town!=null&&town.near(eye,170)){ houseD.use().m("uVP",M); Gx.bindVertexArray(town.vao); Gx.drawArrays(G.TRIANGLES,town.own,town.count-town.own); } }
     Gx.disable(G.POLYGON_OFFSET_FILL);
     Gx.bindFramebuffer(G.FRAMEBUFFER,fbo);Gx.viewport(0,0,sw,sh);Gx.clearColor(.8f,.85f,.9f,1);Gx.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT);
     bindT(3,st[0]);bindT(4,st[1]);bindT(2,tShade);bindT(0,noise);
     // skiers first: they cover most of the close view
-    common(skin,true); for(int k=0;k<skiers.size();k++){Skier s=skiers.get(k); if(s.visible&&s.ghost<=0){ if(!vis(s.b.pelvis.x,s.b.pelvis.y,s.b.pelvis.z,2.2f)) continue; skin.vs4("uC",s.col,6).f("uGhost",0); drawSk(s,skin);} }
+    common(skin,true); for(int k=0;k<cast.size();k++){Skier s=cast.get(k); if(s.visible&&s.ghost<=0){ if(!vis(s.b.pelvis.x,s.b.pelvis.y,s.b.pelvis.z,2.2f)) continue; skin.vs4("uC",s.col,6).f("uGhost",0); drawSk(s,skin);} }
     if(town!=null){ bindT(7,font); common(houseS,true).i("uFont",7).f("uNight",L.night).f("uFresh",L.snow); Gx.bindVertexArray(town.vao); Gx.drawArrays(G.TRIANGLES,0,town.count); }
-    common(obj,true).f("uSnowy",0).f("uWind",0); things(900); if(showTrees){ Gx.enable(0x809E); trees(); Gx.disable(0x809E); }
+    common(obj,true).f("uSnowy",0).f("uWind",9); drawFolk(420); obj.f("uWind",0); things(900); if(showTrees){ Gx.enable(0x809E); trees(); Gx.disable(0x809E); }
     // snow
     bindT(1,tN);bindT(5,tH);bindT(7,wear);if(real!=null) bindT(6,tMap); mapU(common(terr,true)).i("uHgt",5).i("uNrm",1).i("uWear",7).f("uFresh",L.snow).f("uWorn",worn).f2("uSize",H.texW,H.texH);
     for(int t=0;t<ta.length/2;t++){ float mn=cmin[t],mx=cmax[t],X=to[t*2]+16,Z=to[t*2+1]-16; float Y=(mn+mx)*.5f,ra=23+(mx-mn)*.5f; if(!vis(X,Y,Z,ra)) continue; float d=(float)Math.sqrt((X-eye.x)*(X-eye.x)+(Z-eye.z)*(Z-eye.z)); int lod=d<75?0:d<170?1:d<380?2:3; Gx.bindVertexArray(gridVao[lod]); terr.f4("uChunk",ta[t*2],ta[t*2+1],1<<lod,1.2f+lod*1.5f).f2("uOrg",to[t*2],to[t*2+1]); Gx.drawElements(G.TRIANGLES,gridN[lod],G.UNSIGNED_SHORT,0); }

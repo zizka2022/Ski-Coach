@@ -213,10 +213,14 @@ void main(){ int t=int(vC.a*255./16.+.5); vec3 n=normalize(vN.xyz), v=normalize(
    if(t==7){ float bal=1.-smoothstep(.13,.13+e.y,f.y); a=mix(a,vec3(.16,.085,.045),bal*step(1.,id.y)); }
    if(id.y<0.){ a*=.55; } a*=.90+.2*nz.x; }
  if(t==5){ float q=vU.y*6.; float l=smoothstep(.0,.12,fract(q))*(1.-smoothstep(.90,1.,fract(q))); a*=mix(1.,.55+.45*l,smoothstep(.6,.1,fwidth(q)))*(.82+.36*hash(vec2(floor(q),3.))); }
+ if(t==10){ float k=vU.x*7.; float L=hash(vec2(floor(k),7.)); L*=L; float x=abs(fract(k)-.5)*2.; if((1.-vU.y)>L*(1.-x)+.04||fw.x*7.>.9) discard; gl=.6; }
+ if(t==9){ float q=vU.x/1.25; float w=fwidth(q); float l=smoothstep(.0,.018+w,abs(fract(q)-.5)*2.>.5?1.-abs(fract(q)-.5)*2.:1.); float rb=.5+.5*sin(vU.x*31.4); a*=mix(1.,.62+.38*l,smoothstep(.5,.05,w)); a*=mix(1.,.92+.10*rb,smoothstep(.05,.01,fw.x)); float st=texture(uNoise,vec2(vU.x*.35,vU.y*.05)).x; a*=.80+.34*smoothstep(.25,.65,st); a*=.90+.2*hash(vec2(floor(q),floor(vU.y/2.4))); gl=.25; }
+ if(t==0&&sn<.5){ a*=.86+.26*nz.x; }
  if(t==8){ vec2 q=vU*vec2(4.,8.); q.x+=.5*mod(floor(q.y),2.); float l=smoothstep(.0,.06,fract(q.x))*smoothstep(.0,.08,fract(q.y)); a*=mix(1.,.75+.25*l,smoothstep(.6,.1,max(fwidth(q.x),fwidth(q.y))))*(.85+.3*hash(floor(q))); }
  float s=shadow(vW,n); float nl=max(dot(n,uSun),0.);
  if(t==3){ float row=vU.y*2.8; a*=.75+.35*smoothstep(.0,.5,fract(row))*smoothstep(.7,.2,fwidth(row))+.15*nz.x; float q=texture(uNoise,vU*.035+vC.rg*3.).x*.65+texture(uNoise,vU*.13).x*.35; float cov=clamp(sn+uFresh*.4+smoothstep(900.,1150.,vW.y)*.4,0.,1.); float e=smoothstep(1.02-cov,1.10-cov,q+.12); sn=e; }
  vec3 up=normalize(n+vec3(0.,.3,0.)); vec3 c=a*(uSunCol*nl*s+ambient(n)*.95+uSunCol*.10*max(.3-n.y,0.)); 
+ if(gl>.1) c+=uSunCol*s*gl*pow(max(dot(n,normalize(uSun+v)),0.),50.);
  if(t==3||sn>.01){ vec3 w=vec3(.88,.92,.96)*(uSunCol*clamp(dot(up,uSun)*.95+.05,0.,1.)*s+ambient(n)*.66); c=mix(c,w,sn); }
  if(t==4){ vec2 e=max(fw,vec2(.002)); float fr=max(1.-smoothstep(.03,.03+e.x,min(f.x,1.-f.x)),1.-smoothstep(.02,.02+e.y,min(f.y,1.-f.y))); c=mix(glassy(n,v,id,lit*.8),a*(uSunCol*nl*s+ambient(n)),fr*smoothstep(.4,.05,max(e.x,e.y))*.8); }
  if(wm>0.) c=mix(c,win*mix(1.,.45+.55*s,.5),wm);
