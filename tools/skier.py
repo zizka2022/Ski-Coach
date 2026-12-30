@@ -62,18 +62,26 @@ AX=lambda P:[np.abs(P[0]),P[1],P[2]]
 # ---- jacket
 def jacket(P):
     Q=AX(P)
-    t=loft(P,[.84,.95,1.08,1.22,1.36,1.45,1.50,1.54,1.60],[.216,.206,.174,.183,.198,.178,.118,.083,.080],[.166,.156,.124,.130,.136,.118,.092,.083,.080],[.012,.012,.0,-.004,.0,.008,.004,-.006,-.012])
-    arm=smin(rcone(Q,S,E_,.079,.061),rcone(Q,E_,W_,.061,.052),.02)
+    t=loft(P,[.78,.84,.95,1.08,1.22,1.36,1.45,1.50,1.54,1.60],[.216,.222,.222,.205,.203,.203,.172,.118,.085,.082],[.168,.172,.170,.148,.146,.144,.122,.094,.085,.082],[.014,.013,.012,.004,.0,.0,.008,.004,-.006,-.012])
+    arm=smin(rcone(Q,S,E_,.078,.069),rcone(Q,E_,W_,.070,.058),.02)
     d=smin(t,arm,.05)
     # folds: more at elbows, waist
     el=np.exp(-((Q[0]-E_[0])**2+(Q[1]-E_[1])**2)/.012)
     wa=np.exp(-((P[1]-1.05)/.09)**2)*(Q[0]<.22)
-    f=noise(P[0]*22+3,P[1]*58,P[2]*22)*(.0045+.010*wa)+noise(P[0]*50,P[1]*50+9,P[2]*18)*(.003+.009*el)
-    d=d+f*.9
+    al=(Q[0]-S[0])*ad[0]+(P[1]-S[1])*ad[1]; onarm=ss(.03,.10,al)*(Q[0]>.2)*((Q[0]-.185)*.788+(P[1]-1.455)*.616>-.14)
+    # cloth hangs in rolls: rings round the sleeve, tight at the inside of the elbow and at the cuff, and loose rolls above the hem
+    wob=noise(P[0]*14+3,P[1]*14,P[2]*16)
+    cuffy=np.exp(-((al-(UA+FA-.07))/.06)**2)
+    roll=np.abs(noise(al*46+wob*2.2,P[2]*13+wob,Q[0]*5+7))
+    d=d+onarm*(.004-roll*(.010+.016*el+.016*cuffy))
+    f=noise(P[0]*18+3,P[1]*40+wob*2,P[2]*18)*(.007+.013*wa)*(1-onarm)
+    d=d+f
+    # drawn-in hem with a band
+    d=d+(1-onarm)*(.010*ss(.875,.845,P[1])+.004*np.exp(-((P[1]-.872)/.006)**2))
     # quilting channels on torso
     q=np.abs(((P[1]-.9)/.085)%1-.5)*2
-    d=d+.0045*np.exp(-((1-q)/.09)**2)*(Q[0]<.17)*(P[1]>.93)*(P[1]<1.42)
-    d=smax(d,.895-P[1],.012); d=smax(d,P[1]-1.585,.012)
+    d=d+.0030*np.exp(-((1-q)/.10)**2)*(Q[0]<.17)*(P[1]>.96)*(P[1]<1.36)
+    d=smax(d,.825-P[1],.010); d=smax(d,P[1]-1.585,.012)
     d=smax(d,(Q[0]*ad[0]+(P[1]-S[1])*ad[1])-(S[0]*ad[0]+UA+FA+.0),.01)
     # open collar
     d=smax(d,-(np.sqrt(P[0]**2+(P[2]+.008)**2)-.068+np.maximum(0,1.545-P[1])*3),.008)
@@ -88,18 +96,23 @@ def wj(v):
     L=v[:,0]<0; W={}
     W[0]=pel*(1-a);W[1]=ab*(1-a);W[2]=ch*(1-a)*(1-hd);W[3]=ch*(1-a)*hd
     W[4]=a*(1-fo)*L;W[5]=a*fo*L;W[7]=a*(1-fo)*~L;W[8]=a*fo*~L
+    # the skirt of the jacket gives way to the thighs
+    sk=.55*ss(.98,.83,y)*W[0]; lf=ss(.07,-.07,v[:,0]); W[0]=W[0]-sk; W[10]=sk*lf; W[13]=sk*(1-lf)
     return pack(W)
-mesh(jacket,(-.62,.86,-.17),(.62,1.60,.17),.0085,0,wj)
+mesh(jacket,(-.63,.80,-.20),(.63,1.60,.20),.0085,0,wj)
 # ---- trousers
 def pants(P):
     Q=AX(P)
     pel=loft(P,[.80,.88,.98,1.06],[.160,.170,.158,.140],[.112,.122,.112,.10],[.02,.018,.008,0])
     pel=smax(pel,.86-P[1],.05)
-    leg=smin(rcone(Q,(.100,.94,.004),(FX,.545,-.004),.098,.074),rcone(Q,(FX,.545,-.004),(FX,.20,.012),.074,.083),.03)
+    leg=smin(rcone(Q,(.100,.94,.004),(FX,.545,-.004),.102,.086),rcone(Q,(FX,.545,-.004),(FX,.17,.010),.086,.094),.03)
     d=smin(pel,leg,.045)
     kn=np.exp(-((P[1]-.52)/.10)**2);cu=np.exp(-((P[1]-.27)/.08)**2)
-    d=d+noise(P[0]*20,P[1]*55+5,P[2]*20)*(.004+.010*kn+.011*cu)+noise(P[0]*45,P[1]*20,P[2]*45)*.0035
-    d=smax(d,.175-P[1],.012); d=smax(d,P[1]-1.05,.01)
+    kb=kn*ss(-.03,.05,P[2]); wob=noise(P[0]*14+9,P[1]*14,P[2]*14)
+    roll=np.abs(noise(P[0]*9+2,P[1]*42+wob*2.4,P[2]*11))
+    d=d+.003-roll*(.008+.018*kb+.020*cu)
+    d=d+.004*np.exp(-((P[1]-.185)/.005)**2)
+    d=smax(d,.140-P[1],.010); d=smax(d,P[1]-1.05,.01)
     return d
 def wp(v):
     y=v[:,1];L=v[:,0]<0
@@ -107,7 +120,7 @@ def wp(v):
     kn=ss(.60,.48,y)
     W={0:1-th,10:th*(1-kn)*L,11:th*kn*L,13:th*(1-kn)*~L,14:th*kn*~L}
     return pack(W)
-mesh(pants,(-.22,.17,-.17),(.22,1.06,.19),.0085,2,wp)
+mesh(pants,(-.23,.13,-.18),(.23,1.06,.20),.0085,2,wp)
 # ---- boots (built for one side then mirrored through sign)
 for sgn,ft,sh in((-1,12,11),(1,15,14)):
     cx=sgn*FX

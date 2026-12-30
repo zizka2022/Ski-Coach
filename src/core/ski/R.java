@@ -16,7 +16,7 @@ public final class R {
   public final V eye=new V(),at=new V(0,0,-1),up=new V(0,1,0),cr=new V(),cu=new V(),cf=new V(); public float fov=48*U.DEG, near=.12f, fovK=1; /* fovK: how much taller the picture is than on a phone; the width shown stays the same */
   public Light L=Light.day(0); public float time; public float blur,vig=.10f,dim=1,soft; public float shift,shiftY; // shift: move the picture sideways (-1..1) so UI can sit beside it
   Sh groveS,houseS,houseD,sky,terr,far,obj,objD,treeS,flatS,skin,skinD,track,part,post; int quad,noise,wear; int fbo,cb,db,rfbo,rtex; int[] sf=new int[2],st=new int[2]; static final int SM=2048;
-  int[] gridVao=new int[4],gridN=new int[4]; int skVao,skN,slVao,slN; int farVao,farN; Hill H; int tH,tN;
+  int[] gridVao=new int[4],gridN=new int[4]; int skVao,skN,slVao,slN,sfVao,sfN; int farVao,farN; Hill H; int tH,tN;
   Geo[] treeLo=new Geo[3]; final Forest wood=new Forest(); public Geo gateR,gateB,marker,arch,pylon,hut,net,cannon,flagR,flagB,sign,rail,cable; int inst; ByteBuffer ib=U.buf(Hill.MAXT*32);
   final ArrayList<Prop> props=new ArrayList<Prop>(),race=new ArrayList<Prop>(); static final class Prop{Geo g;float[] d;int n;Prop(Geo g,float[] d){this.g=g;this.d=d;n=d.length/8;}}
   public final ArrayList<Skier> skiers=new ArrayList<Skier>(); public final Trails trails=new Trails(); public final Puffs puffs=new Puffs(); public boolean showTrees=true; public final V focus=new V();
@@ -25,7 +25,7 @@ public final class R {
     sky=new Sh("quad.v","sky.f");terr=new Sh("terrain.v","terrain.f");far=new Sh("far.v","far.f");obj=new Sh("obj.v","obj.f");objD=new Sh("obj.v","objd.f");treeS=new Sh("tree.v","tree.f");houseS=new Sh("house.v","house.f");houseD=new Sh("pos.v","objd.f");flatS=new Sh("flat.v","flat.f");groveS=new Sh("grove.v","grove.f");skin=new Sh("skin.v","skin.f");skinD=new Sh("skin.v","objd.f");track=new Sh("track.v","track.f");part=new Sh("part.v","part.f");post=new Sh("quad.v","post.f");
     ByteBuffer q=U.buf(32); q.asFloatBuffer().put(new float[]{-1,-1,1,-1,-1,1,1,1}); quad=Gx.genVertexArray(); Gx.bindVertexArray(quad); buf(q); Gx.enableVertexAttribArray(0); Gx.vertexAttribPointer(0,2,G.FLOAT,false,8,0);
     for(int k=0;k<4;k++) grid(k,32>>k);
-    int[] a=skinMesh("skier.bin"); skVao=a[0];skN=a[1]; a=skinMesh("skier_lo.bin"); slVao=a[0];slN=a[1];
+    int[] a=skinMesh("skier.bin"); skVao=a[0];skN=a[1]; a=skinMesh("skier_lo.bin"); slVao=a[0];slN=a[1]; a=skinMesh("skier_far.bin"); sfVao=a[0];sfN=a[1];
     noiseTex(); try{t1.join();t2.join();}catch(InterruptedException e){} wear=Wear.make(pWear); pWear=null; for(int i=0;i<3;i++) treeLo[i]=Geo.spruce(40+i,false); wood.init(pBough); pBough=null;
     gateR=Geo.gate(0xd5262b,true);gateB=Geo.gate(0x1f55c4,true);arch=Geo.arch(0xe8442a,"");pylon=Geo.pylon();for(int t=0;t<3;t++) for(int k=0;k<5;k++) chairG[t*5+k]=Geo.chair(t==2?6:4,k==0?0:t==2?2+k:1+(k+t)%4+(k==4?0:0),t==2,t==0?0x20262e:t==1?0xb3252c:0x1f4fa8,70+t*9+k);hut=Geo.hut();net=Geo.net();cannon=Geo.cannon();flagR=Geo.flag(0xe8442a);flagB=Geo.flag(0x1f55c4);sign=Geo.sign(0x1f55c4);rail=Geo.rail();
     stopG=new Geo().c(0xe8332a); for(int i=-8;i<8;i++) stopG.box(i*.4f+.2f,.0f,0,.2f,.035f,.09f); for(int i=-1;i<=1;i+=2){ stopG.rod(Geo.p(i*3.3f,-.3f,0),Geo.p(i*3.3f,1.5f,0),.03f,.03f,8); stopG.box(i*3.3f+.32f,1.3f,0,.30f,.18f,.008f);} stopG.done(); inst=Gx.genBuffer(); trails.init(); puffs.init();
@@ -54,7 +54,7 @@ public final class R {
   public void hill(Hill hl,Light li){ if(H==hl){L=li;return;} H=hl;L=li; worn="3".equals(hl.key)?.3f:1; real=hl.real?(World)hl:null; int W=hl.texW,N=hl.texH; Gx.pixelStorei(G.UNPACK_ALIGNMENT,1); final float[] q=hl.tex;
     ByteBuffer b=U.buf(W*N*8); b.asFloatBuffer().put(q); tH=tex(tH); Gx.texImage2D(G.TEXTURE_2D,0,G.RG32F,W,N,G.RG,G.FLOAT,b); par(G.NEAREST,G.NEAREST,G.CLAMP_TO_EDGE);
     ByteBuffer c=U.buf(W*N*4); boolean at=hl.real; for(int j=0;j<N;j++) for(int i=0;i<W;i++){ int m=i,k=j,o=j*W; if(at){ // tiles carry a one-cell border: stay inside it
-          int x=i%World.TS,y=j%World.TS; m=x==0?i+1:x==World.TS-1?i-1:i; k=y==0?j+1:y==World.TS-1?j-1:j; } int l=Math.max(m-1,0),r=Math.min(m+1,W-1),u=Math.max(k-1,0),d=Math.min(k+1,N-1); if(k>=N)k=N-1; if(m>=W)m=W-1; float dx=q[(k*W+r)*2]-q[(k*W+l)*2],dz=q[(u*W+m)*2]-q[(d*W+m)*2]; float n=(float)Math.sqrt(dx*dx+dz*dz+4); float lap=(q[(k*W+r)*2]+q[(k*W+l)*2]+q[(u*W+m)*2]+q[(d*W+m)*2])*.25f-q[(k*W+m)*2]; c.put(u8(-dx/n*.5f+.5f)).put(u8(-dz/n*.5f+.5f)).put(u8(hl.groomAt(i,j))).put(u8(1-U.cl(lap*(at?2.2f:3.2f),0,.45f))); } c.flip();
+          int x=i%World.TS,y=j%World.TS; m=x==0?i+1:x==World.TS-1?i-1:i; k=y==0?j+1:y==World.TS-1?j-1:j; } int l=Math.max(m-1,0),r=Math.min(m+1,W-1),u=Math.max(k-1,0),d=Math.min(k+1,N-1); if(k>=N)k=N-1; if(m>=W)m=W-1; float dx=q[(k*W+r)*2]-q[(k*W+l)*2],dz=q[(u*W+m)*2]-q[(d*W+m)*2]; float n=(float)Math.sqrt(dx*dx+dz*dz+4); float lap=(q[(k*W+r)*2]+q[(k*W+l)*2]+q[(u*W+m)*2]+q[(d*W+m)*2])*.25f-q[(k*W+m)*2]; c.put(u8(-dx/n*.5f+.5f)).put(u8(-dz/n*.5f+.5f)).put(u8(hl.groomAt(i,j))).put(u8(1-U.cl(lap*(at?1.5f:3.2f),0,at?.22f:.45f))); } c.flip();
     tN=tex(tN); Gx.texImage2D(G.TEXTURE_2D,0,G.RGBA8,W,N,G.RGBA,G.UNSIGNED_BYTE,c); par(G.LINEAR,G.LINEAR,G.CLAMP_TO_EDGE);
     ta=hl.tileA;to=hl.tileO; int nt=hl.nTile; cmin=new float[nt];cmax=new float[nt]; for(int t=0;t<nt;t++){ float mn=1e9f,mx=-1e9f; for(int j=0;j<=32;j+=2)for(int i=0;i<=32;i+=2){ int y=Math.min(ta[t*2+1]+j,N-1); float h=q[(y*W+ta[t*2]+i)*2]; mn=Math.min(mn,h);mx=Math.max(mx,h);} cmin[t]=mn-3;cmax[t]=mx+3; }
     if(real!=null&&tMap==0) resortMap();
@@ -130,7 +130,7 @@ public final class R {
   final int[] tc=new int[8];
   /** 2 full, 1 and 0 draw fewer and simpler trees for weaker tablets */
   public int detail=2;
-  float hiK=1; static final float FLATD=900;
+  float hiK=1; static final float FLATD=720;
   void put(ByteBuffer b,float[] t,int o){ for(int q=0;q<8;q++) b.putFloat(t[o+q]); }
   /** solid shapes that only throw shadows */
   void treeShade(float maxD){ if(detail<2) maxD*=detail==1?.75f:.55f; float[] t=H.trees; for(int i=0;i<3;i++){tb[4+i].clear();tc[4+i]=0;} for(int i=0;i<H.nTrees;i++){ int o=i*8; float dx=t[o]-eye.x,dz=t[o+2]-eye.z; if(dx*dx+dz*dz>maxD*maxD) continue; int k=4+i%3; put(tb[k],t,o); tc[k]++; } for(int k=0;k<3;k++) instances(treeLo[k],tb[4+k],tc[4+k]); }
@@ -140,13 +140,15 @@ public final class R {
     common(flatS,true).i("uB",7).i("uBN",8).f("uTreeSnow",treeSnow).f4("uBox",Forest.HW,Forest.Y0,Forest.HH,0); bindT(7,wood.flat); bindT(8,wood.flatN); for(int k=0;k<4;k++){ flatS.f("uKind",k); instances(wood.card,tb[k+4],n[k+4]); drawn+=n[k+4]; }
     if(h>(detail==2?200:detail==1?110:60)) hiK=Math.max(.45f,hiK*.95f); else if(h<(detail==2?150:detail==1?80:45)) hiK=Math.min(1,hiK*1.02f); drawn=h+n[4]+n[5]+n[6]+n[7]; if(real!=null&&L.fog<.0012f) groves(); }
   void groves(){ Forest.Far f=real.woods; if(f.vb==0){ f.vb=Gx.genBuffer(); Gx.bindBuffer(G.ARRAY_BUFFER,f.vb); Gx.bufferData(G.ARRAY_BUFFER,f.b,G.STATIC_DRAW); }
-    common(groveS,false).i("uB",7).i("uBN",8).f("uTreeSnow",treeSnow).f4("uBox",Forest.GW,Forest.GY,Forest.GH,0); bindT(7,wood.grove); bindT(8,wood.groveN); Gx.bindVertexArray(wood.card.vao); Gx.bindBuffer(G.ARRAY_BUFFER,f.vb); float mx=detail==2?5200:detail==1?3200:1800; for(int k=0;k<f.blocks;k++){ float dx=f.cx[k]-eye.x,dz=f.cz[k]-eye.z; if(dx*dx+dz*dz>mx*mx||!vis(f.cx[k],f.cy[k],f.cz[k],520)) continue; for(int i=3;i<5;i++){ Gx.enableVertexAttribArray(i); Gx.vertexAttribPointer(i,4,G.FLOAT,false,32,f.from[k]*32+(i-3)*16); Gx.vertexAttribDivisor(i,1);} Gx.drawArraysInstanced(G.TRIANGLES,0,wood.card.count,f.cnt[k]); drawn+=f.cnt[k]; } }
+    common(groveS,false).f("uNearW",FLATD*(detail==2?1:detail==1?.85f:.65f)-15).i("uB",7).i("uBN",8).f("uTreeSnow",treeSnow).f4("uBox",Forest.GW,Forest.GY,Forest.GH,0); bindT(7,wood.grove); bindT(8,wood.groveN); Gx.bindVertexArray(wood.card.vao); Gx.bindBuffer(G.ARRAY_BUFFER,f.vb); float mx=detail==2?5200:detail==1?3200:1800; for(int k=0;k<f.blocks;k++){ float dx=f.cx[k]-eye.x,dz=f.cz[k]-eye.z; if(dx*dx+dz*dz>mx*mx||!vis(f.cx[k],f.cy[k],f.cz[k],520)) continue; for(int i=3;i<5;i++){ Gx.enableVertexAttribArray(i); Gx.vertexAttribPointer(i,4,G.FLOAT,false,32,f.from[k]*32+(i-3)*16); Gx.vertexAttribDivisor(i,1);} Gx.drawArraysInstanced(G.TRIANGLES,0,wood.card.count,f.cnt[k]); drawn+=f.cnt[k]; } }
   public boolean fixSnow; public float treeSnow=.5f; /** more snow on the boughs higher up, and after snowfall */ void treeSnowNow(){ float y=real!=null?eye.y:1000; treeSnow=U.mix(.36f,.66f,U.ss(800,1180,y)); treeSnow=Math.min(.85f,treeSnow+.18f*L.snow-.2f*L.rain); }
   void prop(Prop p,float maxD){ if(p.n*32>ib.capacity()) return; ib.clear(); int n=0; for(int i=0;i<p.n;i++){ int o=i*8; float dx=p.d[o]-eye.x,dz=p.d[o+2]-eye.z; if(p.g!=cable&&p.g!=bridge&&dx*dx+dz*dz>maxD*maxD) continue; for(int k=0;k<8;k++) ib.putFloat(p.d[o+k]); n++; } instances(p.g,ib,n); }
   void chairs(Geo g,L8 l,float maxD){ ib.clear(); int n=0; for(int i=0;i<l.n;i+=8){ float dx=l.a[i]-eye.x,dz=l.a[i+2]-eye.z; if(dx*dx+dz*dz>maxD*maxD||!vis(l.a[i],l.a[i+1]-1.5f,l.a[i+2],maxD<200?60:3)) continue; for(int k=0;k<8;k++) ib.putFloat(l.a[i+k]); n++; } instances(g,ib,n); }
   void things(float maxD){ for(int i=0;i<props.size();i++) prop(props.get(i),maxD); if(gates){prop(gR,maxD);prop(gB,maxD);} if(gates||real==null) for(int i=0;i<race.size();i++) prop(race.get(i),maxD);  if(stop!=null) prop(new Prop(stopG,stop),maxD); for(int i=0;i<15;i++) if(chairL[i].n>0) chairs(chairG[i],chairL[i],maxD); }
   void lightCam(float[] M,V c,float ext){ V f=L.sun.mul(-1),rr=f.cross(V.t(0,1,0)).nrm(),uu=rr.cross(f); float q=2*ext/SM; float a=c.dot(rr),b=c.dot(uu); a=(float)Math.floor(a/q)*q;b=(float)Math.floor(b/q)*q; V cc=rr.mul(a).mad(uu,b).mad(f,c.dot(f)); U.look(T1,cc.mad(f,-260),cc,V.t(0,1,0)); U.ortho(T2,ext,ext,10,520); U.mul(M,T2,T1); }
-  void drawSk(Skier s,Sh sh){ sh.ms("uB",s.b.skin,Body.NB); sh.f2("uBend",s.r.bend,s.r.bend); Gx.bindVertexArray(s.lo?slVao:skVao); Gx.drawElements(G.TRIANGLES,s.lo?slN:skN,G.UNSIGNED_INT,0); }
+  void drawSk(Skier s,Sh sh){ float d=(float)Math.hypot(s.b.pelvis.x-eye.x,s.b.pelvis.z-eye.z); drawSk(s,sh,s.ghost>0?1:s.lo?(d>(detail==2?30:14)?2:1):detail==2||d<4?0:1); }
+  /** level 0 finest, 1 for others close by, 2 for far ones and shadows */
+  void drawSk(Skier s,Sh sh,int level){ sh.ms("uB",s.b.skin,Body.NB); sh.f2("uBend",s.r.bend,s.r.bend); Gx.bindVertexArray(level==0?skVao:level==1?slVao:sfVao); Gx.drawElements(G.TRIANGLES,level==0?skN:level==1?slN:sfN,G.UNSIGNED_INT,0); }
   public void camera(){ if(cam!=null){ eye.set(cam[0],cam[1],cam[2]); at.set(cam[3],cam[4],cam[5]); up.set(0,1,0); } cf.set(at.sub(eye).nrm()); cr.set(cf.cross(up).nrm()); cu.set(cr.cross(cf)); U.persp(P,2*(float)Math.atan(Math.tan(fov/2)*fovK),w/(float)h,near,16000); P[8]=-shift;P[9]=-shiftY/fovK; U.look(VM,eye,at,up); U.mul(VP,P,VM); planes(VP); inv(INV,VP); }
   /** world point to UI pixels; returns z<0 when behind */
   public V project(V p){ float x=VP[0]*p.x+VP[4]*p.y+VP[8]*p.z+VP[12],y=VP[1]*p.x+VP[5]*p.y+VP[9]*p.z+VP[13],ww=VP[3]*p.x+VP[7]*p.y+VP[11]*p.z+VP[15]; return V.t((x/ww*.5f+.5f)*w,(.5f-y/ww*.5f)*h,ww); }
@@ -157,7 +159,7 @@ public final class R {
     Gx.enable(G.DEPTH_TEST);Gx.depthFunc(G.LEQUAL);Gx.depthMask(true);Gx.disable(G.BLEND);Gx.disable(G.CULL_FACE);Gx.colorMask(true,true,true,true);
     boolean sunny=L.cloud<.6f;
     for(int i=0;i<2;i++){ Gx.bindFramebuffer(G.FRAMEBUFFER,sf[i]);Gx.viewport(0,0,SM,SM);Gx.clear(G.DEPTH_BUFFER_BIT);Gx.enable(G.POLYGON_OFFSET_FILL);Gx.polygonOffset(1.6f,2.5f); float[] M=i==0?S0:S1;
-      skinD.use().m("uVP",M); for(int k=0;k<skiers.size();k++){Skier s=skiers.get(k); if(s.visible&&s.ghost<=0) drawSk(s,skinD);} 
+      skinD.use().m("uVP",M); for(int k=0;k<skiers.size();k++){Skier s=skiers.get(k); if(s.visible&&s.ghost<=0&&s.b.pelvis.sub(focus).len()<(i==0?9:90)) drawSk(s,skinD,i==0?1:2);} 
       objD.use().m("uVP",M).f("uTime",time).f("uWind",L.wind); if(i==1&&showTrees) treeShade(135); objD.f("uWind",0); things(i==0?25:130); if(i==1&&town!=null&&town.near(eye,170)){ houseD.use().m("uVP",M); Gx.bindVertexArray(town.vao); Gx.drawArrays(G.TRIANGLES,town.own,town.count-town.own); } }
     Gx.disable(G.POLYGON_OFFSET_FILL);
     Gx.bindFramebuffer(G.FRAMEBUFFER,fbo);Gx.viewport(0,0,sw,sh);Gx.clearColor(.8f,.85f,.9f,1);Gx.clear(G.COLOR_BUFFER_BIT|G.DEPTH_BUFFER_BIT);
