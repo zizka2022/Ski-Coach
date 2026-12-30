@@ -11,7 +11,7 @@ You may use, change and share Ski Coach for free, but not commercially: see [Lic
 
 ## Install it on a Samsung tablet or phone
 
-**[Download the newest version](https://github.com/zizka2022/Ski-Coach/releases/latest/download/SkiCoach.apk)** (about 5 MB, for Android 8 or newer)
+**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.3, about 5 MB, for Android 8 or newer)
 
 1. Open this page on the tablet and tap the link above. If the browser warns about the file type, tap **Download anyway**.
 2. Open the downloaded file. Find it in **My Files > Downloads** if it does not open by itself.
@@ -50,7 +50,7 @@ mkdir -p signing && openssl rand -hex 16 > signing/pass.txt
 keytool -genkeypair -keystore signing/skicoach.jks -alias ski -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Ski Coach" -storepass:file signing/pass.txt
 ```
 
-For a new version, raise `versionCode` and `versionName` in `android/AndroidManifest.xml`.
+For a new version, raise `versionCode` and `versionName` in `android/AndroidManifest.xml`, then copy the result to `download/SkiCoach.apk`.
 
 ## Try it on a PC
 
@@ -79,6 +79,7 @@ mkdir -p out && ./run.sh T6    # taps every button
 | `src/desktop` | the PC test bench |
 | `assets` | 3D skier, font, shaders and the packed slopes (`spindl.bin`) |
 | `geodata` | the downloaded map and height data the slopes are made from |
+| `download` | the newest app, ready to install |
 | `tools` | scripts that make everything in `assets` and the icon |
 
 To make the slopes again, install `python3 -m pip install numpy scipy pillow pyarrow shapely pyproj rasterio` and run `python3 tools/spindl_data.py`. The heights in `geodata` are rounded to a centimetre, so the new file differs from the one here by a few centimetres at most. The skier comes from `tools/skier.py assets/skier.bin 1` and `tools/skier.py assets/skier_lo.bin 2` (needs `scikit-image` too).

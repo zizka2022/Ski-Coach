@@ -9,6 +9,7 @@ out/
 dist/
 lib/
 *.apk
+!download/SkiCoach.apk
 *.npy
 __pycache__/
 geodata/dbg.npz
