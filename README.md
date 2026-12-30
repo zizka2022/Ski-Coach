@@ -94,7 +94,7 @@ To make the slopes again, install `python3 -m pip install numpy scipy pillow pya
 
 ## Licence
 
-**You may not use Ski Coach commercially.** Our own work, which is the code, 3D models, sounds, lesson texts and pictures, is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use it, change it and share it for any noncommercial purpose.
+**You may not use Ski Coach commercially.** Our own work, which is the code, 3D models, lesson texts and pictures, is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use it, change it and share it for any noncommercial purpose.
 
 These parts come from others and keep their own licences, so that limit does not apply to them:
 
@@ -104,6 +104,7 @@ These parts come from others and keep their own licences, so that limit does not
 | `geodata/heights.npz` | © ČÚZK, 2026, changed as described in LICENSES.txt | CC BY 4.0 |
 | `geodata/glo_wide.npz` | Copernicus WorldDEM-30, © DLR e.V. and © Airbus Defence and Space GmbH, provided under COPERNICUS by the European Union and ESA | Copernicus DEM licence |
 | Weather shown in the app | [Open-Meteo.com](https://open-meteo.com), loaded while you play | CC BY 4.0, free for noncommercial use |
+| `assets/sound.bin` | Field recordings from freesound.org by Nox_Sound, guyburns, nome_diva, andriiperevodchyk, kyles, xkeril, Elements-Library, papimre, listed in SOURCES.md | CC0 1.0 |
 | `assets/font.bin` | Inter font, © The Inter Project Authors | SIL OFL 1.1 |
 
 [LICENSES.txt](LICENSES.txt) has the full credits and is also inside the app.

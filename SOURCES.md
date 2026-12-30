@@ -18,3 +18,14 @@ Figures as checked December 30, 2026. tools/spindl_data.py turns the downloads i
 - Not included: 5a, 6b, 9, 10, 11, 17.
 - Link Medvědín to Hromovka: opened December 12, 2026, one way this winter. Leg 1 Červená and Lesní over the road bridge to terminal P1, the Přehradní chairlift (1,420 m, 701 to 1,037 m), leg 2 from Hromovka down to Svatý Petr.
 - ČÚZK terms page (stored copy of Dec 28, 2026): open data under CC BY 4.0, credit as "ČÚZK, [year]" with a note on changes. The page does not name the DMR 5G and DMP sets one by one.
+# Sounds (version 1.7)
+Field recordings from freesound.org, each marked Creative Commons 0 on its own page when read on December 30, 2026. Cut from the public previews by tools/sounds.py: high-passed, evened out, brought to one loudness, the motor hum taken out of the lift, never sped up or slowed down.
+- Gliding, carving and skidding on snow: "Snowboard_Sequence_Mono.wav" by Nox_Sound, https://freesound.org/s/667729/, CC0 1.0
+- Wind: "Wind during snow storm #1.m4a" by guyburns, https://freesound.org/s/473815/, CC0 1.0
+- Chairlift: "Chairlift_1.wav" by nome_diva, https://freesound.org/s/585385/, CC0 1.0
+- Chair passing a tower: "Passing Chairlift Tower" by andriiperevodchyk, https://freesound.org/s/519459/, CC0 1.0
+- People at the stations: "outdoor community festival crowd ... calm murmur.wav" by kyles, https://freesound.org/s/405308/, CC0 1.0
+- Winter birds: "Forest snow falling and birds" by xkeril, https://freesound.org/s/673266/, CC0 1.0
+- Landings and falls: "Hard Impact on Snow" by Elements-Library, https://freesound.org/s/683789/, CC0 1.0
+- Poles, gates and buttons: "Footsteps in Snow" by papimre, https://freesound.org/s/842972/, CC0 1.0
+- Only measured, not in the app: the balance of deep and bright sound of skis going past, used to tint the snowboard recording: "Ski passby" by cribbler, https://freesound.org/s/592379/, CC0 1.0; "skyiing.wav" by 13FPanska_Marval_Lukas, https://freesound.org/s/379331/, CC0 1.0; "skiing and snowboarding" by Selector, https://freesound.org/s/680075/, CC0 1.0.

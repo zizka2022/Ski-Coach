@@ -20,6 +20,18 @@ Files: geodata/heights.npz, and as an input to assets/spindl.bin.
 Files: geodata/glo_wide.npz, and as an input to assets/spindl.bin.
 Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
 
+Sounds (assets/sound.bin): cut from field recordings on freesound.org, all released by their
+authors under Creative Commons 0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+Thank you to:
+- Nox_Sound: "Snowboard_Sequence_Mono.wav", https://freesound.org/s/667729/
+- guyburns: "Wind during snow storm #1.m4a", https://freesound.org/s/473815/
+- nome_diva: "Chairlift_1.wav", https://freesound.org/s/585385/
+- andriiperevodchyk: "Passing Chairlift Tower", https://freesound.org/s/519459/
+- kyles: "outdoor community festival crowd ... calm murmur.wav", https://freesound.org/s/405308/
+- xkeril: "Forest snow falling and birds", https://freesound.org/s/673266/
+- Elements-Library: "Hard Impact on Snow", https://freesound.org/s/683789/
+- papimre: "Footsteps in Snow", https://freesound.org/s/842972/
+
 4. Weather
 Loaded while you play from Open-Meteo.com (https://open-meteo.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), from national weather models. Changed into light, clouds, fog, snow and wind in the picture. It is a forecast, not a slope or avalanche report. The free service is for noncommercial use.
 
