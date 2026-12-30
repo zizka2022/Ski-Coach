@@ -29,3 +29,12 @@ Field recordings from freesound.org, each marked Creative Commons 0 on its own p
 - Landings and falls: "Hard Impact on Snow" by Elements-Library, https://freesound.org/s/683789/, CC0 1.0
 - Poles, gates and buttons: "Footsteps in Snow" by papimre, https://freesound.org/s/842972/, CC0 1.0
 - Only measured, not in the app: the balance of deep and bright sound of skis going past, used to tint the snowboard recording: "Ski passby" by cribbler, https://freesound.org/s/592379/, CC0 1.0; "skyiing.wav" by 13FPanska_Marval_Lukas, https://freesound.org/s/379331/, CC0 1.0; "skiing and snowboarding" by Selector, https://freesound.org/s/680075/, CC0 1.0.
+# Buildings at the tops and bottoms of the runs (version 1.8)
+Modelled by hand after looking at public photos in Google Maps (Street View and satellite view) on December 30, 2026. No picture, texture or 3D model from there is in the app or in this project. Outlines come from OpenStreetMap, heights from the surface model above.
+- Medvědín summit restaurant and lift station: view near 50.7412, 15.5830 (2016) and a place photo of April 2026. The front follows the newer look with larch slats and slate-grey roof edges.
+- Medvědín valley station and igloo bar: views near 50.7332, 15.6069 (2014) and 50.7343, 15.6069 (2022).
+- Hromovka lift, gates and shop: view near 50.7242, 15.6003 (2014).
+- Svatý Petr lift hall: view near 50.7206, 15.6129.
+- Stadion restaurant: view near 50.7203, 15.6137 (2018).
+- Na Pláni: view near 50.7080, 15.6163 (2014).
+- No good photo found, so our own guess: the backs of all six, the upper floor at Svatý Petr and the side wings of the igloo.
