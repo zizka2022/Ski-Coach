@@ -86,7 +86,7 @@ Two settings help: `SIZE=1920x1200` tries another screen, and `WX=75,100,900,-4,
 | `download` | the newest app, ready to install |
 | `tools` | scripts that make everything in `assets` and the icon |
 
-To make the slopes again, install `python3 -m pip install numpy scipy pillow pyarrow shapely pyproj rasterio` and run `python3 tools/spindl_data.py`. The heights in `geodata` are rounded to a centimetre, so the new file differs from the one here by a few centimetres at most. The skier comes from `tools/skier.py assets/skier.bin 1` and `tools/skier.py assets/skier_lo.bin 2` (needs `scikit-image` too).
+To make the slopes again, install `python3 -m pip install numpy scipy pillow pyarrow shapely pyproj rasterio` and run `python3 tools/spindl_data.py` for the ground, runs and forest, then `python3 tools/town_data.py` for the houses. The heights in `geodata` are rounded to a centimetre, so the new file differs from the one here by a few centimetres at most. The skier comes from `tools/skier.py assets/skier.bin 1` and `tools/skier.py assets/skier_lo.bin 2` (needs `scikit-image` too).
 
 ## Where the data and the teaching come from
 

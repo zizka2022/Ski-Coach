@@ -38,3 +38,9 @@ Modelled by hand after looking at public photos in Google Maps (Street View and 
 - Stadion restaurant: view near 50.7203, 15.6137 (2018).
 - Na Pláni: view near 50.7080, 15.6163 (2014).
 - No good photo found, so our own guess: the backs of all six, the upper floor at Svatý Petr and the side wings of the igloo.
+# The town (version 1.9)
+Every house stands on its OpenStreetMap outline. `tools/town_data.py` splits each outline into wings and reads the kind of roof, the eaves and the ridge from the surface model above: 1,136 houses with 1,731 wings. The looks were set after looking at public photos on December 30, 2026. No picture, texture or 3D model from there is in the app or in this project.
+- Whole town from the slopes: photo page of Špindlerův Mlýn at https://www.skiresort.com/en/ski-resort/spindleruv-mlyn/photos/ ("View from Hromovka over the town", "View of the accommodations", "View from Medvědín to the slopes at Pláň and Hromovka", "View from Pláň to Medvědín").
+- Roof colours and which building is which: Google Maps satellite view.
+- Street View, one by one: Hotel Savoy 50.7268, 15.6058 (June 2024); Hotel Harmony 50.7296, 15.6013 (November 2017); Hotel Montana 50.7276, 15.6045 (July 2024); the long hotel in Bedřichov 50.7282, 15.6017 (May 2024); Palace Club and the church 50.7281, 15.6101 (May 2024); the tower blocks 50.7266, 15.5943 (May 2024); the green block 50.7261, 15.5961 (May 2024); the centre with Hotel Central and the ochre house 50.7253, 15.6073 (July 2024); the timbered house by the bridge 50.7252, 15.6048 (June 2024); garages at Hromovka 50.7249, 15.5993 (July 2024).
+- No good photo found, so our own guess from the outline, height and roof colour: the stepped row of blocks at the west edge, Horal, Lesana, the houses in Labská and Svatý Petr, and every house not named here. They get the usual local looks: dark timber, white plaster with a timber top, plastered hotels with balconies.
