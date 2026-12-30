@@ -13,3 +13,4 @@ lib/
 *.npy
 __pycache__/
 geodata/dbg.npz
+.lwjgl/
