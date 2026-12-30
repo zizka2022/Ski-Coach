@@ -1,0 +1,14 @@
+# private signing key and its password: never commit
+signing/
+*.jks
+*.keystore
+*.p12
+pass*.txt
+# made by the build
+out/
+dist/
+lib/
+*.apk
+*.npy
+__pycache__/
+geodata/dbg.npz

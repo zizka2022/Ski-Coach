@@ -1,0 +1,2 @@
+package ski;
+public class T4 { public static void main(String[] a){ Body b=new Body(); for(float h=.77f;h<.87f;h+=.01f) for(float p=.28f;p<.50f;p+=.06f){ Ride r=new Ride(); r.h=h;r.pitch=p;r.fa=.0f; b.solve(r); System.out.printf("h %.2f p %.2f shin %.0f torso %.0f knee %.0f hipz %.2f%n",h,p,b.shinAngle/U.DEG,b.torsoAngle/U.DEG,180-Math.acos(b.knee[0].sub(b.ankle[0]).nrm().dot(b.hip[0].sub(b.knee[0]).nrm()))/U.DEG,b.pelvis.z); } } }

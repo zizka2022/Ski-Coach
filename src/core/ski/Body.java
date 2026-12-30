@@ -1,0 +1,99 @@
+package ski;
+/** Turns a Ride into bone positions. The body is placed so its real centre of mass sits over the point the weight share asks for. */
+public final class Body {
+  public static final int NB=20;
+  static final float SHIN=.415f, THIGH=.40f, REACH=.812f, UA=.285f, FA=.255f, HAND=.075f, BIND=.045f;
+  static final float AX=(float)Math.sin(38*U.DEG), AY=(float)-Math.cos(38*U.DEG);
+  public final float[] skin=new float[NB*16];
+  public final V[] hip=vs(2),knee=vs(2),ankle=vs(2),sole=vs(2),sh=vs(2),elbow=vs(2),wrist=vs(2),hand=vs(2),tip=vs(2),tail=vs(2),skiF=vs(2),skiU=vs(2),skiR=vs(2),poleTip=vs(2);
+  public final V pelvis=new V(),chest=new V(),neck=new V(),head=new V(),com=new V(),base=new V(),axis=new V(),fwd=new V(),right=new V(),nrm=new V(),torso=new V(),comGround=new V();
+  public float shinAngle,torsoAngle;
+  static V[] vs(int n){V[] a=new V[n];for(int i=0;i<n;i++)a[i]=new V();return a;}
+  final V pX=new V(),pY=new V(),pZ=new V(),cX=new V(),cY=new V(),cZ=new V(),so=new V();
+  final V[] skiO=vs(2),anklePole=vs(2);
+  static V ortho(V v,V y){ return v.perp(y).nrm(); }
+  void bone(int b,V x,V y,V z,V o,float bx,float by,float bz){ // axis-aligned bind frame at (bx,by,bz)
+    V t=o.mad(x,-bx).mad(y,-by).mad(z,-bz); put(b,x,y,z,t); }
+  void put(int b,V x,V y,V z,V o){ int i=b*16; float[] m=skin; m[i]=x.x;m[i+1]=x.y;m[i+2]=x.z;m[i+3]=0;m[i+4]=y.x;m[i+5]=y.y;m[i+6]=y.z;m[i+7]=0;m[i+8]=z.x;m[i+9]=z.y;m[i+10]=z.z;m[i+11]=0;m[i+12]=o.x;m[i+13]=o.y;m[i+14]=o.z;m[i+15]=1; }
+  /** arm bones: bind frame has Y up the arm, X the elbow hinge */
+  void armBone(int b,int s,V X,V Y,V Z,V o,float along){ float sg=s==0?-1:1; // bind axes
+    float bYx=-AX*sg,bYy=-AY, bXx=-AY,bXy=AX*sg; float ox=.185f*sg+AX*sg*along, oy=1.455f+AY*along;
+    // M = pose * bind^T : columns
+    V c0=X.mul(bXx).mad(Y,bYx), c1=X.mul(bXy).mad(Y,bYy), c2=Z; put(b,c0,c1,c2,o.mad(c0,-ox).mad(c1,-oy)); }
+  public void solve(Ride r){
+    V n=r.n, f0=V.t(U.sin(r.yaw),0,-U.cos(r.yaw)); V f=ortho(f0,n), rt=f.cross(n);
+    fwd.set(f); right.set(rt); nrm.set(n);
+    V A=n.rot(f,r.lean); axis.set(A); // + lean = to the right
+    float faLean=0; 
+    for(int s=0;s<2;s++){ float sg=s==0?-1:1; float th=s==0?r.edgeL:r.edgeR, yw=r.yaw-sg*r.wedge, lift=s==0?r.liftL:r.liftR;
+      V sf=ortho(V.t(U.sin(yw),0,-U.cos(yw)),n), sr=sf.cross(n);
+      V P=r.pos.mad(rt,sg*r.width).mad(f,sg*r.lead*.5f).mad(n,lift);
+      V X=sr.mul(U.cos(th)).mad(n,-U.sin(th)), Y=n.mul(U.cos(th)).mad(sr,U.sin(th)), Z=sf.mul(-1);
+      float e=.036f*U.cl(th*6,-1,1), sink=(.006f+.022f*Math.abs(U.sin(th)))*(lift>.01f||r.air>.5f?0:1);
+      V O=P.mad(sr,e).mad(n,-sink).mad(X,-e);
+      skiO[s].set(O); skiF[s].set(sf); skiU[s].set(Y); skiR[s].set(X);
+      put(16+s,X,Y,Z,O); V fo=O.mad(Y,BIND); bone(s==0?12:15,X,Y,Z,fo,sg*.11f,0,0);
+      sole[s].set(O); ankle[s].set(O.mad(Y,BIND+.13f)); tip[s].set(O.mad(sf,.90f)); tail[s].set(O.mad(sf,-.78f));
+    }
+    V bs=skiO[0].lerp(skiO[1],r.wR).mad(f,.015f+r.fa*.105f); base.set(bs);
+    // orientation of pelvis and torso
+    V tUp=A.rot(f,-r.ang); V tF=ortho(f.rot(n,-r.twist),tUp), tR=tF.cross(tUp); tUp=tUp.rot(tR,-r.pitch); tF=ortho(tF.rot(tR,-r.pitch),tUp); tR=tF.cross(tUp);
+    cX.set(tR);cY.set(tUp);cZ.set(tF.mul(-1)); torso.set(tUp);
+    V pU=A.rot(f,-r.ang*.45f); V pF=ortho(f.rot(n,-r.twist*.5f),pU),pR=pF.cross(pU); pU=pU.rot(pR,-r.pitch*.55f); pF=ortho(pF.rot(pR,-r.pitch*.55f),pU); pR=pF.cross(pU);
+    pX.set(pR);pY.set(pU);pZ.set(pF.mul(-1));
+    V aU=pU.add(tUp).nrm(), aR=ortho(pR.add(tR),aU), aB=aR.cross(aU);
+    so.set(bs.mad(A,r.h).mad(f,-.10f));
+    for(int it=0;it<7;it++){
+      place(r,aU,aR,aB,f,rt);
+      V d=com.sub(bs); V err=d.perp(A); if(r.fall<.5f) so.set(so.mad(err,-1.15f));
+      // keep legs within reach
+      float over=0; for(int s=0;s<2;s++) over=Math.max(over,hip[s].sub(ankle[s]).len()-REACH*(1-.0f));
+      if(over>0) so.set(so.mad(A,-over*1.05f));
+    }
+    place(r,aU,aR,aB,f,rt);
+    finish(r,aU,aR,aB,f,rt,n,A);
+    comGround.set(bs);
+  }
+  void place(Ride r,V aU,V aR,V aB,V f,V rt){
+    pelvis.set(so); for(int s=0;s<2;s++){ float sg=s==0?-1:1; hip[s].set(pelvis.mad(pX,sg*.095f)); knee(s,s==0?r.edgeL:r.edgeR); }
+    V ab=pelvis.mad(pY,.095f); V ch=ab.mad(aU,.21f); chest.set(ch); neck.set(ch.mad(cY,.285f)); head.set(neck.mad(cY,.06f).mad(V.t(0,1,0),.07f));
+    for(int s=0;s<2;s++) sh[s].set(ch.mad(cX,(s==0?-1:1)*.185f).mad(cY,.205f));
+    V c=pelvis.mul(.16f).mad(ch.mad(cY,.05f),.345f).mad(head,.085f); 
+    for(int s=0;s<2;s++){ c=c.mad(hip[s].lerp(knee[s],.43f),.10f).mad(knee[s].lerp(ankle[s],.5f),.05f).mad(sole[s].mad(skiU[s],.06f),.0f).mad(sh[s].mad(cY,-.22f).mad(cZ,-.20f),.05f); }
+    com.set(c.mul(1/(.16f+.345f+.085f+.2f+.1f+.1f)));
+  }
+  void knee(int s,float th){ V a=ankle[s],h=hip[s]; V d=h.sub(a); float L=U.cl(d.len(),.25f,SHIN+THIGH-.002f); V dn=d.nrm();
+    float ca=(SHIN*SHIN+L*L-THIGH*THIGH)/(2*SHIN*L); ca=U.cl(ca,-1,1); float sa=(float)Math.sqrt(1-ca*ca);
+    float wg=skiF[s].dot(right); V dir=ortho(skiF[s].mad(right,-wg*.55f).mad(skiR[s],U.cl(th,-.9f,.9f)*(Math.abs(wg)>.08f?.12f:.30f)),dn); knee[s].set(a.mad(dn,SHIN*ca).mad(dir,SHIN*sa)); }
+  void finish(Ride r,V aU,V aR,V aB,V f,V rt,V n,V A){
+    bone(0,pX,pY,pZ,pelvis,0,.945f,0); V ab=pelvis.mad(pY,.095f); bone(1,aR,aU,aB,ab,0,1.04f,0); bone(2,cX,cY,cZ,chest,0,1.25f,0);
+    for(int s=0;s<2;s++){ float sg=s==0?-1:1; V y=knee[s].sub(ankle[s]).nrm(), x=ortho(skiR[s],y); bone(s==0?11:14,x,y,x.cross(y),ankle[s],sg*.11f,.13f,0);
+      V y2=hip[s].sub(knee[s]).nrm(), x2=ortho(skiR[s].lerp(pX,.6f),y2); bone(s==0?10:13,x2,y2,x2.cross(y2),knee[s],sg*.11f,.545f,0); }
+    // head: level, looking where we go
+    V look=ortho(f.rot(n,-r.headYaw-r.twist*.3f),n).mad(V.t(0,1,0),-.05f+.10f*r.tuck).nrm(); V hu=ortho(V.t(0,1,0).lerp(cY,.25f),look), hx=look.cross(hu);
+    bone(3,hx,hu,look.mul(-1),neck,0,1.54f,0); head.set(neck.mad(hu,.155f));
+    V fB=f, up=A.lerp(V.t(0,1,0),.4f).nrm(); V tf=ortho(cZ.mul(-1),up), tr=tf.cross(up);
+    for(int s=0;s<2;s++){ float sg=s==0?-1:1; float pl=s==0?r.plantL:r.plantR; V S=sh[s];
+      // ready position: hands ahead, a little wider than the hips
+      V t=S.mad(tf,.33f+.03f*r.arms).mad(tr,sg*(.115f+.10f*r.arms)).mad(up,-.27f+.10f*r.arms);
+      if(r.stiff>0) t=t.lerp(S.mad(tf,.02f).mad(tr,sg*.14f).mad(up,-.50f),r.stiff);
+      if(pl>0) t=t.lerp(S.mad(tf,.44f).mad(tr,sg*.12f).mad(up,-.17f),pl);
+      if(r.tuck>0) t=t.lerp(S.mad(tf,.41f).mad(tr,-sg*.115f).mad(up,-.06f),r.tuck);
+      if(r.fall>0) t=t.lerp(S.mad(tf,.28f).mad(tr,sg*.34f).mad(up,.10f*sg),r.fall);
+      V d=t.sub(S); float full=UA+FA+HAND, L=U.cl(d.len(),.2f,full-.012f); V dn=d.nrm(); float F2=FA+HAND, ca=U.cl((UA*UA+L*L-F2*F2)/(2*UA*L),-1,1), sa=(float)Math.sqrt(1-ca*ca);
+      V pole=ortho(up.mul(-1).mad(tr,sg*(.55f+.5f*r.arms-.35f*r.tuck)).mad(tf,-.45f),dn); V E=S.mad(dn,UA*ca).mad(pole,UA*sa); V H=S.mad(dn,L);
+      elbow[s].set(E); hand[s].set(H); V du=E.sub(S).nrm(), df=H.sub(E).nrm(); wrist[s].set(E.mad(df,FA));
+      V hg=du.cross(df).nrm(); V Yu=du.mul(-1),Yf=df.mul(-1); armBone(s==0?4:7,s,hg,Yu,hg.cross(Yu),S,0); armBone(s==0?5:8,s,hg,Yf,hg.cross(Yf),E,UA);
+      // pole points back and down, or to the plant spot
+      V pd=up.mul(-.66f).mad(tf,-.72f).mad(tr,sg*.16f).nrm();
+      if(pl>0){ V spot=r.pos.mad(f,.62f).mad(rt,sg*(r.width+.34f)); V q=spot.sub(H).nrm(); pd=pd.lerp(q,U.ss(0,.75f,pl)).nrm(); }
+      if(r.tuck>0) pd=pd.lerp(tf.mul(-1).mad(up,.02f).mad(tr,sg*.20f).nrm(),r.tuck).nrm();
+      if(r.fall>0) pd=pd.lerp(tr.mul(sg).mad(up,.2f).nrm(),r.fall*.7f).nrm();
+      // keep the tip out of the snow
+      float hgt=H.sub(r.pos).dot(n), dn2=pd.dot(n); if(r.air<.5f && hgt+dn2*1.13f<.01f && dn2<0){ float want=-(hgt-.01f)/1.13f; if(want>-1&&want<0){ V flat=ortho(pd,n); pd=n.mul(want).mad(flat,(float)Math.sqrt(1-want*want)); } }
+      V hz=pd, hy=ortho(Yf,hz), hxx=hy.cross(hz); armBone(s==0?6:9,s,hxx,hy,hz,H,UA+FA+HAND);
+      put(18+s,hxx,pd.mul(-1),hxx.cross(pd.mul(-1)),H); poleTip[s].set(H.mad(pd,1.13f));
+    }
+    V sL=knee[0].sub(ankle[0]).nrm(), sR=knee[1].sub(ankle[1]).nrm(); V sm=sL.add(sR).nrm(); shinAngle=(float)Math.atan2(sm.dot(f),sm.dot(n)); torsoAngle=(float)Math.atan2(cY.dot(f),cY.dot(n));
+  }
+}

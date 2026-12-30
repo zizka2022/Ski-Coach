@@ -1,0 +1,71 @@
+package ski;
+import java.nio.*; import java.util.*;
+/** A real run of Spindleruv Mlyn on the measured terrain (assets/spindl.bin, made by tools/spindl_data.py). x east, z south, metres. */
+public final class World extends Hill {
+  public static final class Run { public String no,name; public int col,grp; public boolean road; public float pubLen,pubDrop,len3; public float[] x,z,y,w; public float drop(){return y[0]-y[y.length-1];} }
+  public static final class Lift { public String name; public int kind,seats; public float ax,az,bx,bz; }
+  /** the whole resort, loaded once */
+  public static final class Data { public float x0,z0,gs,ms; public int gw,gh,mw,mh; public float[] g; public byte[] tree,misc; public float wx,wz,ws; public int ww,wh; public float[] wide; public Run[] runs; public Lift[] lifts; public float[] houses; }
+  static Data D;
+  static String str(ByteBuffer b){ int n=b.getShort()&0xffff; byte[] q=new byte[n]; b.get(q); try{return new String(q,"UTF-8");}catch(Exception e){return "";} }
+  static float[] grid(ByteBuffer b,int w,int h,float k){ int n=w*h; byte[] lo=new byte[n],hi=new byte[n]; b.get(lo);b.get(hi); float[] o=new float[n]; int first=0; for(int j=0;j<h;j++){ int c=j*w; int v=first+(short)((lo[c]&255)|(hi[c]<<8)); first=v; o[c]=v*k; for(int i=1;i<w;i++){ v+=(short)((lo[c+i]&255)|(hi[c+i]<<8)); o[c+i]=v*k; } } return o; }
+  static float[] floats(ByteBuffer b,int n){ float[] f=new float[n]; for(int i=0;i<n;i++) f[i]=b.getFloat(); return f; }
+  public static synchronized Data data(){ if(D!=null) return D; Data d=new Data(); ByteBuffer b=Res.buf("spindl.bin"); b.getInt(); d.x0=b.getFloat();d.z0=b.getFloat();d.gs=b.getFloat();d.ms=b.getFloat(); d.gw=b.getInt();d.gh=b.getInt();d.mw=b.getInt();d.mh=b.getInt(); d.g=grid(b,d.gw,d.gh,.05f); d.tree=new byte[d.mw*d.mh];b.get(d.tree);d.misc=new byte[d.mw*d.mh];b.get(d.misc);
+    d.wx=b.getFloat();d.wz=b.getFloat();d.ws=b.getFloat();d.ww=b.getInt();d.wh=b.getInt(); d.wide=grid(b,d.ww,d.wh,.2f); int n=b.getInt(); d.runs=new Run[n]; for(int i=0;i<n;i++){ Run r=d.runs[i]=new Run(); r.no=str(b);r.name=str(b);r.col=b.get();r.grp=b.get();r.road=b.get()!=0;r.pubLen=b.getFloat();r.pubDrop=b.getFloat();r.len3=b.getFloat();int k=b.getInt(); r.x=floats(b,k);r.z=floats(b,k);r.y=floats(b,k);r.w=floats(b,k); }
+    n=b.getInt(); d.lifts=new Lift[n]; for(int i=0;i<n;i++){ Lift l=d.lifts[i]=new Lift(); l.name=str(b);l.kind=b.get();l.seats=b.get();l.ax=b.getFloat();l.az=b.getFloat();l.bx=b.getFloat();l.bz=b.getFloat(); } n=b.getInt(); d.houses=floats(b,n*6); return D=d; }
+  // ---- ground
+  static float cr(float a,float b,float c,float d,float t){ return b+.5f*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))); }
+  static float sample(float[] g,int w,int h,float u,float v){ u=U.cl(u,0,w-1.001f);v=U.cl(v,0,h-1.001f); int i=(int)u,j=(int)v; u-=i;v-=j; int i0=Math.max(i-1,0),i2=Math.min(i+1,w-1),i3=Math.min(i+2,w-1),j0=Math.max(j-1,0)*w,j2=Math.min(j+1,h-1)*w,j3=Math.min(j+2,h-1)*w; j*=w; return cr(cr(g[j0+i0],g[j0+i],g[j0+i2],g[j0+i3],u),cr(g[j+i0],g[j+i],g[j+i2],g[j+i3],u),cr(g[j2+i0],g[j2+i],g[j2+i2],g[j2+i3],u),cr(g[j3+i0],g[j3+i],g[j3+i2],g[j3+i3],u),v); }
+  static float ground(float x,float z){ Data d=D; float u=(x-d.x0)/d.gs-.5f,v=(z-d.z0)/d.gs-.5f; float e=Math.min(Math.min(u,d.gw-1-u),Math.min(v,d.gh-1-v))*d.gs; float in=U.ss(20,320,e); float a=in>0?sample(d.g,d.gw,d.gh,u,v):0; if(in>=1) return a; float b=sample(d.wide,d.ww,d.wh,(x-d.wx)/d.ws,(z-d.wz)/d.ws)+U.fbm(x*.004f,z*.004f,3)*22; return U.mix(b,a,in); }
+  static float canopy(float x,float z){ Data d=D; int i=(int)Math.floor((x-d.x0)/d.ms),j=(int)Math.floor((z-d.z0)/d.ms); return i<0||j<0||i>=d.mw||j>=d.mh?0:(d.tree[j*d.mw+i]&255)/255f*32; }
+  static int misc(float x,float z){ Data d=D; int i=(int)Math.floor((x-d.x0)/d.ms),j=(int)Math.floor((z-d.z0)/d.ms); return i<0||j<0||i>=d.mw||j>=d.mh?0:d.misc[j*d.mw+i]&255; }
+  // ---- this run
+  public final Run run; int np; float[] px,pz,pw,ps,pd; int first; public Lift ride; int tx0,tz0,tnx,tnz; int[] tmap; public float bx0,bx1,bz0,bz1; float[] offT;
+  static final int PRE=5,POST=22; static final int TS=35;
+  public World(int k,Lift ride){ data(); real=true; run=D.runs[k]; this.ride=ride; no=run.no; name=run.name; key="S"+run.no; level=run.col; seed=17+k*3; Run r=run; int n=r.x.length; np=n+PRE+POST; px=new float[np];pz=new float[np];pw=new float[np];ps=new float[np];pd=new float[np];
+    float ax=r.x[0]-r.x[3],az=r.z[0]-r.z[3],l=(float)Math.hypot(ax,az); ax/=l;az/=l; float bx=r.x[n-1]-r.x[n-4],bz=r.z[n-1]-r.z[n-4]; l=(float)Math.hypot(bx,bz); bx/=l;bz/=l;
+    for(int i=0;i<np;i++){ int q=i-PRE; if(q<0){ px[i]=r.x[0]-ax*q*5; pz[i]=r.z[0]-az*q*5; pw[i]=r.w[0]; } else if(q>=n){ float e=(q-n+1)*5; px[i]=r.x[n-1]+bx*e; pz[i]=r.z[n-1]+bz*e; pw[i]=Math.min(r.w[n-1]+e*.12f,Math.max(r.w[n-1],20)); } else { px[i]=r.x[q];pz[i]=r.z[q];pw[i]=r.w[q]; } }
+    first=PRE; ps[first]=0; for(int i=first+1;i<np;i++) ps[i]=ps[i-1]+(float)Math.hypot(px[i]-px[i-1],pz[i]-pz[i-1]); for(int i=first-1;i>=0;i--) ps[i]=ps[i+1]-(float)Math.hypot(px[i]-px[i+1],pz[i]-pz[i+1]); len=(int)ps[first+n-1];
+    float prev=0; for(int i=0;i<np;i++){ int a=Math.max(0,i-2),b=Math.min(np-1,i+3); float h=(float)Math.atan2(px[b]-px[a],-(pz[b]-pz[a])); if(i>0) h=prev+U.wrap(h-prev); pd[i]=h; prev=h; }
+    float[] q=pd.clone(); for(int i=0;i<np;i++){ float t=0,w=0; for(int e=-3;e<=3;e++){ int o=i+e; if(o<0||o>=np) continue; t+=q[o];w++; } pd[i]=t/w; }
+    gateGap=run.road?44:level==0?36:level==1?33:34; build(); gatesAlong(); forest(); }
+  int idx(float s){ int i=(int)((s-ps[0])/((ps[np-1]-ps[0])/(np-1))); i=i<0?0:i>np-2?np-2:i; while(i<np-2&&ps[i+1]<=s) i++; while(i>0&&ps[i]>s) i--; return i; }
+  float lerp(float[] a,float s){ int i=idx(s); return U.mix(a[i],a[i+1],U.c01((s-ps[i])/(ps[i+1]-ps[i]))); }
+  public float hw(float s){ return lerp(pw,s); } public float cx(float s){ return lerp(px,s); } public float cz(float s){ return lerp(pz,s); } public float dir(float s){ return lerp(pd,s); }
+  public V at(float s,float off,V o){ float h=dir(s); float x=cx(s)+off*U.cos(h),z=cz(s)+off*U.sin(h); return o.set(x,y(x,z),z); }
+  public float lat(float x,float z,float s){ float h=dir(s); return (x-cx(s))*U.cos(h)+(z-cz(s))*U.sin(h); }
+  public float s(float x,float z,float hint){ int a=0,b=np-1; if(hint>-900){ int c=idx(hint); a=Math.max(0,c-9); b=Math.min(np-1,c+9); } float best=1e18f,bs=0; for(int i=a;i<b;i++){ float ex=px[i+1]-px[i],ez=pz[i+1]-pz[i]; float t=U.c01(((x-px[i])*ex+(z-pz[i])*ez)/(ex*ex+ez*ez)); float dx=x-px[i]-ex*t,dz=z-pz[i]-ez*t,d=dx*dx+dz*dz; if(d<best){best=d;bs=U.mix(ps[i],ps[i+1],t);} } return bs; }
+  /** start and end of this run's bridge over the main road or the Elbe, or null */
+  public float[] bridge(){ boolean road=no.equals("15")||no.equals("A"); if(!road&&!no.equals("1")) return null; float a=-1,b=-1; for(float s=len-190;s<len;s+=2){ int m=misc(cx(s),cz(s)); if(road?(m&15)>4:(m>>4)>4){ if(a<0) a=s; b=s; } } return a<0?null:new float[]{a-9,b+9}; }
+  // ---- tiles
+  static final float NEAR=150;
+  void build(){ bx0=bz0=1e9f;bx1=bz1=-1e9f; for(int i=0;i<np;i++){bx0=Math.min(bx0,px[i]);bx1=Math.max(bx1,px[i]);bz0=Math.min(bz0,pz[i]);bz1=Math.max(bz1,pz[i]);} if(ride!=null){ bx0=Math.min(bx0,Math.min(ride.ax,ride.bx));bx1=Math.max(bx1,Math.max(ride.ax,ride.bx));bz0=Math.min(bz0,Math.min(ride.az,ride.bz));bz1=Math.max(bz1,Math.max(ride.az,ride.bz)); }
+    tx0=(int)Math.floor((bx0-NEAR)/32);tz0=(int)Math.floor((bz0-NEAR)/32); tnx=(int)Math.floor((bx1+NEAR)/32)-tx0+1; tnz=(int)Math.floor((bz1+NEAR)/32)-tz0+1; tmap=new int[tnx*tnz]; Arrays.fill(tmap,-1); int n=0;
+    for(int j=0;j<tnz;j++) for(int i=0;i<tnx;i++){ float d=pathD((tx0+i)*32+16,(tz0+j)*32+16); if(d<NEAR+4) tmap[j*tnx+i]=n++; }
+    nTile=n; int per=1995/TS; texW=per*TS; texH=((n+per-1)/per)*TS; tex=new float[texW*texH*2]; offT=new float[texW*texH]; tileA=new int[n*2]; tileO=new float[n*2]; final int[] who=new int[n]; for(int k=0;k<tmap.length;k++) if(tmap[k]>=0) who[tmap[k]]=k; for(int t=0;t<n;t++){ tileA[t*2]=(t%per)*TS+1; tileA[t*2+1]=(t/per)*TS+1; int k=who[t]; tileO[t*2]=(tx0+k%tnx)*32; tileO[t*2+1]=(tz0+k/tnx)*32+32; }
+    final int T=4; Thread[] th=new Thread[T]; final int nn=n; final Throwable[] bad=new Throwable[1]; for(int q=0;q<T;q++){ final int w=q; th[q]=new Thread(new Runnable(){public void run(){ try{ for(int t=w;t<nn;t+=T) tile(t); }catch(Throwable e){bad[0]=e;} }}); th[q].start(); } for(Thread t:th) try{t.join();}catch(InterruptedException e){} if(bad[0]!=null) throw new RuntimeException(bad[0]); }
+  /** distance to this run, or to the lift that is ridden here */
+  float pathD(float x,float z){ float b=1e18f; for(int i=0;i<np-1;i++){ float ex=px[i+1]-px[i],ez=pz[i+1]-pz[i],t=U.c01(((x-px[i])*ex+(z-pz[i])*ez)/(ex*ex+ez*ez)),dx=x-px[i]-ex*t,dz=z-pz[i]-ez*t; b=Math.min(b,dx*dx+dz*dz); } float d=(float)Math.sqrt(b); if(ride!=null) d=Math.min(d,liftD(ride,x,z)+60); return d; }
+  static float liftD(Lift l,float x,float z){ float ex=l.bx-l.ax,ez=l.bz-l.az,t=U.c01(((x-l.ax)*ex+(z-l.az)*ez)/(ex*ex+ez*ez)); return (float)Math.hypot(x-l.ax-ex*t,z-l.az-ez*t); }
+  void tile(int t){ float ox=tileO[t*2],oz=tileO[t*2+1]; float mx=ox+16,mz=oz-16; float R=24+110; float[] seg=new float[600*7]; int n=0; // x0,z0,x1,z1,w0,w1,own
+    for(int r=-1;r<D.runs.length;r++){ if(r>=0&&(D.runs[r]==run||D.runs[r].grp==3)) continue; float[] X=r<0?px:D.runs[r].x,Z=r<0?pz:D.runs[r].z,W=r<0?pw:D.runs[r].w; int m=X.length; for(int i=0;i<m-1&&n<595;i++){ float dx=(X[i]+X[i+1])*.5f-mx,dz=(Z[i]+Z[i+1])*.5f-mz; float RR=r<0?24+190:R-50; if(dx*dx+dz*dz>RR*RR) continue; int o=n++*7; seg[o]=X[i];seg[o+1]=Z[i];seg[o+2]=X[i+1];seg[o+3]=Z[i+1];seg[o+4]=W[i];seg[o+5]=W[i+1];seg[o+6]=r<0?1:0; } }
+    int ax=tileA[t*2],ay=tileA[t*2+1]; for(int j=-1;j<TS-1;j++) for(int i=-1;i<TS-1;i++){ float x=ox+i,z=oz-j; float bo=1e9f,lat=0,own=1e9f; float eo=1e9f,el=0; for(int k=0;k<n;k++){ int o=k*7; float ex=seg[o+2]-seg[o],ez=seg[o+3]-seg[o+1],l2=ex*ex+ez*ez,q=((x-seg[o])*ex+(z-seg[o+1])*ez)/l2; q=q<0?0:q>1?1:q; float dx=x-seg[o]-ex*q,dz=z-seg[o+1]-ez*q; float d=(float)Math.sqrt(dx*dx+dz*dz); float e=d-(seg[o+4]+(seg[o+5]-seg[o+4])*q); float side=dz*ex-dx*ez>0?1:-1; if(seg[o+6]>0){ if(e<eo){eo=e;el=d*side;own=Math.min(own,d);} } else if(e<bo){bo=e;lat=d*side;} }
+      if(eo<0||eo<=bo){lat=el;} float e=Math.min(eo,bo); float y=ground(x,z); float k=1-U.ss(100,NEAR-6,own); if(ride!=null&&own>100) k*=.3f; 
+      if(k>0){ float in=1-U.ss(-4,2,e),out=U.ss(0,9,e); y+=k*(in*(U.fbm(x*.021f+seed,z*.017f,2)*.26f)+out*(U.fbm(x*.045f,z*.045f+9,3)*1.3f+.35f)+U.ss(-1.2f,1.0f,e)*(1-U.ss(1.2f,6,e))*.34f); }
+      int a=(ay+j)*texW+ax+i; tex[a*2]=y; tex[a*2+1]=lat; offT[a]=e; } }
+  int tileOf(float x,float z){ int i=(int)Math.floor(x/32)-tx0,j=(int)Math.floor(z/32)-tz0; if(i<0||j<0||i>=tnx||j>=tnz) return -1; return tmap[j*tnx+i]; }
+  public float y(float x,float z){ int t=tileOf(x,z); if(t<0) return ground(x,z)-.5f; float gx=x-tileO[t*2],gz=tileO[t*2+1]-z; int i=(int)gx,j=(int)gz; float u=gx-i,v=gz-j; int o=((tileA[t*2+1]+j)*texW+tileA[t*2]+i)*2; float a=tex[o],b=tex[o+2],c=tex[o+texW*2],e=tex[o+texW*2+2]; return u+v<1?a+(b-a)*u+(c-a)*v:e+(c-e)*(1-u)+(b-e)*(1-v); }
+  public float off(float x,float z){ int t=tileOf(x,z); if(t<0) return 30; int i=(int)(x-tileO[t*2]),j=(int)(tileO[t*2+1]-z); return offT[(tileA[t*2+1]+j)*texW+tileA[t*2]+i]; }
+  public float groomAt(int i,int j){ return 1-U.ss(-1.2f,.3f,offT[j*texW+i]); }
+  public float farY(float x,float z){ return ground(x,z); }
+  // ---- gates and trees
+  void gatesAlong(){ Random r=new Random(seed*77L); float d=run.road?80:70; int k=0; V q=new V(); while(d<len-30){ int dir=(k&1)==0?1:-1; float w=hw(d); float gent=1-U.ss(.09f,.19f,(y(cx(d-22),cz(d-22))-y(cx(d+22),cz(d+22)))/44), bend=U.c01(Math.abs(U.wrap(dir(d+22)-dir(d-22)))/.7f); float gw=level==0?5.2f:level==1?4.6f:4.3f; if(w<gw+3) gw=Math.max(3.6f,w-3); float off=U.cl(Math.min(w-gw-1.5f,(level==0?8.5f:9.5f)*(.85f+.3f*r.nextFloat())*(1-.40f*gent)*(1-(w<13?.85f:.45f)*bend)),0,12); float h=dir(d); float x=cx(d)+dir*off*U.cos(h),z=cz(d)+dir*off*U.sin(h); gates.add(new float[]{x,z,gw,dir,d,h}); d+=gateGap*(.92f+.2f*r.nextFloat())*(1+.35f*gent+.12f*bend); k++; } }
+  void forest(){ int cap=60000; float[] t=new float[cap*8]; int n=0; Random r=new Random(seed*991L+5); float C=16; float R=430; int gx=(int)((bx1-bx0+2*R)/C)+1,gz=(int)((bz1-bz0+2*R)/C)+1; float[] near=new float[24*24];
+    float st=4.4f; int k4=4; // 16 m cells, trees on a jittered raster inside
+    for(int j=0;j<gz;j++) for(int i=0;i<gx;i++){ float X=bx0-R+i*C,Z=bz0-R+j*C; float dp=pathD(X+8,Z+8); if(dp>R) continue; boolean inner=dp<NEAR-12; int m=inner?4:dp<270?3:2; float s=C/m; for(int b=0;b<m;b++) for(int a=0;a<m;a++){ float x=X+(a+.5f+(r.nextFloat()-.5f)*.9f)*s,z=Z+(b+.5f+(r.nextFloat()-.5f)*.9f)*s; float c=canopy(x,z); float rv=r.nextFloat(),rt=r.nextFloat(); if(c<2.4f||n>=cap-1||(misc(x,z)&15)>5) continue; if(rv>(c>8?.92f:.75f)) continue; float e=off(x,z); if(inner&&e<2.6f) continue; boolean lift=false; for(Lift l:D.lifts) if(liftD(l,x,z)<(l.kind==0?6:4)){lift=true;break;} if(lift) continue;
+        float ht=c*(.82f+.30f*rt); float sc=U.cl(.36f+.060f*ht,.42f,1.38f)*(inner?1:dp<270?1.2f:1.5f); int o=n*8; t[o]=x;t[o+1]=y(x,z)-.2f-(inner?0:.6f);t[o+2]=z;t[o+3]=sc;t[o+4]=r.nextFloat()*6.283f;t[o+5]=r.nextFloat();t[o+6]=r.nextFloat()-.5f;t[o+7]=U.cl(ht/(9*sc),.75f,1.3f); n++; } }
+    setTrees(t,n); }
+  /** the runs in the order of the list on screen */
+  public static int find(String no){ Data d=data(); for(int i=0;i<d.runs.length;i++) if(d.runs[i].no.equals(no)) return i; return -1; }
+  public static Lift lift(String part){ for(Lift l:data().lifts) if(l.name.contains(part)) return l; return null; }
+}

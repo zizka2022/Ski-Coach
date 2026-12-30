@@ -1,0 +1,20 @@
+# What the lessons rest on
+Read December 30, 2026. The lesson texts are our own words.
+- US instructors (PSIA-AASI fundamentals and performance guide, regional certification guides): balance over the whole foot, weight to the outside ski, tip with legs, turn legs under a calm upper body. Used in lessons 1, 4, 5, 7, 8, 9, 10, 12.
+- Canadian instructors (CSIA skills sheets): stance, shins touch the boots without pressing, back and shins at a similar angle, hands ahead. Lessons 1, 7, 8.
+- British instructors (BASI central theme, UK snowsport manual): gliding wedge, wedge turns, stretch the new outside leg, wedge to parallel. Lessons 2, 3, 6.
+- Czech instructors (APUL blue progression 2023, Ski Fanatic manual 2021, Charles University FTVS textbook): wedge turns by weight, soften the inside leg, swap weight like pedals. Lessons 2, 3, 5, 6.
+- FIS rules of conduct: Rules of the slope.
+# Where the sources disagree
+1. Weight on the whole foot (PSIA, BASI, Ski Fanatic) or on the front of the foot (FTVS). The app teaches the whole foot.
+2. Rise to start a turn (FTVS, older teaching) or swap weight like pedals with little rise (PSIA, APUL, Ski Fanatic). The app teaches the swap.
+3. Press the shins into the boots or only keep them touching (CSIA). The app teaches touching.
+# Špindlerův Mlýn (version 1.2)
+Figures as checked December 30, 2026. tools/spindl_data.py turns the downloads into assets/spindl.bin; tools/cuzk.py fetches the heights from ags.cuzk.gov.cz.
+- Measured: ground (laser survey 2009 to 2013, 2 m), forest edges and tree heights (surface model from recent aerial photos), run lines, lifts, houses, roads and water (OpenStreetMap). Run widths are read from the cleared strip in the surface model.
+- Our own: the last part of Lesní (15) and Přehradní (1), set in the middle of the cleared strip and graded because the survey is older than these runs; the look and width of the two bridges; single trees; the look of houses and lifts; gates; sun and weather.
+- Snow surface: every run is smoothed along its line, as a snow groomer would, so road crossings can be skied.
+- Compared with the resort's table (Nov 21, 2026), length and drop, ours / resort: 14 Červená 2284/488 vs 2300/488; 12 Černá 1123/294 vs 1000/280; 13 Tréninková 1042/203 vs 1100/203; 15 Lesní 1833/262 vs 1900/250; 16 Mísečky Turistická 1452/245 vs 1350/240; 18 Vrcholová 2112/194 vs 2100/255; 19 Vodovodní cesta 2674/295 vs 2700/245; 1 Přehradní 1599/343 vs 1750/355; 2 Hromovka I 1447/337 vs 1540/340; 3 Hromovka II 1562/329 vs 1500/340; 4 Turistická 2728/440 vs 2700/450; 5 Červená FIS 1845/438 vs 1950/450; 6 FIS World Cup 1543/425 vs 1375/450; 6a Hřiště 755/191 vs 690/190; 7 Stoh 1106/388 vs 1122/407; 20 Labská 1523/323 vs 1770/310; 21 Davidovky 1349/204 vs 1500/200.
+- Not included: 5a, 6b, 9, 10, 11, 17.
+- Link Medvědín to Hromovka: opened December 12, 2026, one way this winter. Leg 1 Červená and Lesní over the road bridge to terminal P1, the Přehradní chairlift (1,420 m, 701 to 1,037 m), leg 2 from Hromovka down to Svatý Petr.
+- ČÚZK terms page (stored copy of Dec 28, 2026): open data under CC BY 4.0, credit as "ČÚZK, [year]" with a note on changes. The page does not name the DMR 5G and DMP sets one by one.
