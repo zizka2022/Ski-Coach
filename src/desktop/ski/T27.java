@@ -1,0 +1,3 @@
+package ski;
+/** Off the piste: what the skier sees there and where the arrow points: T27 run metres side ... Pictures out/w_off0.png on */
+public class T27 { public static void main(String[] v) throws Exception { Bench.gl(); App a=new App(T3.H); a.init(); T3.a=a; T3.kv.put("hint","1"); a.r.waitShade=true; a.run=Integer.parseInt(v[0]); a.race=false; World h=(World)a.hill(a.run); T3.mode(App.PLAY); for(int i=1,k=0;i+1<v.length;i+=2){ float s=Float.parseFloat(v[i]),d=Float.parseFloat(v[i+1]); a.sim.startAt(s,Math.signum(d)*(h.hw(s)+Math.abs(d)),5); a.snap(); a.toastT=0; T3.f(130); T3.shot("w_off"+k++); System.out.println("prog "+a.sim.prog+" lat "+h.lat(a.sim.p.x,a.sim.p.z,a.sim.prog)+" card "+a.guide.card+" state "+a.sim.state); } } }

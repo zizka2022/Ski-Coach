@@ -91,7 +91,7 @@ public class Town {
     put(-1237,-2000,0); }
   static final float[][] SKIP={{936,235},{1008,344},{-1193,-2041},{506.7f,-1236},{501,-1211},{65,-125},{78,-195},{1036.6f,270.4f},{1257,1678.5f},{102.5f,-146.6f},{387,1200.6f},{1233.5f,1777},{1226,1783},{1268,1160},{-1160,-2030},{-1244.6f,-1993},{-1296,940},{1069,277},{1094,298},{94,-170},{-430,4},{505,-1200},{112.5f,-142.5f},{1241.4f,1685},{519.4f,-1226.5f},{518,-1226}};
   static Town build(World w){ synchronized(LOCK){ return build0(w); } }
-  static Town build0(World w){ W=w; Town t=new Petr(); ((Homes)t).homes(w);
+  static Town build0(World w){ W=w; Town t=new Posts(); ((Homes)t).homes(w);
     t.own=t.n; t.places(); t.far=t.n; if(t.b2!=null){ t.b2.flip(); t.sortFine(); ByteBuffer q=U.buf(t.b.position()+t.b2.remaining()); t.b.flip(); q.put(t.b).put(t.b2); t.b=q; t.b2=null; } t.b.flip(); t.count=t.n+t.n2; return t; }
   void upload(){ if(vao==0){ vao=Gx.genVertexArray(); vb=Gx.genBuffer(); } Gx.bindVertexArray(vao); Gx.bindBuffer(G.ARRAY_BUFFER,vb); Gx.bufferData(G.ARRAY_BUFFER,b,G.STATIC_DRAW); Gx.enableVertexAttribArray(0);Gx.vertexAttribPointer(0,3,G.FLOAT,false,VS,0);Gx.enableVertexAttribArray(1);Gx.vertexAttribPointer(1,4,G.BYTE,true,VS,12);Gx.enableVertexAttribArray(2);Gx.vertexAttribPointer(2,4,G.UNSIGNED_BYTE,true,VS,16);Gx.enableVertexAttribArray(3);Gx.vertexAttribPointer(3,2,G.FLOAT,false,VS,20); Gx.bindVertexArray(0); }
   /** solid places near the lift stations: x, z, half width, half depth, turn, and how far the middle is shifted along the front */

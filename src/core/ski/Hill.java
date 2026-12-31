@@ -85,6 +85,8 @@ public class Hill {
   static int key(float x,float z){ return (int)Math.floor(x/8)*100000+(int)Math.floor(z/8); }
   /** which drawn tree stands where, and how closely others crowd it (kept in whole numbers of the tint) */
   public byte[] kind; void sort(){ kind=new byte[nTrees]; for(int i=0;i<nTrees;i++){ int o=i*8; float x=trees[o],z=trees[o+2]; int c=0; for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){ int[] l=cell.get(key(x+a*8,z+b*8)); if(l!=null) c+=l.length; } float dn=U.c01((c-5)/20f); float q=trees[o+5]; trees[o+5]=Math.min(.98f,q)+(int)(dn*15); float v=(q*13.7f)%1f; kind[i]=(byte)(trees[o+3]<.62f&&dn<.75f?3:dn>.62f&&v<.55f?2:v<.45f?1:v<.88f?0:3); } }
+  /** a sign stands here */
+  public boolean sign(float x,float z,float rad){ return false; }
   /** index of a tree touching a circle, or -1 */
   public int hit(float x,float z,float rad){ for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){ int[] c=cell.get(key(x+a*8,z+b*8)); if(c!=null) for(int i:c){ float dx=trees[i*8]-x,dz=trees[i*8+2]-z,rr=rad+.22f*trees[i*8+3]; if(dx*dx+dz*dz<rr*rr) return i; } } return -1; }
   // ---- the runs

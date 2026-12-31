@@ -58,7 +58,7 @@ public final class Sim {
   /** slope under the skis, taken just behind the boots so a take-off keeps its angle */
   void ground(){ float k=U.ss(4,9,speed)*.95f; H.normal(p.x-U.sin(travel)*k,p.z+U.cos(travel)*k,n); }
   void feetInput(float dt){ float tot=inL+inR; float tw=tot<.05f?.5f:.5f+.46f*(inR-inL)/Math.max(tot,.6f); wR=U.damp(wR,tw,7.5f,dt); fa=U.damp(fa,inFa,7,dt); float eff=1-.72f*U.ss(-.25f,-1.05f,fa); inSteer=-U.cl((wR-.5f)*2.25f,-1,1)*eff*(1-.8f*wedgeB); }
-  void collide(){ if(state==FALL) return; int t=H.hit(p.x,p.z,.28f); if(t>=0){ if(speed>2.5f) fall("You hit a tree"); V c=V.t(p.x-H.trees[t*8],0,p.z-H.trees[t*8+2]).nrm(); v.set(v.mad(c,-v.dot(c)*1.35f)); p.set(p.mad(c,.08f)); } }
+  void collide(){ if(state==FALL) return; if(H.sign(p.x,p.z,.28f)){ if(speed>2.5f) fall("You hit a sign"); else v.set(v.mul(-.3f)); return; } int t=H.hit(p.x,p.z,.28f); if(t>=0){ if(speed>2.5f) fall("You hit a tree"); V c=V.t(p.x-H.trees[t*8],0,p.z-H.trees[t*8+2]).nrm(); v.set(v.mad(c,-v.dot(c)*1.35f)); p.set(p.mad(c,.08f)); } }
   public void fall(String why){ if(state==FALL)return; state=FALL; fallT=0; justFell=true; fellWhy=why; v.set(v.mul(.72f)); }
   public void recover(){ if(H.real){ float s=Math.max(prog-3,2),h=Math.max(H.hw(s)-4,2); startAt(s,U.cl(H.lat(p.x,p.z,s),-h,h),1.5f); return; } float d=-p.z-4; float x=H.cx(d); x=U.cl(p.x,x-H.hw(d)+4,x+H.hw(d)-4); start(x,Math.max(d,2),1.5f,0); }
   void pose(float dt){ ry=U.wrap(yaw-ref); boolean g=state==GROUND; 

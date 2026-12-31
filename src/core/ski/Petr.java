@@ -2,7 +2,7 @@ package ski;
 import java.util.*;
 /** Svaty Petr as it stands in the winter of 2026: lift station, hall, ski shop, terrace, restaurant Stadion, service hut and the bank behind them.
     Same frames and rules as in Places: +z is the front, +x to the right seen from the front. No company names on the signs. */
-final class Petr extends Places {
+class Petr extends Places {
   static final int COAL=0x2b2c2f,STONEP=0x9da19c,SOOT=0x25211f,CREAMY=0xd8cda4,RED=0xa3222b,LEAD=0x3a3e43;
   // ---- small things
   /** a lamp or a lit pane: shines when it gets dark */
