@@ -26,9 +26,8 @@ public class Hill {
   /** knots: d,slope degrees pairs */
   public Hill(String name,int level,int len,float[][] knots,float amp,float wave,float wide,float[] jumps,int seed,float gateGap){
     this.name=name;this.level=level;this.len=len;this.knots=knots;this.amp=amp;this.wave=wave;this.wide=wide;this.jumps=jumps;this.seed=seed;this.gateGap=gateGap;
-    nz=len+TOP+OUT+1; base=new float[nz]; line=new float[nz*4]; h=new float[NX*nz];
-    float y=0; int o=TOP; for(int i=o;i<nz;i++){ base[i]=y; y+=(float)Math.tan(slope(i-o+.5f)*U.DEG); } y=0; for(int i=o-1;i>=0;i--){ y-=(float)Math.tan((i>o-26?2.5f:24)*U.DEG); base[i]=y; }
-    endY=-base[nz-1];
+    nz=len+TOP+OUT+1; line=new float[nz*4]; h=new float[NX*nz];
+    fall(); endY=-base[nz-1];
     for(int j=0;j<nz;j++){ float d=dOf(j); line[j*4]=cxf(d); line[j*4+1]=wf(d); }
     float maxX=0; for(int j=0;j<nz;j++) maxX=Math.max(maxX,line[j*4]+line[j*4+1]); liftX=Math.min(maxX+24,190);
     for(int j=0;j<nz;j++) for(int i=0;i<NX;i++) h[j*NX+i]=shape(X0+i,dOf(j),j);
@@ -52,10 +51,15 @@ public class Hill {
     float opp=U.ss(1500,4200,d-len+ax*.12f); if(opp>0){ float r=U.ridge(x/3100f+seed*.37f+5,d/3100f+2.1f,6); y+=opp*(r*r*1500+r*300-160); }
     float bk=U.ss(3000,6000,Math.max(ax,-d)); if(bk>0&&d<len+1500){ float r=U.ridge(x/3300f+9.2f,d/3300f+4.4f,6); y+=bk*(r*r*1500-200); }
     return y; }
+  float rough(float x,float d){ return U.ss(-10,30,d)*(U.fbm(x*.021f+seed,d*.017f,2)*1.1f+U.vn(d*.045f,seed+4)*.55f*(level+.4f)*.6f); }
+  /** only the fall of the practice slope, to be set into the real ground */
+  static Hill bed(){ Hill b=new Hill(); b.len=520; b.seed=31; b.knots=PRACTICE; b.nz=b.len+TOP+OUT+1; b.fall(); return b; }
+  static final float[][] PRACTICE={{0,4},{25,11},{470,11},{520,8}};
+  void fall(){ base=new float[nz]; float y=0; int o=TOP; for(int i=o;i<nz;i++){ base[i]=y; y+=(float)Math.tan(slope(i-o+.5f)*U.DEG); } y=0; for(int i=o-1;i>=0;i--){ y-=(float)Math.tan((i>o-26?2.5f:24)*U.DEG); base[i]=y; } }
   float shape(float x,float d,int j){
     float cx=line[j*4],w=line[j*4+1],e=Math.abs(x-cx)-w; float y=-base[j];
-    float in=1-U.ss(-4,3,e); float pen=U.ss(-10,30,d);
-    y+=in*pen*(U.fbm(x*.021f+seed,d*.017f,2)*1.1f+U.vn(d*.045f,seed+4)*.55f*(level+.4f)*.6f);
+    float in=1-U.ss(-4,3,e);
+    y+=in*rough(x,d);
     float o=U.ss(-1,26,e); y+=o*(U.fbm(x*.03f+seed*2,d*.03f,4)*5.5f+1.2f)+U.ss(-1.5f,1.2f,e)*(1-U.ss(1.2f,7,e))*.42f;
     y+=U.ss(8,120,e)*(16+22*U.vn(x*.008f+3,d*.006f+seed));
     for(int q=0;q<jumps.length;q+=3){ float jd=jumps[q],jh=jumps[q+1],jw=jumps[q+2]; float jx=x-(cxf(jd)+w*.0f); float lat=1-U.ss(jw*.55f,jw,Math.abs(jx)); if(lat>0&&d>jd-16&&d<jd+30){ float up=U.ss(0,1,(d-(jd-14))/14f); float r=d<=jd? jh*(float)Math.pow(U.c01((d-(jd-14))/14f),1.7f) : jh*Math.max(0,1-(d-jd)/1.6f); y+=r*lat; } }
@@ -89,6 +93,6 @@ public class Hill {
     if(k==0) return new Hill("Meadow",0,900,new float[][]{{0,5},{40,10},{250,12},{420,9},{560,14},{760,10},{900,8}},26,120,24,new float[]{},3,34);
     if(k==1) return new Hill("Forest",1,1250,new float[][]{{0,6},{40,15},{260,20},{420,14},{600,22},{800,17},{980,23},{1150,15},{1250,10}},34,105,19,new float[]{500,1.7f,6,880,2.0f,6},11,31);
     if(k==2) return new Hill("North Face",2,1400,new float[][]{{0,8},{45,24},{260,31},{430,22},{620,33},{820,24},{1000,30},{1240,20},{1400,12}},30,92,17,new float[]{430,1.9f,6,930,2.3f,6},23,33);
-    return new Hill("Practice",0,520,new float[][]{{0,4},{25,11},{470,11},{520,8}},0,200,40,new float[]{},31,0);
+    return new Hill("Practice",0,520,PRACTICE,0,200,40,new float[]{},31,0);
   }
 }

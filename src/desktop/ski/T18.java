@@ -1,0 +1,5 @@
+package ski;
+/** How long the start, a lesson and a drill take to open, without the time it takes to draw */
+public class T18 { public static void main(String[] v) throws Exception { int hk=v.length>0?Integer.parseInt(v[0]):80; Bench.gl(); App.now=false; long t0=System.nanoTime(); final App a=new App(T3.H); T3.a=a; T3.kv.put("hint","1"); a.init(); long t1=System.nanoTime(); while(!a.made.containsKey(hk)) Thread.sleep(2); long t2=System.nanoTime(); a.enter(App.HOME); G0.finish(); long t3=System.nanoTime(); System.out.println("start "+(t1-t0)/1000000+" ms, slope made at "+(t2-t0)/1000000+" ms, shown at "+(t3-t0)/1000000+" ms");
+    for(int i=0;i<3;i++){ a.lesson=i==0?0:i==1?6:1; t0=System.nanoTime(); a.enter(App.LESSON); G0.finish(); t1=System.nanoTime(); a.enter(App.DRILL); G0.finish(); t2=System.nanoTime(); a.enter(App.HOME); G0.finish(); t3=System.nanoTime(); System.out.println("lesson "+(t1-t0)/1000000+" ms, drill "+(t2-t1)/1000000+" ms, back to the menu "+(t3-t2)/1000000+" ms"); } System.exit(0); }
+  static final class G0 { static void finish(){ Gx.getInteger(0x0D33); } } }

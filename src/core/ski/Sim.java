@@ -4,7 +4,7 @@ public final class Sim {
   public static final int GROUND=0,AIR=1,FALL=2,STOP=3; static final float GR=9.81f;
   public final Hill H; public final Ride r=new Ride(); public final V p=new V(),v=new V(),n=new V(0,1,0),acc=new V(),pv=new V();
   public float yaw,edge,steer,brakeS,wR=.5f,fa,load=1,lean,tuckS,airT,fallT,plantSide,plantT=9,time,impact,comp,compV; public int state=GROUND; public boolean brake,feet,autoTuck=true; public float inSteer,inL,inR,inFa; public float speed,slip,travel; float side=1; float straight; public float push,pushS; public float prog,ref,ry; /* prog: metres along the run, ref: which way the run goes here, ry: heading against that */ public boolean justLanded,justFell; public String fellWhy=""; public float lastAir; public float skill=1; public float wedgeMode,wedgeB; // 1 = snowplough skier
-  public Sim(Hill h){H=h;}
+  final boolean wild; /* on a run, not on the practice slope */ public Sim(Hill h){H=h;wild=h.real&&!"3".equals(h.key);}
   public void start(float x,float d,float sp,float yw){ p.set(x,H.y(x,-d),-d); prog=d; ref=0; H.normal(p.x,p.z,n); yaw=yw; V f=Body.ortho(V.t(U.sin(yw),0,-U.cos(yw)),n); v.set(f.mul(sp)); state=GROUND; edge=steer=brakeS=lean=tuckS=0; wR=.5f; fa=0; load=1; comp=compV=0; acc.set(0,0,0); fallT=0; travel=yw; straight=0; plantT=9; r.fall=0; speed=sp; r.h=.87f; r.pitch=.42f; pose(1f/60); }
   /** start at a point of the run, metres sideways from its middle */
   public void startAt(float s,float off,float sp){ if(!H.real){ start(H.cx(s)+off,s,sp,0); return; } V q=H.at(s,off,new V()); start(q.x,-q.z,sp,H.dir(s)); prog=s; ref=H.dir(s); ry=0; pose(1f/60); }
@@ -28,7 +28,7 @@ public final class Sim {
     wedgeB=U.damp(wedgeB,wedgeMode>0&&feet?U.ss(.35f,.95f,Math.min(inL,inR)):0,6,dt);
     float mu=.032f+wedgeMode*(.105f+.012f*speed+.25f*wedgeB)+.095f*deep+.004f*Math.abs(steer)+.32f*brakeS; float grip=.07f+1.42f*U.sin(Math.min(ea,1.2f))+.05f; if(brakeS>.3f) grip=.62f*brakeS+.1f;
     V gt=V.t(0,-GR,0).mad(n,GR*n.y); float cda=U.mix(.62f,.27f,tuckS)+.5f*deep; float drag=.5f*1.12f*cda/82f;
-    float al=gt.dot(rt), af=gt.dot(f); if(H.real&&brakeS<.3f) grip=Math.max(grip,.12f+.93f*Math.abs(al)/N); push=0; if(H.real&&!brake&&!feet&&speed<4.6f&&time>.6f){ push=U.c01((4.6f-speed)*.8f); af+=push*(2.1f+Math.max(0,-af)); } pushS=U.damp(pushS,push,5,dt); float nvl=vl+al*dt; float dmax=grip*N*dt; nvl-=U.cl(nvl,-dmax,dmax); float nvf=vf+af*dt; float dec=(mu*N+drag*speed*speed)*dt; nvf-=U.cl(nvf,-dec,dec);
+    float al=gt.dot(rt), af=gt.dot(f); if(wild&&brakeS<.3f) grip=Math.max(grip,.12f+.93f*Math.abs(al)/N); push=0; if(wild&&!brake&&!feet&&speed<4.6f&&time>.6f){ push=U.c01((4.6f-speed)*.8f); af+=push*(2.1f+Math.max(0,-af)); } pushS=U.damp(pushS,push,5,dt); float nvl=vl+al*dt; float dmax=grip*N*dt; nvl-=U.cl(nvl,-dmax,dmax); float nvf=vf+af*dt; float dec=(mu*N+drag*speed*speed)*dt; nvf-=U.cl(nvf,-dec,dec);
     v.set(f.mul(nvf).mad(rt,nvl)); float ox=p.x,oz=p.z,oy=p.y; p.x+=v.x*dt;p.z+=v.z*dt; float yy=H.y(p.x,p.z), ff=oy+v.y*dt-.5f*GR*dt*dt;
     float vy=v.y; ground();
     if(yy<ff-.012f&&speed>5){ state=AIR; airT=0; p.y=ff; v.y-=GR*dt; } else { p.y=yy; float nvy=(yy-oy)/dt; if(nvy>vy) compV-=(nvy-vy)*.10f; float sp=v.len(); v.y=nvy; float s2=v.len(); if(s2>.01f) v.set(v.mul(U.mix(1,U.cl(sp/s2,.9f,1.1f),.9f))); }

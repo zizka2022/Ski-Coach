@@ -8,12 +8,13 @@ public final class Clip {
   public void sample(float t,Ride o){ float g=U.cl(t*FPS,0,f.length-1.001f); int i=(int)g; o.mix(f[i],f[i+1],g-i); }
   static boolean isTurn(int k){return k==WTURN||k==STEM||k==PARALLEL||k==SHORT||k==CARVE;}
   static float smoothStep(float a,float b,float x){return U.ss(a,b,x);}
-  public Clip(Hill H,int kind,int err,float x0,float d0){ this.kind=kind;this.err=err; turns=isTurn(kind);
+  /** x0,z0: where it starts, hd: which way the slope falls there */
+  public Clip(Hill H,int kind,int err,float x0,float z0,float hd){ this.kind=kind;this.err=err; turns=isTurn(kind);
     float T=kind==WTURN?8.4f:kind==STEM?8.0f:kind==PARALLEL?6.8f:kind==SHORT?3.0f:kind==CARVE?6.4f:0; // one left + one right turn
     float v0=kind==WTURN?3.6f:kind==STEM?4.6f:kind==PARALLEL?6.4f:kind==SHORT?4.7f:kind==CARVE?11f:kind==GLIDE?4.5f:kind==WEDGE?3.6f:kind==WSTOP?5.0f:kind==TRAVERSE?3.4f:kind==HOCKEY?7f:0;
     float A=(kind==WTURN?58:kind==STEM?58:kind==PARALLEL?57:kind==SHORT?37:kind==CARVE?41:0)*U.DEG;
     float dur=turns?T*(kind==SHORT?3.5f:kind==CARVE?2f:2.5f):kind==STANCE?9:kind==ROCK?8:kind==GLIDE?6:kind==WEDGE?7:kind==WSTOP?6.5f:kind==SLIP||kind==GRIP?6.4f:kind==TRAVERSE?6:5.2f; len=dur; loopA=0;
-    int N=(int)(dur*FPS)+1; f=new Ride[N]; float x=x0,d=d0,dt=1/FPS; V vel=new V(),prev=new V(); float[] vx=new float[N],vz=new float[N]; float sp=v0; float yaw0=0;
+    int N=(int)(dur*FPS)+1; f=new Ride[N]; float x=x0,d=-z0,dt=1/FPS; V vel=new V(),prev=new V(); float[] vx=new float[N],vz=new float[N]; float sp=v0; float yaw0=0;
     for(int i=0;i<N;i++){ float t=i*dt; Ride r=f[i]=new Ride(); r.width=.145f; r.h=.875f; r.pitch=.43f; float trav=0,yaw=0; r.speed=sp;
       if(turns){ float q=t/(T/2)+.5f; int k=(int)Math.floor(q); float u=q-k; float dir=(k&1)==0?1:-1; r.phase=k+u; float su=U.sin(U.PI*u), us=(float)Math.pow(u,kind==CARVE?1.0f:1.22f), se=U.sin(U.PI*us);
         yaw=-dir*A*U.cos(U.PI*(u-.035f*U.sin(2*U.PI*u))); float slipM=(kind==WTURN?.10f:kind==STEM?.26f:kind==PARALLEL?.27f:kind==SHORT?.42f:0); if(err==TWIST) slipM=.62f; if(err==LATE) slipM*=1.75f; 
@@ -38,7 +39,7 @@ public final class Clip {
       else if(kind==HOCKEY){ float w=U.ss(1.5f,2.05f,t); yaw=86*U.DEG*w; float g=U.ss(2.05f,2.7f,t); r.edgeL=r.edgeR=(5*w+25*g)*U.DEG; sp=t<1.7f?v0:v0*(1-U.ss(1.7f,3.35f,t)); if(sp<.02f)sp=0; r.wR=U.mix(.5f,.28f,U.ss(1.7f,2.4f,t)); r.twist=-yaw*.72f; r.headYaw=-yaw*.42f; r.h=.875f+.03f*U.ss(1.1f,1.5f,t)*(1-U.ss(1.7f,2.1f,t))-.085f*g*(1-.5f*U.ss(3.2f,4f,t)); r.lead=.12f*w; r.ang=.20f*g*(1-.5f*U.ss(3.2f,4f,t)); float pl=U.ss(1.0f,1.5f,t)*(1-U.ss(2.6f,3.0f,t)); r.plantL=0; r.phase=t; }
       if(err==UPHILL){ r.wR=.74f; r.ang=-.20f; r.twist=.12f; }
       if(err==BACK){ r.fa=-1.75f; r.h=turns?.76f:.74f; r.pitch=.58f; r.stiff=.45f; } if(err==WAIST){ r.h=.93f; r.pitch=1.10f; } if(err==STIFF){ r.h=.95f; r.pitch=.10f; r.stiff=1; }
-      r.yaw=yaw; r.travel=trav; r.slip=U.wrap(yaw-trav); r.speed=sp; vel.set(U.sin(trav)*sp,0,-U.cos(trav)*sp); r.pos.set(x,H.y(x,-d),-d); H.normal(x,-d,r.n); vel.set(vel.sub(r.n.mul(vel.dot(r.n)))); vx[i]=vel.x;vz[i]=vel.z; x+=vel.x*dt; d-=vel.z*dt; }
+      yaw+=hd; trav+=hd; r.yaw=yaw; r.travel=trav; r.slip=U.wrap(yaw-trav); r.speed=sp; vel.set(U.sin(trav)*sp,0,-U.cos(trav)*sp); r.pos.set(x,H.y(x,-d),-d); H.normal(x,-d,r.n); vel.set(vel.sub(r.n.mul(vel.dot(r.n)))); vx[i]=vel.x;vz[i]=vel.z; x+=vel.x*dt; d-=vel.z*dt; }
     // lean follows from the forces on this path
     float[] ln=new float[N],ld=new float[N]; for(int i=0;i<N;i++){ int a=Math.max(0,i-6),b=Math.min(N-1,i+6); V ac=V.t((vx[b]-vx[a])/((b-a)*dt),0,(vz[b]-vz[a])/((b-a)*dt)); Ride r=f[i]; V n=r.n; ac=ac.perp(n); V F=ac.add(V.t(0,9.81f,0)); V fw=Body.ortho(V.t(U.sin(r.yaw),0,-U.cos(r.yaw)),n), rt=fw.cross(n); ln[i]=(float)Math.atan2(F.dot(rt),F.dot(n)); ld[i]=F.len()/9.81f; }
     for(int i=0;i<N;i++){ float s=0,l=0; int c=0; for(int j=Math.max(0,i-7);j<=Math.min(N-1,i+7);j++){s+=ln[j];l+=ld[j];c++;} Ride r=f[i]; r.lean=s/c; r.load=l/c; if(turns&&kind!=WTURN&&kind!=STEM) { float e=r.lean+Math.signum(r.edgeL)*Math.min(Math.abs(r.edgeL)*.38f,.22f); if(kind==CARVE&&err==OK) e=r.lean*1.05f+r.edgeL*.22f; r.edgeL=r.edgeR=e; } r.ang+=(err==LEANIN||err==UPHILL?0:.40f)*r.lean*(kind==CARVE?.95f:1); r.h-=.05f*U.ss(.35f,.95f,Math.abs(r.lean)); } }
