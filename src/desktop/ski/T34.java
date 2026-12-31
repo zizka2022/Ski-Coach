@@ -1,0 +1,3 @@
+package ski;
+/** One place of a run from close by: T34 run east south metres-away file */
+public class T34 { public static void main(String[] v) throws Exception { Bench.gl(); App a=new App(T3.H); a.init(); T3.a=a; T3.kv.put("hint","1"); a.r.waitShade=true; a.race=false; a.run=Integer.parseInt(v[0]); World w=(World)a.hill(a.run); T3.mode(App.PLAY); float x=Float.parseFloat(v[1]),z=Float.parseFloat(v[2]),d=Float.parseFloat(v[3]),s=w.s(x,z,-999); a.sim.startAt(Math.max(3,s-d),w.lat(x,z,s)>0?w.hw(s)*.4f:-w.hw(s)*.4f,8); T3.f(6); a.toastT=0; V p=a.sim.p; a.r.cam=new float[]{p.x,p.y+2.1f,p.z,x,w.y(x,z)+1.7f,z}; a.r.fov=30*U.DEG; a.r.focus.set(x,w.y(x,z)+1.5f,z); a.r.hidden=false; a.r.draw(); Bench.png(v[4]); } }

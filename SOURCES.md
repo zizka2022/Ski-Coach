@@ -19,13 +19,13 @@ Figures as checked December 30, 2026. tools/spindl_data.py turns the downloads i
 - Link Medvědín to Hromovka: opened December 12, 2026, one way this winter. Leg 1 Červená and Lesní over the road bridge to terminal P1, the Přehradní chairlift (1,420 m, 701 to 1,037 m), leg 2 from Hromovka down to Svatý Petr.
 - ČÚZK terms page (stored copy of Dec 28, 2026): open data under CC BY 4.0, credit as "ČÚZK, [year]" with a note on changes. The page does not name the DMR 5G and DMP sets one by one.
 # Sounds (version 1.7)
-Field recordings from freesound.org, each marked Creative Commons 0 on its own page when read on December 30, 2026. Cut from the public previews by tools/sounds.py: high-passed, evened out, brought to one loudness, the motor hum taken out of the lift, never sped up or slowed down.
+Field recordings from freesound.org, each marked Creative Commons 0 on its own page when read on December 30, 2026 (the birds since 1.20 have their own licences). Cut from the public previews by tools/sounds.py: high-passed, evened out, brought to one loudness, the motor hum taken out of the lift, never sped up or slowed down.
 - Gliding, carving and skidding on snow: "Snowboard_Sequence_Mono.wav" by Nox_Sound, https://freesound.org/s/667729/, CC0 1.0
 - Wind: "Wind during snow storm #1.m4a" by guyburns, https://freesound.org/s/473815/, CC0 1.0
 - Chairlift: "Chairlift_1.wav" by nome_diva, https://freesound.org/s/585385/, CC0 1.0
 - Chair passing a tower: "Passing Chairlift Tower" by andriiperevodchyk, https://freesound.org/s/519459/, CC0 1.0
 - People at the stations: "outdoor community festival crowd ... calm murmur.wav" by kyles, https://freesound.org/s/405308/, CC0 1.0
-- Winter birds: "Forest snow falling and birds" by xkeril, https://freesound.org/s/673266/, CC0 1.0
+- Birds: replaced in version 1.20, see "Birds" below
 - Landings and falls: "Hard Impact on Snow" by Elements-Library, https://freesound.org/s/683789/, CC0 1.0
 - Poles, gates and buttons: "Footsteps in Snow" by papimre, https://freesound.org/s/842972/, CC0 1.0
 - Only measured, not in the app: the balance of deep and bright sound of skis going past, used to tint the snowboard recording: "Ski passby" by cribbler, https://freesound.org/s/592379/, CC0 1.0; "skyiing.wav" by 13FPanska_Marval_Lukas, https://freesound.org/s/379331/, CC0 1.0; "skiing and snowboarding" by Selector, https://freesound.org/s/680075/, CC0 1.0.
@@ -86,3 +86,47 @@ Measured in the game on an even slope of 15 degrees (`./run.sh T20`):
 | Linked round turns, one side every 2.2 s | 16 km/h | 37 km/h | 32 to 45 km/h |
 
 Made easier than real skiing on purpose: when you let go, the skis drift back down the run by themselves, and balance is never lost only because of a turn.
+
+# Birds (version 1.20)
+Until 1.19 the birds came from one Swiss forest recording that names no species. Now the game plays only species with a source for the Krkonoše, by month, height, place, time of day and weather (`src/core/ski/Birds.java`, `./run.sh T37` prints the table). Sources and recording pages were read on December 31, 2026 and January 1, 2027.
+
+| Bird | Where and when it plays | Why |
+|---|---|---|
+| Crossbill (křivka obecná) | Spruce forest from about 750 m, all season, by day | KRNAP forest booklet [1]: lives in spruce forest and nests in winter, when there are most spruce seeds. KPN booklet [2]: common in the Krkonoše in years with many cones |
+| Crested tit (sýkora parukářka) | Spruce forest, all season, by day | [2]: conifer forest at 1,000 to 1,250 m. Šumava park [3]: does not migrate, call "gyrrrr". Birdforum: the trill is the commonest call, joins winter tit flocks |
+| Goldcrest (králíček obecný) | Spruce forest, all season, by day. Only the thin call, not the song, which belongs to spring | [2]: conifer forest at 1,000 to 1,250 m. Šumava park [4]: call "sí si si". Oiseaux.net: resident or partly migratory. No Czech source found that says it calls in winter |
+| Coal tit (sýkora uhelníček) | Song in spruce forest from February on, by day | Doležal, Lesnická práce 9/2014: here all year, up to about 1,400 m in the Krkonoše, sings mainly from February to July |
+| Bullfinch (hýl obecný) | Forest and forest edges, all season, by day | [2]: up to the treeline, soft flute-like whistle. Birds from the north and east come in winter |
+| Great spotted woodpecker (strakapoud velký) | Call in forest all season. Drumming from the end of February on fine days | [1], [2]: at many heights. Lesnická práce 11/2011: stays all year, drums from late February in good weather |
+| Wren (střízlík obecný) | By the river below 820 m, on bright days | [1]: one of the few songbirds that sings in winter too. The Šumava park says its wrens leave the high forest, so ours stay in the valley |
+| Raven (krkavec velký) | Above about 900 m, also over open slopes, by day | KRNAP's bird bulletin Prunella 2016 [5]: five at Liščí hora on February 12, 2015. Prunella 2011 [6]: flocks in January at the foot of the mountains |
+| Boreal owl (sýc rousný) | Forest at night | KPN: spruce and mixed forest with clearings, males call most in winter and spring. [6]: one calling on March 20, 2010 at 780 m |
+
+All are silent while it snows or rains and in strong wind. At night only the owl calls. Without live weather the game shows a fine day, and only the month comes from the device. From May to November the birds of mid January play, because the game still has snow.
+
+Our own choices, not from a source: how often each bird calls, the exact heights where it fades out, and how loud it is.
+Left out: nutcracker (lives here, no recording with a fitting licence found), dipper and siskin (winter singing or presence not settled, or no recording). Not reachable for us: the sighting maps of the Czech Society for Ornithology and xeno-canto.org.
+
+[1] https://www.krnap.cz/media/mvin1e4q/krnap-03-les-v03-final_w.pdf · [2] https://kpnmab.pl/img/files/Wydawnictwa6/Ptaki_Karkonoszy_2020_CZ_prev.pdf · [3] https://www.npsumava.cz/wp-content/uploads/2020/11/sykora-parukarka-nahled.pdf · [4] https://www.npsumava.cz/wp-content/uploads/2020/11/kralicek-obecny-nahled.pdf · [5] https://www.krnap.cz/media/2vejhs2i/prunella_2016_web.pdf · [6] https://www.krnap.cz/media/2vfjtit1/prunella_2011.pdf
+
+Recordings, each naming the species on its page. Changes: single calls cut out, sound below and above the bird taken away, brought to one loudness. Never sped up, slowed down or tuned.
+
+| Bird | Recording | Licence |
+|---|---|---|
+| Crossbill | "Loxia curvirostra.mp3" by goran1709, https://freesound.org/s/240249/ | CC BY 3.0 |
+| Crested tit | "Herrerillo capuchino :: Crested tit" by aldeainvisible, https://freesound.org/s/256497/ (Spain, July) | CC BY 4.0 |
+| Goldcrest | "GoldCrest.wav" by acclivity, https://freesound.org/s/21686/ | CC BY-NC 4.0 |
+| Coal tit | "110422-001_coal_tit.wav" by reinsamba, https://freesound.org/s/120830/ (Black Forest) | CC BY 4.0 |
+| Bullfinch | "Punatulkku, parvi viheltelee, kevät" by YleArkisto, https://freesound.org/s/265061/ (Finland, March) | CC BY 4.0 |
+| Woodpecker, call | "call Great Spotted Woodpecker 200529_0181.wav" by klankbeeld, https://freesound.org/s/623012/ (Netherlands, May) | CC BY 4.0 |
+| Woodpecker, drumming | "Great Spotted woodpecker 1244 PM 250304_1053" by klankbeeld, https://freesound.org/s/791972/ (Netherlands, March) | CC BY 4.0 |
+| Wren | "Eurasian Wren close 1124AM 220124_0326.mp3" by klankbeeld, https://freesound.org/s/626295/ (Netherlands, January). These are its calls, not the song | CC BY 4.0 |
+| Raven | "Common Raven (Corvus corax) flyby" by Walking.With.Microphones, https://freesound.org/s/556234/ | CC BY 4.0 |
+| Raven | "Ravens calling in rural Estonia (Kurgja)" by inspire153, https://freesound.org/s/849152/ (March) | CC0 1.0 |
+| Boreal owl | "Helmipöllö, soidinhuuto, pöllö" by YleArkisto, https://freesound.org/s/338716/ (Finland, April) | CC BY 4.0 |
+
+The other recordings were checked for birds in the background: wind and voices show none, and a thin chirp near 6.6 kHz behind the lift is cut out.
+
+# Flat parts, names of the mountains, hiking signs (version 1.20)
+- Poling and skating: both poles push together, about once every 1.15 to 1.45 seconds, and the legs skate from about 15 km/h. Pushing rate after "Effects of speed and incline on double-poling biomechanics" (https://research.chalmers.se/en/publication/553157), movement after the double-pole lessons of the US instructors' association PSIA-AASI.
+- Names of mountains and places in view, and the yellow hiking signposts near the runs: positions and heights from OpenStreetMap. A name shows only when no ground or forest stands in between. The words and arrows on the signposts are set by us so that they point the true way.

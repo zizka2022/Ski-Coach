@@ -18,6 +18,8 @@ public final class World extends Hill {
   static float sample(float[] g,int w,int h,float u,float v){ u=U.cl(u,0,w-1.001f);v=U.cl(v,0,h-1.001f); int i=(int)u,j=(int)v; u-=i;v-=j; int i0=Math.max(i-1,0),i2=Math.min(i+1,w-1),i3=Math.min(i+2,w-1),j0=Math.max(j-1,0)*w,j2=Math.min(j+1,h-1)*w,j3=Math.min(j+2,h-1)*w; j*=w; return cr(cr(g[j0+i0],g[j0+i],g[j0+i2],g[j0+i3],u),cr(g[j+i0],g[j+i],g[j+i2],g[j+i3],u),cr(g[j2+i0],g[j2+i],g[j2+i2],g[j2+i3],u),cr(g[j3+i0],g[j3+i],g[j3+i2],g[j3+i3],u),v); }
   static float ground(float x,float z){ Data d=D; float u=(x-d.x0)/d.gs-.5f,v=(z-d.z0)/d.gs-.5f; float e=Math.min(Math.min(u,d.gw-1-u),Math.min(v,d.gh-1-v))*d.gs; float in=U.ss(20,320,e); float a=in>0?sample(d.g,d.gw,d.gh,u,v):0; if(in>=1) return Lots.lay(x,z,a); float b=sample(d.wide,d.ww,d.wh,(x-d.wx)/d.ws,(z-d.wz)/d.ws)+U.fbm(x*.004f,z*.004f,3)*22; return U.mix(b,a,in); }
   static float canopy(float x,float z){ Data d=D; int i=(int)Math.floor((x-d.x0)/d.ms),j=(int)Math.floor((z-d.z0)/d.ms); return i<0||j<0||i>=d.mw||j>=d.mh?0:(d.tree[j*d.mw+i]&255)/255f*32; }
+  /** a river or lake at this spot */
+  static boolean water(float x,float z){ Data d=D; int i=(int)Math.floor((x-d.x0)/d.ms),j=(int)Math.floor((z-d.z0)/d.ms); return i>=0&&j>=0&&i<d.mw&&j<d.mh&&((d.misc[j*d.mw+i]>>4)&15)>7; }
   /** terraces and squares that are kept clear of trees */
   static final float[][] YARD={{1238,1686,21},{1252,1680,14},{505,-1236,20},{1025,276,17},{1002,262,13},{950,262,18},{92,-150,22},{65,-122,16},{-1190,-2025,18}};
   static boolean yard(float x,float z){ for(float[] y:YARD) if((x-y[0])*(x-y[0])+(z-y[1])*(z-y[1])<y[2]*y[2]) return true; return false; }

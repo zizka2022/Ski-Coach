@@ -8,8 +8,10 @@ public final class Sh {
     String s=src.get(n); if(s==null) throw new RuntimeException("no shader "+n); return s; }
   static final String HEAD="#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp sampler2DShadow;\n";
   static String full(String n){ StringBuilder b=new StringBuilder(HEAD); for(String l:part(n).split("\n")){ if(l.startsWith("#use ")) b.append(part(l.substring(5).trim())); else b.append(l).append('\n'); } return b.toString(); }
-  static int comp(int t,String n){ int s=Gx.createShader(t); String c=full(n); Gx.shaderSource(s,c); Gx.compileShader(s); if(Gx.getShaderi(s,G.COMPILE_STATUS)==0) throw new RuntimeException("shader "+n+": "+Gx.getShaderInfoLog(s)); return s; }
-  public Sh(String vs,String fs){ id=Gx.createProgram(); Gx.attachShader(id,comp(G.VERTEX_SHADER,vs)); Gx.attachShader(id,comp(G.FRAGMENT_SHADER,fs)); Gx.linkProgram(id); if(Gx.getProgrami(id,G.LINK_STATUS)==0) throw new RuntimeException("link "+vs+": "+Gx.getProgramInfoLog(id)); }
+  static int comp(int t,String n,String def){ int s=Gx.createShader(t); String c=full(n); if(def!=null) c=c.replaceFirst("\n","\n#define "+def+"\n"); Gx.shaderSource(s,c); Gx.compileShader(s); if(Gx.getShaderi(s,G.COMPILE_STATUS)==0) throw new RuntimeException("shader "+n+": "+Gx.getShaderInfoLog(s)); return s; }
+  public Sh(String vs,String fs){ this(vs,fs,null); }
+  /** def: a part of the shader to switch on, marked there with #ifdef */
+  public Sh(String vs,String fs,String def){ id=Gx.createProgram(); Gx.attachShader(id,comp(G.VERTEX_SHADER,vs,def)); Gx.attachShader(id,comp(G.FRAGMENT_SHADER,fs,def)); Gx.linkProgram(id); if(Gx.getProgrami(id,G.LINK_STATUS)==0) throw new RuntimeException("link "+vs+": "+Gx.getProgramInfoLog(id)); }
   public Sh use(){Gx.useProgram(id);return this;}
   public int loc(String n){Integer i=u.get(n); if(i==null){i=Integer.valueOf(Gx.getUniformLocation(id,n));u.put(n,i);} return i.intValue();}
   public Sh f(String n,float a){Gx.uniform1f(loc(n),a);return this;} public Sh i(String n,int a){Gx.uniform1i(loc(n),a);return this;}

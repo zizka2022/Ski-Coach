@@ -5,7 +5,7 @@ Required Notice: Copyright 2026 zizka2022 (https://github.com/zizka2022/Ski-Coac
 The game code, 3D models including the skier, shaders, sounds, icon, lesson texts and pictures were made for this app. They are under the PolyForm Noncommercial License 1.0.0 (https://polyformproject.org/licenses/noncommercial/1.0.0): you may use, change and share them, but not for commercial purposes.
 
 PARTS WITH THEIR OWN LICENCE
-The limit above does not apply to these.
+The limit above does not apply to these. Each has its own.
 
 1. Runs, lifts, houses, roads and water of Špindlerův Mlýn
 Files: assets/spindl.bin and the .parquet files in geodata/.
@@ -20,17 +20,32 @@ Files: geodata/heights.npz, and as an input to assets/spindl.bin.
 Files: geodata/glo_wide.npz, and as an input to assets/spindl.bin.
 Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
 
-Sounds (assets/sound.bin): cut from field recordings on freesound.org, all released by their
-authors under Creative Commons 0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+Sounds (assets/sound.bin): cut from field recordings on freesound.org. The bird calls are listed
+below. All others were released by their authors under Creative Commons 0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
 Thank you to:
 - Nox_Sound: "Snowboard_Sequence_Mono.wav", https://freesound.org/s/667729/
 - guyburns: "Wind during snow storm #1.m4a", https://freesound.org/s/473815/
 - nome_diva: "Chairlift_1.wav", https://freesound.org/s/585385/
 - andriiperevodchyk: "Passing Chairlift Tower", https://freesound.org/s/519459/
 - kyles: "outdoor community festival crowd ... calm murmur.wav", https://freesound.org/s/405308/
-- xkeril: "Forest snow falling and birds", https://freesound.org/s/673266/
 - Elements-Library: "Hard Impact on Snow", https://freesound.org/s/683789/
 - papimre: "Footsteps in Snow", https://freesound.org/s/842972/
+Bird calls: single calls cut out, sound below and above the bird taken away, brought to one loudness.
+Under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/):
+- aldeainvisible: "Herrerillo capuchino :: Crested tit", https://freesound.org/s/256497/
+- reinsamba: "110422-001_coal_tit.wav", https://freesound.org/s/120830/
+- YleArkisto: "Punatulkku, parvi viheltelee, kevät" (bullfinches), https://freesound.org/s/265061/
+- YleArkisto: "Helmipöllö, soidinhuuto, pöllö" (boreal owl), https://freesound.org/s/338716/
+- klankbeeld: "call Great Spotted Woodpecker 200529_0181.wav", https://freesound.org/s/623012/
+- klankbeeld: "Great Spotted woodpecker 1244 PM 250304_1053", https://freesound.org/s/791972/
+- klankbeeld: "Eurasian Wren close 1124AM 220124_0326.mp3", https://freesound.org/s/626295/
+- Walking.With.Microphones: "Common Raven (Corvus corax) flyby", https://freesound.org/s/556234/
+Under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/):
+- goran1709: "Loxia curvirostra.mp3" (crossbill), https://freesound.org/s/240249/
+Under CC BY-NC 4.0, not for commercial use (https://creativecommons.org/licenses/by-nc/4.0/):
+- acclivity: "GoldCrest.wav", https://freesound.org/s/21686/
+Under CC0 1.0:
+- inspire153: "Ravens calling in rural Estonia (Kurgja)", https://freesound.org/s/849152/
 
 4. Weather
 Loaded while you play from Open-Meteo.com (https://open-meteo.com), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), from national weather models. Changed into light, clouds, fog, snow and wind in the picture. It is a forecast, not a slope or avalanche report. The free service is for noncommercial use.

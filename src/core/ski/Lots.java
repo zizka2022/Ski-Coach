@@ -26,6 +26,8 @@ final class Lots {
   float edge(float x,float z){ int i=(int)Math.floor(x-x0),j=(int)Math.floor(z-z0); if(i<0||j<0||i>=N||j>=N) return 99; return Math.min(road[j*N+i],park[j*N+i]); }
   /** is there cleared ground in this square of 32 m? */
   boolean in(float x,float z){ for(int j=0;j<=4;j++) for(int i=0;i<=4;i++) if(edge(x+i*8,z+j*8)<4) return true; return false; }
+  /** the same with the soft edges round it */
+  boolean near(float x,float z){ for(int j=0;j<=8;j++) for(int i=0;i<=8;i++) if(edge(x+i*4,z+j*4)<5) return true; return false; }
   /** road, car park, metres across the road, how clean the road is swept */
   ByteBuffer picture(){ ByteBuffer b=U.buf(N*N*4); for(int o=0;o<N*N;o++) b.put(R.u8(.5f-road[o]*.25f)).put(R.u8(.5f-park[o]*.25f)).put((byte)(128+across[o])).put(R.u8(kind[o]==0?1:kind[o]==1?.6f:.3f)); b.flip(); return b; }
 }

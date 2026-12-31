@@ -6,6 +6,7 @@ An Android game you can ski down a mountain in, and a coach that shows you how t
 
 - **Ski:** 17 real runs of Špindlerův Mlýn, built from survey heights, plus three made-up ones. Race through gates or ski freely. One trip follows the link that opened in December 2026: from Medvědín to the reservoir, up the Přehradní chairlift and down from Hromovka to Svatý Petr.
 - **Live weather:** the Špindlerův Mlýn runs show the sun, clouds, snowfall, fog and wind there now, and the time of day. One tap on **Pick a run** gives you a clear sky instead.
+- **Real winter birds:** you hear only birds that live in the Krkonoše, each in its own forest, month and weather. [SOURCES.md](SOURCES.md) lists them with their sources.
 - **Real physics:** turns, edge grip, glide, air drag and stopping follow published measurements. [SOURCES.md](SOURCES.md) shows the figures.
 - **Learn:** twelve lessons with a 3D skier. You see how to stand, where the weight goes and when to shift it, next to the usual mistakes. In four of them your thumbs become your feet and you try it yourself.
 
@@ -13,7 +14,7 @@ You may use, change and share Ski Coach for free, but not commercially: see [Lic
 
 ## Install it on a Samsung tablet or phone
 
-**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.19, about 8 MB, for Android 8 or newer)
+**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.20, about 11 MB, for Android 8 or newer)
 
 1. Open this page on the tablet and tap the link above. If the browser warns about the file type, tap **Download anyway**.
 2. Open the downloaded file. Find it in **My Files > Downloads** if it does not open by itself.
@@ -73,6 +74,8 @@ mkdir -p out && ./run.sh T6    # taps every button
 | `T6` | taps every button in every window |
 | `T8` | drawing time on each run |
 | `T9` | the weather feed, with refusals and no connection. Add a file with a saved answer to test that too |
+| `T29 10 free 10 out` | a test player skis run 14 by touch, freely, and reports quiet stretches, crashes and close skiers |
+| `T37` | which birds may call where, when and in what weather. `T37 slopes` goes along every run |
 | `T20` | turn radius, forces, glide and stopping on an even slope. `T20 crowd` checks the other skiers |
 
 Three settings help: `SIZE=1920x1200` tries another screen, `WXFILE=answer.json` uses a saved answer of the weather service, and `WX=75,100,900,-4,30,1@1798714800` sets the weather (code, cloud, visibility, temperature, wind, daylight, time).
@@ -99,7 +102,7 @@ To make the slopes again, install `python3 -m pip install numpy scipy pillow pya
 
 **You may not use Ski Coach commercially.** Our own work, which is the code, 3D models, lesson texts and pictures, is under the [PolyForm Noncommercial License 1.0.0](LICENSE.md). You may use it, change it and share it for any noncommercial purpose.
 
-These parts come from others and keep their own licences, so that limit does not apply to them:
+These parts come from others and keep their own licences instead:
 
 | Files | From | Licence |
 |---|---|---|
@@ -107,7 +110,8 @@ These parts come from others and keep their own licences, so that limit does not
 | `geodata/heights.npz` | © ČÚZK, 2026, changed as described in LICENSES.txt | CC BY 4.0 |
 | `geodata/glo_wide.npz` | Copernicus WorldDEM-30, © DLR e.V. and © Airbus Defence and Space GmbH, provided under COPERNICUS by the European Union and ESA | Copernicus DEM licence |
 | Weather shown in the app | [Open-Meteo.com](https://open-meteo.com), loaded while you play | CC BY 4.0, free for noncommercial use |
-| `assets/sound.bin` | Field recordings from freesound.org by Nox_Sound, guyburns, nome_diva, andriiperevodchyk, kyles, xkeril, Elements-Library, papimre, listed in SOURCES.md | CC0 1.0 |
+| `assets/sound.bin` | Field recordings from freesound.org by Nox_Sound, guyburns, nome_diva, andriiperevodchyk, kyles, Elements-Library, papimre, listed in SOURCES.md | CC0 1.0 |
+| Bird calls in `assets/sound.bin` | Recordings from freesound.org by goran1709, aldeainvisible, acclivity, reinsamba, YleArkisto, klankbeeld, Walking.With.Microphones, inspire153, cut as described in SOURCES.md | CC BY 3.0 and 4.0, CC0 1.0. The goldcrest: CC BY-NC 4.0, noncommercial only |
 | `assets/font.bin` | Inter font, © The Inter Project Authors | SIL OFL 1.1 |
 
 [LICENSES.txt](LICENSES.txt) has the full credits and is also inside the app.
