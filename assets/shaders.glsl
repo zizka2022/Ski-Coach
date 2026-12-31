@@ -155,7 +155,8 @@ void main(){ float u=vT.x, hw=vT.y, dp=vT.z, sk=vT.w, rh=abs(vN.z); vec3 ac=norm
  // the rim keeps the low sun out of the groove
  float su=dot(ac.xz,uSun.xz)/max(uSun.y,.06); float reach=clamp((dp+rh)*abs(su),0.,.22), dir=su<0.?-1.:1., bl=0.; for(int i=1;i<5;i++){ float q=reach*float(i)*.25; bl=max(bl,prof(u2+dir*q)-h-q/max(abs(su),.02)); } float self=1.-smoothstep(.0,mix(.0035,.009,sk)+px*.12,bl)*smoothstep(60.,20.,d);
  float s=shadow(vW,vec3(0.,1.,0.))*self; float in_=clamp(-h/max(dp,.004),0.,1.); float ao=1.-in_*(.62*dp/(dp+hw*.55)+.06)-.10*(.5-st.x)*sk;
- vec3 c=snowLit(n,n,vW,s,clamp(ao,0.,1.),clamp(.05*in_*(1.-sk)-.10*rim-.08*sk*(n4.x-.3),0.,1.),1.); c*=1.+(n4.x-.5)*.10*(rim+sk)+.05*sk*(1.-rim);
+ vec3 c=snowLit(n,n,vW,s,clamp(ao,0.,1.),clamp(.05*in_*(1.-sk)-.10*rim-.08*sk*(n4.x-.3),0.,1.),1.); c*=1.+(n4.x-.5)*.10*(rim+sk)+.05*sk*(1.-rim); // in the shade only the open sky lights the snow: grooves go darker, rims and brushed streaks lighter
+ c*=1.+(1.-s)*(.10*rim-.22*in_*(1.-sk)-.10*in_*sk+.22*brush+.5*clamp(dh,-.4,.4)*sign(vN.z));
  float inside=smoothstep(1.06,.94,abs(u2)/hw); float crumbs=smoothstep(.12,.42,h/max(rh,.0015)*(.55+.9*n4.x))*smoothstep(.0015,.004,rh); float a=max(inside*mix(.82,1.,max(sk*(.80+.2*n1.x),cutK)),crumbs*edgeN);
  a*=smoothstep(130.,50.,d)*clamp(2.6*hw/(px+.0001),0.,1.);
  o=vec4(tone(fog(c,vW)),a); }
@@ -167,13 +168,15 @@ layout(location=0) in vec2 aP; layout(location=1) in vec4 aI; layout(location=2)
 in vec2 vP; in vec4 vJ; in vec3 vW; flat in float vS; out vec4 o; uniform sampler2D uNoise; uniform vec3 uCR; uniform vec3 uCU;
 // vJ: how solid, kind (0 grain, 1 powder, 2 lump), stretch, turn
 void main(){ float r=length(vP); if(r>1.) discard; vec3 v=normalize(vW-uEye); float a; float f=pow(max(dot(v,uSun),0.),3.)*(1.-uCloud); vec3 c;
- if(vJ.y>3.5){ a=vJ.x*vS*(1.-r*r)*(1.-r*r); c=vec3(.90,.925,.955)*ambient(vec3(0.,1.,0.))*.68; } // the shadow of the spray on the snow
+ if(vJ.y>3.5){ float q=texture(uNoise,vP*.16+vJ.w).w; a=vJ.x*vS*(1.-r*r)*smoothstep(.40,.72,q)*1.6; c=ambient(vec3(0.,1.,0.))*.58+uSunCol*.16; c=mix(c,vec3(dot(c,vec3(.3,.5,.2))),.4); } // the shadow of the spray on the snow
  else if(vJ.y>2.5){ // a handful of grains: single bright specks over a thin veil, lighter towards the sun
-  vec2 q=vP*.21+vec2(vJ.w*.7,vJ.w*1.3); vec4 g=texture(uNoise,q), k=texture(uNoise,vP*.07+vJ.w); float veil=(1.-r*r)*smoothstep(.25,.75,k.x+.25*(1.-r)); float body=smoothstep(.12,.70,(1.-r)*1.1+(k.y-.5)*2.6+(k.x-.5)*1.4); float sp=smoothstep(.62,.86,g.w)*body; a=vJ.x*clamp(veil*body*.20+sp*(.25+.75*veil),0.,1.);
-  float side=dot(normalize(uSun-v*dot(uSun,v)),uCR*vP.x+uCU*vP.y); c=vec3(.93,.95,.98)*(uSunCol*(.50+.20*side+.55*f+.45*sp)*vS+ambient(vec3(0.,1.,0.))*.72); }
- else if(vJ.y>1.5){ vec4 q=texture(uNoise,vP*.16+vJ.w*.37); float r2=r+(q.x-.5)*.75; if(r2>.86) discard; vec3 n=normalize(uCR*(vP.x+(q.y-.5)*1.5)+uCU*(vP.y+(q.z-.5)*1.5)-v*sqrt(max(.05,1.-r*r))); float nl=max(dot(n,uSun),0.); c=vec3(.90,.93,.96)*(uSunCol*(nl*.98+.05)*vS+ambient(n)*(.50+.22*n.y)); a=vJ.x*smoothstep(.86,.70,r2); }
+  vec2 q=vP*.12+vec2(vJ.w*.7,vJ.w*1.3); vec4 g=texture(uNoise,q), k=texture(uNoise,vP*.07+vJ.w); float veil=(1.-r*r)*smoothstep(.25,.75,k.x+.25*(1.-r)); float body=smoothstep(.12,.70,(1.-r)*1.1+(k.y-.5)*2.6+(k.x-.5)*1.4); float sp=smoothstep(.62,.86,g.w)*body; a=vJ.x*clamp(veil*body*.34+sp*(.25+.75*veil),0.,1.);
+  // each speck is bright on the side of the sun and grey on the other: that makes white grains show on white snow
+  vec3 sp3=normalize(uSun-v*dot(uSun,v)+1e-4); vec2 s2=vec2(dot(sp3,uCR),dot(sp3,uCU)); float br=vS*clamp(uSunCol.g*.8-.25,0.,1.)*(1.-.8*uCloud); float dk=smoothstep(.58,.80,texture(uNoise,q+s2*.010).w)*body*(1.-sp)*br; a=max(a,vJ.x*dk*(.50+.50*veil)*1.6);
+  c=vec3(.95,.96,.98)*(uSunCol*mix(mix(.85,.40,br)+.18*dot(s2,vP)+.45*f+.85*sp,.10,dk)*vS+ambient(vec3(0.,1.,0.))*mix(mix(mix(.88,.66,br),1.02,sp),.44,dk)); c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(.98,1.,1.03),max(.7*br,.6*clamp(uSunCol.g-.4,0.,1.))); }
+ else if(vJ.y>1.5){ vec4 q=texture(uNoise,vP*.16+vJ.w*.37); float r2=r+(q.x-.5)*.75; if(r2>.86) discard; vec3 n=normalize(uCR*(vP.x+(q.y-.5)*1.5)+uCU*(vP.y+(q.z-.5)*1.5)-v*sqrt(max(.05,1.-r*r))); float nl=max(dot(n,uSun),0.); c=vec3(.90,.93,.96)*(uSunCol*(nl*.92+.16)*vS+ambient(n)*(.50+.22*n.y)); a=vJ.x*smoothstep(.86,.70,r2); }
  else { if(vJ.y<.5) a=smoothstep(1.,.15,r)*vJ.x; else { vec4 q=texture(uNoise,vP*.10+vJ.w), g=texture(uNoise,vP*.33+vJ.w*1.7); float d=(1.-r*r)*(.55+.9*q.x)-(.55-q.y)*.9-(.5-g.x)*.7; a=smoothstep(.18,.95,d)*vJ.x*(.75+.5*smoothstep(.55,.75,g.y)); }
-  c=vec3(.93,.95,.98)*(uSunCol*(.50+.6*f)*vS+ambient(vec3(0.,1.,0.))*.72); if(vJ.y<.5) c*=mix(1.12,1.22,uCloud); }
+  c=vec3(.93,.95,.98)*(uSunCol*(.72+.5*f)*vS+ambient(vec3(0.,1.,0.))*.78); if(vJ.y<.5) c*=mix(1.12,1.22,uCloud); }
  o=vec4(tone(fog(c,vW)),a); }
 //@post.f
 in vec2 vP; out vec4 o; uniform sampler2D uTex; uniform vec2 uPx; uniform float uBlur; uniform float uVig; uniform vec2 uC; uniform float uDim; uniform float uSoft;
