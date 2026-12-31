@@ -28,6 +28,9 @@ public final class Wx {
   /** plain words for the weather code */
   public static String words(int c){ return c==0?"clear sky":c<=2?"some clouds":c==3?"cloudy":c==45||c==48?"fog":c>=51&&c<=57?"drizzle":c==61||c==80?"light rain":c==63||c==81?"rain":c==65||c==82?"heavy rain":c==66||c==67?"freezing rain":c==71||c==85||c==77?"light snow":c==73?"snow":c==75||c==86?"heavy snow":c>=95?"thunderstorm":"cloudy"; }
   public String temp(float alt){ return Math.round(v(0,alt))+" °C"; }
+  /** gliding friction of the snow by temperature, new snow and rain, from GPS runs on groomed snow at Davos (SOURCES.md) */
+  static final float[] GT={-18,.059f,-14,.052f,-9,.045f,-7,.042f,-4,.052f,0,.050f,3,.054f,8,.072f};
+  public float glide(float alt){ float t=v(0,alt), g=GT[1]; for(int i=2;i<GT.length;i+=2) if(t>GT[i-2]) g=U.mix(GT[i-1],GT[i+1],U.c01((t-GT[i-2])/(GT[i]-GT[i-2]))); int c=code(alt); float fresh=Math.max(snowOf(c),U.c01(v(4,alt)/2)); return U.mix(g,t>-1?.095f:.078f,fresh)+rainOf(c)*.015f; }
   static float snowOf(int c){ return c==71||c==77?.35f:c==85?.45f:c==73?.7f:c==75||c==86?1:0; }
   static float rainOf(int c){ return c>=51&&c<=57?.3f:c==61||c==80||c==66?.5f:c==63||c==81||c==67?.8f:c==65||c==82||c>=95?1:0; }
   /** direction to the sun: x east, y up, z south */

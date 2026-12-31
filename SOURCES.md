@@ -50,3 +50,34 @@ The lessons, the drills and the menus use one even slope on the hillside of Hrom
 
 # Ski tracks, spray and skis (version 1.13)
 How carved and skidded tracks look was taken from the photos in "Skidded or carved ski turns: how to read your tracks" (https://www.iloveski.org/en/2026/12/16/skidded-or-carved-ski-turns-how-to-read-your-tracks/, looked at on December 31, 2026; no picture is copied). A carved ski leaves a narrow groove with a small rim and crumbs beside it. A skidding ski scrapes the ribs off in a wide band and piles loose snow on the outside. Depths, widths and the amount of spray are our own estimates, tied to edge angle, sideways slip, speed and load.
+
+# How the skiing works (version 1.14)
+Read on December 31, 2026. Each source and what it set in the game (`src/core/ski/Sim.java`, `Wx.java`):
+
+| Source | What it says | What it changed |
+|---|---|---|
+| Jentschura and Fahrbach, "Physics of skiing: the ideal-carving equation" (https://arxiv.org/pdf/physics/0310086), Reid and others 2020 (https://pmc.ncbi.nlm.nih.gov/articles/PMC7739813/) | A carved turn has the radius of the ski's sidecut times the cosine of the edge angle. Below about 45 degrees the real radius is larger | Skis on edge turn by their own shape, with a 16 m sidecut. A tighter turn has to be pushed round, and then the skis skid |
+| Komissarov, "Balanced carving turns in alpine skiing" (https://arxiv.org/abs/1812.02539) | The lean balances speed and radius. Above a speed set by the sidecut a clean carve is not possible. The best athletes reach about 3 times their weight | The skier can lean only as far as speed and radius balance. Fast full turns skid. The force stays below 2 body weights |
+| Edge angle in ski racing (https://skiracing.com/edge-angle-a-crucial-concept-for-fast-ski-racing/), Moessner's thesis (http://sport1.uibk.ac.at/mm/publ/Moessner_Thesis.pdf) | An edge holds while the push meets the ski base at a right angle or steeper. Soft snow gives way sooner | The groomed snow holds up to a lean of 60 degrees, then the skis slip |
+| Glide friction from GPS runs at Davos (https://www.frontiersin.org/journals/mechanical-engineering/articles/10.3389/fmech.2021.728722/pdf) | About .042 to .059 on winter snow by temperature, .079 while it snows, up to .138 on very wet new snow. It is high at the start, lowest at 3 to 8 m/s and rises again | .044 on groomed snow. With live weather on, temperature, new snow and rain set it |
+| Air drag in the wind tunnel (https://www.mdpi.com/2076-3417/12/2/902) | Drag area .63 to .66 m2 standing tall, .51 to .55 in the middle, .23 to .24 in a racing tuck | .64 standing, .54 on edge, .30 in the tuck (loose clothes) |
+| Komissarov, stopping distances (https://doi.org/10.1007/s12283-021-00357-y), Swiss braking tests (https://www.srf.ch/wissen/gesundheit/wintersport-richtig-bremsen-bringt-mehr-als-gut-aufwaermen) | From 36 km/h on 15 degrees: 7.0 m at a lean of 45 degrees, 3.5 m at 60. Tests: about 9 m of braking from 30 to 45 km/h | The skis go fully across and scrape the same in every direction |
+| Wedge stops (https://doi.org/10.5103/kjsb.2016.26.4.361) | 2 to 4 m from 12.6 km/h on 10 degrees | Checked, not changed |
+| Forces in turns (https://pmc.ncbi.nlm.nih.gov/articles/PMC8000885/), speeds on real runs (https://pmc.ncbi.nlm.nih.gov/articles/PMC12980607/) | Peak on the outside foot 1.06 to 1.45 body weights. Average speeds: beginners 20, intermediate 32, advanced 45 km/h | Used to check the result |
+| The makers of Grand Mountain Adventure (https://80.lv/articles/developing-a-ski-open-world-game-for-mobile) | Full realism felt random to players, so they chose a middle way | The skis are true to the figures, the balance is forgiving |
+
+Measured in the game on an even slope of 15 degrees (`./run.sh T20`):
+
+| | 1.13.1 | 1.14 | Real figure |
+|---|---|---|---|
+| Full turn at about 40 km/h: radius | 5.8 m | 10.9 m | about 11 m is what a lean of 49 degrees balances at this speed |
+| Sideways slip in that turn | 16 degrees | 0 | 0 in a clean carve |
+| Highest force in full turns | 2.9 body weights | 1.9 | up to about 2 |
+| Braking from 36 km/h | 9.7 m | 6.7 m | 7.0 m |
+| Braking from 36 km/h on 25 degrees | 16.8 m | 8.4 m | no figure found |
+| Straight down, standing tall | 83 km/h | 74 km/h | follows from friction and drag |
+| Straight down, in a tuck | 125 km/h | 105 km/h | follows from friction and drag |
+| Wedge stop from 12.6 km/h, 10 degrees | 2.9 m | 2.8 m | 2 to 4 m |
+| Linked round turns, one side every 2.2 s | 16 km/h | 37 km/h | 32 to 45 km/h |
+
+Made easier than real skiing on purpose: when you let go, the skis drift back down the run by themselves, and balance is never lost only because of a turn.

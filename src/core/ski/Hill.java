@@ -71,7 +71,7 @@ public class Hill {
   public V normal(float x,float z,V out){ float r=1.0f; float dx=y(x+r,z)-y(x-r,z), dz=y(x,z+r)-y(x,z-r); float l=(float)Math.sqrt(dx*dx+4*r*r+dz*dz); return out.set(-dx/l,2*r/l,-dz/l); }
   public float cx(float d){ return ln(d,0); } public float hw(float d){ return ln(d,1); }
   float ln(float d,int k){ float g=U.cl(d+TOP,0,nz-1.01f); int j=(int)g; return U.mix(line[j*4+k],line[j*4+4+k],g-j); }
-  void placeGates(){ if(gateGap<=0) return; float d=70; int k=0; Random r=new Random(seed*77L); while(d<len-35){ int dir=(k&1)==0?1:-1; float w=hw(d); float off=Math.min(w-7,(level==0?9:level==1?10.5f:10)*(.85f+.3f*r.nextFloat())); boolean nearJump=false; for(int q=0;q<jumps.length;q+=3) if(d>jumps[q]-22&&d<jumps[q]+36) nearJump=true;
+  void placeGates(){ if(gateGap<=0) return; float d=70; int k=0; Random r=new Random(seed*77L); while(d<len-35){ int dir=(k&1)==0?1:-1; float w=hw(d); float off=Math.min(w-7,(level==0?9:level==1?8.8f:7.6f)*(.85f+.3f*r.nextFloat())); boolean nearJump=false; for(int q=0;q<jumps.length;q+=3) if(d>jumps[q]-22&&d<jumps[q]+36) nearJump=true;
       if(nearJump) off=0; gates.add(new float[]{cx(d)+dir*off,-d,level==0?5.5f:level==1?4.6f:4.2f,nearJump?0:dir,d,0}); d+=gateGap*(.92f+.2f*r.nextFloat())*(nearJump?1.35f:1); k++; } }
   public float maskGroom(float x,int j){ float e=Math.abs(x-line[j*4])-line[j*4+1]; return 1-U.ss(-1.2f,.3f,e); }
   void placeTrees(){ Random r=new Random(seed*991L+5); float[] t=new float[OLDT*8]; int n=0; float st=4.6f;

@@ -211,7 +211,10 @@ in vec3 vW; in vec3 vN; in vec4 vC; in float vH; flat in vec4 vJ; out vec4 o; un
 void main(){ vec4 t=texture(uB,vC.xy); float a=max(t.a,smoothstep(1.05-uTreeSnow,1.25-uTreeSnow,t.g*(.5+.75*vC.a))*.9); float lod=max(length(dFdx(vC.xy)),length(dFdy(vC.xy)))*1024.; a*=1.+clamp(log2(max(lod,1.)),0.,4.)*.20; a=clamp((a-.42)/max(fwidth(a),.08)+.5,0.,1.); if(a<.12) discard;
  float bark=step(.75,vC.x)*step(.5,vC.y); vec3 n=normalize(vN); vec3 v=normalize(uEye-vW); n=normalize(n+(t.r-.5)*.5*vec3(v.x,.6,v.z)); float dn=floor(vJ.y)/15.*(1.-smoothstep(.35,.95,vH));
  float s=shadow(vW+uSun*1.1,n); vec3 c;
- if(bark>.5) c=mix(vec3(.030,.024,.020),vec3(.13,.105,.085),t.r)*(uSunCol*max(dot(n,uSun),0.)*s+ambient(n)*vC.z*(1.-.5*dn)); else c=treeLit(t.r,t.g,n,vC.z,vC.a+vJ.z*.4,dn,fract(vJ.y),s,vW);
+ if(bark>.5){ // scaly grey-brown bark, with snow blown onto the weather side and up around the foot
+  vec3 d=normalize(vN); float hy=vH*9.2, an=atan(d.z,d.x); vec2 q=vec2(an*6.,hy*9.+vJ.x*7.); q.x+=.9*sin(q.y*.53+vJ.x)+.5*sin(q.y*1.31); q.y+=.8*sin(q.x*.71+vJ.x*3.); float sc=clamp(.55+.35*sin(q.x)*sin(q.y)+.30*sin(q.x*2.3+q.y*1.7)+.5*(t.r-.6),0.,1.);
+  float pat=sin(hy*2.1+vJ.x*5.)+.7*sin(hy*5.3+an*2.+vJ.x)+.5*sin(hy*11.7-an*3.); float sn=smoothstep(.93,1.03,sin(an-vJ.x*.3-1.9)*.5+.5+.17*pat-.22*sc)*uTreeSnow; sn=max(sn,smoothstep(.42+.3*sc,.08,hy)*.9); sn=min(sn,1.);
+  c=mix(mix(vec3(.050,.040,.034),vec3(.235,.195,.165),sc),vec3(.86,.89,.94),sn)*(uSunCol*max(dot(n,uSun)*.85+.15,0.)*s+ambient(n)*(.55+.45*vC.z)*(1.-.35*dn)); } else c=treeLit(t.r,t.g,n,vC.z,vC.a+vJ.z*.4,dn,fract(vJ.y),s,vW);
  o=vec4(tone(fog(c,vW)),a); }
 //@treebake.v
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aC; uniform float uA; uniform vec2 uAt; uniform vec4 uBox; out vec3 vN; out vec4 vC;

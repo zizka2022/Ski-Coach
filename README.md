@@ -5,14 +5,15 @@ An Android game you can ski down a mountain in, and a coach that shows you how t
 ![Skiing down Medvědín](docs/medvedin.jpg)
 
 - **Ski:** 17 real runs of Špindlerův Mlýn, built from survey heights, plus three made-up ones. Race through gates or ski freely. One trip follows the link that opened in December 2026: from Medvědín to the reservoir, up the Přehradní chairlift and down from Hromovka to Svatý Petr.
-- **Live weather, coming in 1.4:** the Špindlerův Mlýn runs show the sun, clouds, snowfall, fog and wind there now, and the time of day. One tap on **Pick a run** gives you a clear sky instead.
+- **Live weather:** the Špindlerův Mlýn runs show the sun, clouds, snowfall, fog and wind there now, and the time of day. One tap on **Pick a run** gives you a clear sky instead.
+- **Real physics:** turns, edge grip, glide, air drag and stopping follow published measurements. [SOURCES.md](SOURCES.md) shows the figures.
 - **Learn:** twelve lessons with a 3D skier. You see how to stand, where the weight goes and when to shift it, next to the usual mistakes. In four of them your thumbs become your feet and you try it yourself.
 
 You may use, change and share Ski Coach for free, but not commercially: see [Licence](#licence).
 
 ## Install it on a Samsung tablet or phone
 
-**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.3, about 5 MB, for Android 8 or newer)
+**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.14, about 8 MB, for Android 8 or newer)
 
 1. Open this page on the tablet and tap the link above. If the browser warns about the file type, tap **Download anyway**.
 2. Open the downloaded file. Find it in **My Files > Downloads** if it does not open by itself.
@@ -27,7 +28,7 @@ If the tablet refuses to install it:
 
 To update, download the newest version again and install it over the old one. Best times and settings stay.
 
-The app works without internet, asks for no permissions and has no ads. If a tablet is slow, the app makes the picture simpler by itself.
+The app works without internet and has no ads. It never asks you for a permission. It goes online for one thing only: to read the weather in Špindlerův Mlýn. If a tablet is slow, the app makes the picture simpler by itself.
 
 | | |
 |---|---|
@@ -70,7 +71,8 @@ mkdir -p out && ./run.sh T6    # taps every button
 | `T5 1600 738` | start-up, picture sizes and sound |
 | `T6` | taps every button in every window |
 | `T8` | drawing time on each run |
-| `T9` | the weather feed, with refusals and no connection |
+| `T9` | the weather feed, with refusals and no connection. Add a file with a saved answer to test that too |
+| `T20` | turn radius, forces, glide and stopping on an even slope. `T20 crowd` checks the other skiers |
 
 Two settings help: `SIZE=1920x1200` tries another screen, and `WX=75,100,900,-4,30,1@1798714800` sets the weather (code, cloud, visibility, temperature, wind, daylight, time).
 
