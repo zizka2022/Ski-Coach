@@ -1,7 +1,7 @@
 package ski;
 /** Skiing physics for the game: one mass on two skis that grip sideways as they tip onto the edge. */
 public final class Sim {
-  public static final int GROUND=0,AIR=1,FALL=2,STOP=3; static final float GR=9.81f;
+  public static final int GROUND=0,AIR=1,FALL=2,STOP=3; static final float GR=9.81f; /** as fast as poles and skating steps push a skier on the flat: 26 km/h */ static final float FLAT=7.2f;
   public final Hill H; public final Ride r=new Ride(); public final V p=new V(),v=new V(),n=new V(0,1,0),acc=new V(),pv=new V();
   public float yaw,edge,steer,brakeS,wR=.5f,fa,load=1,lean,tuckS,airT,fallT,plantSide,plantT=9,time,impact,comp,compV; public int state=GROUND; public boolean brake,feet,autoTuck=true; public float inSteer,inL,inR,inFa; public float speed,slip,travel; float side=1; float straight; public float push,pushS; public float prog,ref,ry; /* prog: metres along the run, ref: which way the run goes here, ry: heading against that */ public boolean justLanded,justFell; public String fellWhy=""; public float lastAir; public float skill=1; /** how long a full turn has been held */ float held; public float wedgeMode,wedgeB; // 1 = snowplough skier
   /** other skiers on the run keep below about this speed, 0 for no limit */ public float calm;
@@ -42,7 +42,7 @@ public final class Sim {
     // gliding: high when the skis start to move, lowest at 3 to 10 m/s, rising again when it is fast; more in new, wet or very cold snow
     float mu=snow+.055f*(float)Math.exp(-speed/1.5f)+Math.min(.00018f*Math.max(0,speed-10)*Math.max(0,speed-10),.03f)+wedgeMode*(.09f+.012f*speed+.25f*wedgeB)+.095f*deep+.010f*Math.min(Math.abs(edge),1)+(calm>0?.30f*U.ss(calm,calm+4,speed):0);
     float cda=U.mix(U.mix(.64f,.54f,U.ss(.15f,.8f,Math.abs(edge))),.30f,tuckS)+.5f*deep, drag=.5f*1.17f*cda/82f;
-    push=0; if(wild&&!brake&&!feet&&speed<4.6f&&time>.6f){ push=U.c01((4.6f-speed)*.8f); af+=push*(2.1f+Math.max(0,-af)); } pushS=U.damp(pushS,push,5,dt);
+    push=0; if(wild&&!brake&&!feet&&speed<FLAT&&time>.6f){ float most=U.mix(FLAT,4.6f,U.ss(.12f,.20f,(float)Math.sqrt(Math.max(0,1-n.y*n.y)))); /* on the flat they skate and pole along, on a slope they only get going */ push=U.c01((most-speed)*.6f); af+=push*(2.1f+Math.max(0,-af)); } pushS=U.damp(pushS,push,5,dt);
     // the snow only ever holds a ski back: it can turn the skier or slow them down, never push them along
     float nvl, cross=Math.abs(U.sin(sl))>.62f||U.cos(sl)<0?1:0; if(brakeS<.5f&&speed>.4f&&cross==0){ float push2=Fs/U.cos(sl); if(push2*vl>0&&Math.abs(sl)>.03f) push2*=1-U.ss(.03f,.12f,Math.abs(sl)); nvl=vl+(al+push2)*dt; } else nvl=vl+al*dt;
     float nvf=vf+af*dt, dec=(mu*N+drag*speed*speed)*dt; nvf-=U.cl(nvf,-dec,dec);
