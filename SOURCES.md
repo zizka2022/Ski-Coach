@@ -35,6 +35,7 @@ Modelled by hand after looking at public photos in Google Maps (Street View and 
 - Medvědín valley station and igloo bar: views near 50.7332, 15.6069 (2014) and 50.7343, 15.6069 (2022).
 - Hromovka lift, gates and shop: view near 50.7242, 15.6003 (2014).
 - Svatý Petr: rebuilt in version 1.15 after our own photos and videos, which are not in this project. They show the lift station, the hall, the ski shop, the terrace, restaurant Stadion, the service hut and the lower station of the lift Svatý Petr - černá. Positions were found by matching the views with the outlines in OpenStreetMap. Company names on the signs are left out or replaced with plain words.
+- Woods, fog and snow at Svatý Petr (version 1.16): after the same photos. Spruces now reach up to 24 m where the survey shows tall trees. A cloud on the tops, fog in the valley, bare or white boughs and slush by the lifts follow the weather answer for the two heights; where exactly the cloud begins, and how fast boughs lose their snow, is our own guess.
 - Na Pláni: view near 50.7080, 15.6163 (2014).
 - No good photo found, so our own guess: the backs of all six and the side wings of the igloo.
 # The town (versions 1.9 and 1.10)

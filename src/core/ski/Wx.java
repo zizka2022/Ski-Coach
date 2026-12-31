@@ -39,17 +39,19 @@ public final class Wx {
   /** the light on the slopes now; alt is the height of the skier */
   /** how far you see at the top (0) or in the valley (1) */
   float fogAt(int i){ int c=(int)p[i][1]; return Math.max(170,c==45||c==48?Math.min(p[i][3],260):Math.min(p[i][3],30000)); }
-  /** the fog thins out between the valley (0) and the tops (1) */
-  float seeing(float q){ float a=fogAt(0),b=fogAt(1),k=b<a?1-U.ss(.25f,.6f,q):U.ss(.4f,.75f,q); return (float)Math.exp(U.mix((float)Math.log(Math.max(a,b)),(float)Math.log(Math.min(a,b)),k)); }
+  /** where the clearer of the two places ends: a cloud lies on the tops, or fog fills the valley. Returns how far you see at this height, before snow and rain */
+  float seeing(float alt,R.Light l){ float a=fogAt(0),b=fogAt(1),far=Math.max(a,b),near=Math.min(a,b); if(near>far*.6f) return U.mix(b,a,U.c01((alt-LOW)/(TOP-LOW))); boolean up=a<b; l.mistS=up?1:-1; l.mistY=up?LOW+(rainOf((int)p[1][1])+snowOf((int)p[1][1])>0?110:190):LOW+230; l.mistT=up?140:90; l.mistK=2.7f/near-2.7f/far; return 2.7f/(2.7f/far+l.mistK*U.c01((alt-l.mistY)*l.mistS/l.mistT)); }
+  /** snow on the boughs: gone after mild days and rain, thick after snowfall and where fog freezes on the trees */
+  float boughs(int i,float usual){ int c=(int)p[i][1]; float t=p[i][0]; return U.cl(usual*(1-U.ss(-2,1.2f,t))+.5f*snowOf(c)*(1-U.ss(.5f,3,t))+((c==45||c==48)&&t<0?.15f:0)-.3f*rainOf(c),0,.85f); }
   public R.Light light(float alt){ R.Light l=new R.Light(); V s=sun(now()); float el=(float)Math.asin(U.cl(s.y,-1,1))/U.DEG; float low=1-U.ss(3,20,el), night=1-U.ss(-7,1,el); int c=code(alt); float cl=U.c01(v(2,alt)/100), fogv=v(3,alt);
     // a very low sun is lifted a little, or the whole slope would be black shade
     float up=U.sin(Math.max(el,8)*U.DEG), ho=(float)Math.hypot(s.x,s.z); float k=(float)Math.sqrt(1-up*up)/Math.max(.001f,ho); l.sun=new V(s.x*k,up,s.z*k).nrm().keep();
     l.col.set(U.mix(1.68f,2.10f,low),U.mix(1.52f,1.30f,low),U.mix(1.32f,.72f,low)); l.top.set(.085f,.24f,.62f); l.low.set(U.mix(.42f,.50f,low),U.mix(.63f,.58f,low),U.mix(.95f,.82f,low)); l.haze.set(U.mix(.70f,.95f,low),U.mix(.81f,.76f,low),U.mix(.96f,.64f,low));
-    float g=U.ss(.25f,1,cl); l.cloud=.08f+.82f*U.ss(.05f,1,cl); mix(l.col,.40f,.41f,.44f,g*.96f); mix(l.top,.56f,.62f,.72f,g); mix(l.low,.72f,.78f,.86f,g); mix(l.haze,.71f,.77f,.84f,g);
+    float g=U.ss(.25f,1,cl); l.cloud=.08f+.82f*U.ss(.05f,1,cl); mix(l.col,.40f,.41f,.44f,g*.96f); mix(l.top,.57f,.62f,.70f,g); mix(l.low,.73f,.78f,.845f,g); mix(l.haze,.72f,.77f,.825f,g);
     if(night>0){ // moonlit snow: dim and blue, but bright enough to ski
       V m=new V(-.45f,.62f,.55f).nrm(); l.sun=(night>.5f?m:l.sun).keep(); float d=night>.5f?U.c01((night-.5f)*2):0, dk=night<=.5f?1-night*2*.75f:0; if(night<=.5f) l.col.set(l.col.x*dk,l.col.y*dk,l.col.z*dk); else l.col.set(.34f*(.3f+.7f*d),.44f*(.3f+.7f*d),.68f*(.3f+.7f*d)); mix(l.top,.018f,.035f,.095f,night); mix(l.low,.075f,.12f,.24f,night); mix(l.haze,.085f,.135f,.255f,night); }
-    float q=U.c01((alt-LOW)/(TOP-LOW)); l.snow=U.mix(snowOf((int)p[1][1]),snowOf((int)p[0][1]),q); l.rain=U.mix(rainOf((int)p[1][1]),rainOf((int)p[0][1]),q); fogv=Math.min(fogv,seeing(q)); if(l.snow>0) fogv=Math.min(fogv,l.snow<.5f?3000:l.snow<.9f?1200:520); if(l.rain>0) fogv=Math.min(fogv,l.rain<.6f?5000:2500);
-    l.fog=Math.max(.000085f,2.7f/Math.max(170,fogv)); // never less than 170 m, so the run can still be read
+    float q=U.c01((alt-LOW)/(TOP-LOW)); l.snow=U.mix(snowOf((int)p[1][1]),snowOf((int)p[0][1]),q); l.rain=U.mix(rainOf((int)p[1][1]),rainOf((int)p[0][1]),q); float see=seeing(alt,l), base=l.mistK>0?Math.max(fogAt(0),fogAt(1)):see; fogv=Math.min(see,l.mistK>0?see:fogv); if(l.snow>0) fogv=Math.min(fogv,l.snow<.5f?3000:l.snow<.9f?1200:520); if(l.rain>0) fogv=Math.min(fogv,l.rain<.6f?5000:2500); if(l.snow>0||l.rain>0) base=Math.min(base,l.snow>=.9f?520:l.snow>=.5f?1200:l.snow>0?3000:l.rain<.6f?5000:2500); if(l.rain<.6f&&l.snow<.1f) base*=2; /* thin drizzle: the forest close by stays dark */ float t=v(0,alt); l.wet=U.c01(U.ss(-3,1.5f,t)+.4f*l.rain)*(1-.8f*l.snow); l.boughLo=boughs(1,.40f); l.boughHi=boughs(0,.66f);
+    l.fog=Math.max(.000085f,2.7f/Math.max(170,base)); // never less than 170 m, so the run can still be read
     if(fogv<1500) l.cloud=Math.max(l.cloud,.85f); if(fogv<1500&&night<.5f){ float f=1-U.ss(300,1500,fogv); mix(l.col,.33f,.34f,.37f,f); mix(l.top,.72f,.77f,.84f,f); mix(l.low,.80f,.85f,.91f,f); mix(l.haze,.76f,.80f,.85f,f); }
     float w=v(6,alt)/3.6f, a=v(7,alt)*U.DEG; l.wx=-U.sin(a)*w; l.wz=U.cos(a)*w; l.wind=U.cl(w/4.5f,.25f,3); l.night=night; return l; }
 }
