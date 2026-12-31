@@ -45,10 +45,12 @@ void main(){ ivec2 q=ivec2(aP.xy*uChunk.z+.5); ivec2 g=ivec2(uChunk.xy+.5)+q; iv
 #use common
 #use snow
 #use map
-in vec3 vW; in vec2 vT; in float vE; out vec4 o; uniform sampler2D uNrm; uniform sampler2D uWear; uniform vec2 uSize; uniform float uFresh; uniform float uWorn; uniform float uWet;
+in vec3 vW; in vec2 vT; in float vE; out vec4 o; uniform sampler2D uLots; uniform vec4 uLotR; uniform sampler2D uNrm; uniform sampler2D uWear; uniform vec2 uSize; uniform float uFresh; uniform float uWorn; uniform float uWet;
 void main(){ vec4 t=texture(uNrm,(vT+.5)/uSize); vec3 n; n.xz=t.xy*2.-1.; n.y=sqrt(max(.05,1.-dot(n.xz,n.xz))); float groom=t.z, ao=t.w;
  float d=length(vW-uEye); vec3 g=n; float e=vE; vec4 mp=vec4(0.); gTrod=0.; if(uReal>.5) mp=mapAt(vW.xz);
  vec4 a=texture(uNoise,vW.xz*.035), b=texture(uNoise,vW.xz*.21), c4=texture(uNoise,vW.xz*1.3), f4=texture(uNoise,vW.xz*.0085);
+ // roads and car parks, cleared but not bare: x road, y car park, z metres across, w how clean
+ vec4 lot=vec4(0.); if(uLotR.z>0.){ vec2 u=(vW.xz-uLotR.xy)*uLotR.z; vec2 q=min(u,1.-u); if(min(q.x,q.y)>0.){ lot=texture(uLots,u); float ro=(b.x-.5)*.16+(c4.x-.5)*.10*smoothstep(60.,10.,d); lot.xy=smoothstep(.40,.60,lot.xy+ro)*(1.-groom); lot.z=(lot.z*255.-128.)/16.; gTrod=max(gTrod*(1.-lot.x),lot.y*.95); } }
  // where people stand and walk by the lifts: footprints and lumps, in mild weather slush and grey ice
  float trod=0.,slush=0.,rim=0.,grit=0.; vec2 fd=vec2(0.); if(gTrod>.01){ trod=smoothstep(.25,.75,gTrod+(b.x-.5)*.5+(a.x-.5)*.5)*(1.-.7*uFresh); vec4 h1=texture(uNoise,vW.xz*vec2(.31,.47)+.13), h2=texture(uNoise,vec2(vW.x*.8-vW.z*.6,vW.x*.6+vW.z*.8)*1.15), h3=vec4(.5); if(d<45.) h3=texture(uNoise,vec2(vW.x*.6+vW.z*.8,-vW.x*.8+vW.z*.6)*2.9); fd=((h1.yz-.5)*.62*smoothstep(90.,25.,d)+(h2.yz-.5)*.75*smoothstep(40.,12.,d)+(h3.yz-.5)*.55*smoothstep(18.,5.,d))*trod; float low=h1.x*.28+h2.x*.27+h3.x*.27+b.x*.10+a.x*.08; float sf=.07+.06*smoothstep(10.,50.,d); rim=smoothstep(.06,.0,abs(low-.49))*smoothstep(45.,15.,d); if(d<26.){ vec4 h4=texture(uNoise,vW.xz*7.3+.2); grit=((h4.x-.5)*.6+(h3.x-.5)*.5+(h4.w-.5)*.35)*smoothstep(26.,5.,d); } slush=trod*uWet*smoothstep(.49+sf,.49-sf,low+grit*.10)*mix(1.,.45,smoothstep(20.,70.,d)); groom*=1.-trod; }
  // loose snow beside the run: wind-shaped lumps
@@ -65,8 +67,11 @@ void main(){ vec4 t=texture(uNrm,(vT+.5)/uSize); vec3 n; n.xz=t.xy*2.-1.; n.y=sq
  float s=shadow(vW,g); vec3 c=snowLit(n,g,vW,s,ao*(1.+ht*.9*worn),clamp(tint,0.,1.),1.-.5*uCloud);
  c*=1.-(.10+.10*(1.-s))*ribA*(.5-.5*rib);
  if(d<22.){ float k=smoothstep(22.,4.,d); vec4 g7=texture(uNoise,vW.xz*5.3+.31); float cb=smoothstep(.60,.78,g7.x*.6+c4.x*.4)*(.35+.65*worn+.5*sm); c*=1.+k*((g7.x-.5)*.10+(c4.x-.5)*.07)+k*cb*.07; }
- if(uReal>.5){ c=mapTint(c,mp,1.-t.z,n); c*=1.-.78*smoothstep(.30,.72,mp.r)*(1.-t.z); }
+ if(uReal>.5){ if(uLotR.z>0.&&min(min(vW.x-uLotR.x,vW.z-uLotR.y),512.-max(vW.x-uLotR.x,vW.z-uLotR.y))>0.) mp.b=0.; c=mapTint(c,mp,1.-t.z,n); c*=1.-.78*smoothstep(.30,.72,mp.r)*(1.-t.z); }
  if(trod>0.){ vec3 v=normalize(uEye-vW); float bg=texture(uNoise,vW.xz*.09+.4).x; c*=mix(vec3(1.),mix(vec3(.80,.785,.76),vec3(.96,.955,.94),smoothstep(.3,.7,bg*.5+b.x*.5)),trod*(.35+.65*uWet)); c*=1.+trod*(clamp(dot(fd,normalize(uSun.xz+1e-4)),-.5,.5)*.75*(1.-slush)+grit*.30-.16*rim*uWet); vec3 ice=c*mix(vec3(.84,.825,.79),vec3(.56,.54,.50),smoothstep(.45,1.,slush)); vec3 m2=normalize(mix(g,n,.35)); float fr=.03+.75*pow(1.-max(dot(m2,v),0.),4.); ice+=skyBase(reflect(-v,m2))*fr*.55; c=mix(c,ice,slush); }
+ if(lot.x+lot.y>.01){ float wheel=abs(abs(lot.z)-1.75); // tyres keep two strips a side clear, packed snow stays between them and at the edge
+  float bare=lot.w*.62+.30*uWet-.55*uFresh, t1=smoothstep(1.45,.45,wheel+(a.x-.5)*.5+(b.x-.5)*.6), k=lot.x*clamp(bare+t1*.70-.20+(b.y-.5)*.8+(a.y-.5)*.6+(c4.x-.5)*.45*smoothstep(50.,10.,d),0.,1.); float p2=smoothstep(.50,.78,texture(uNoise,vW.xz*vec2(.053,.047)+.7).x*.6+b.x*.4+.10*uWet); k=max(k,lot.y*(1.-lot.x)*p2*(.34+.40*uWet)*(1.-uFresh));
+  vec3 pack=c*mix(vec3(1.),mix(vec3(.74,.725,.70),vec3(.62,.60,.565),uWet),max(lot.x,lot.y*(.45+.7*b.x))*(1.-.8*uFresh)); float dn2=max(dot(g,uSun),0.); vec3 tar=mix(vec3(.115,.115,.12),vec3(.052,.054,.060),uWet)*(uSunCol*dn2*s+ambient(g)*.9)*(.85+.5*(c4.x-.5)); vec3 v3=normalize(uEye-vW); float fr2=.02+.60*pow(1.-max(dot(g,v3),0.),5.); tar+=skyBase(reflect(-v3,g))*fr2*uWet*.7; c=mix(pack,tar,smoothstep(.25,.75,k)*.94); }
  o=vec4(tone(fog(c,vW)),1.); }
 //@map
 uniform float uReal; uniform sampler2D uMap; uniform vec4 uMapR;
@@ -101,10 +106,11 @@ void main(){ float c=cos(aJ.x),s=sin(aJ.x); vec3 p=aP*aI.w; p.y*=aJ.w; float k=u
 #use common
 #use snow
 in vec3 vW; in vec3 vN; in vec4 vC; flat in vec4 vJ; out vec4 o; uniform float uSnowy;
-void main(){ vec3 n=normalize(vN); vec3 v=normalize(uEye-vW); if(uSnowy<.5&&dot(n,v)<0.) n=-n; float s=shadow(vW,n); float nl=max(dot(n,uSun),0.); vec3 alb=vC.rgb*vC.rgb; if(uSnowy>.5) alb*=.8+.45*vJ.y;
+const vec3 PAINT[8]=vec3[8](vec3(.80,.81,.82),vec3(.20,.21,.23),vec3(.55,.57,.60),vec3(.93,.93,.92),vec3(.38,.40,.43),vec3(.16,.26,.44),vec3(.55,.12,.12),vec3(.12,.12,.13));
+void main(){ vec3 n=normalize(vN); vec3 v=normalize(uEye-vW); if(uSnowy<.5&&dot(n,v)<0.) n=-n; float s=shadow(vW,n); float nl=max(dot(n,uSun),0.); vec3 alb=vC.rgb*vC.rgb; float coat=0.; if(uSnowy>.5) alb*=.8+.45*vJ.y; else if(vC.a<.5){ coat=1.; if(vC.a<.1){ vec3 q=PAINT[int(vJ.z+.5)&7]; alb*=q*q; } }
  vec3 c; float sn=uSnowy>.5?vC.a:0.;
  float back=max(dot(-n,uSun),0.)*.25*uSnowy; c=alb*(uSunCol*(nl+back)*s+ambient(n)*.95*(uSnowy>.5?(.45+.55*sn):1.)); 
- float gl=pow(max(dot(n,normalize(uSun+v)),0.),40.)*(1.-uSnowy)*.25; c+=uSunCol*gl*s;
+ float gl=pow(max(dot(n,normalize(uSun+v)),0.),40.)*(1.-uSnowy)*.25; c+=uSunCol*gl*s; if(coat>0.){ float f=1.-max(dot(n,v),0.); c+=skyBase(reflect(-v,n))*(.05+.55*f*f*f*f); }
  if(uSnowy>.5){ float q=texture(uNoise,vW.xz*.23+vW.y*.11).x; float a=smoothstep(.40,.75,sn*.9+(q-.5)*.55+vJ.z*.22)*smoothstep(-.05,.35,n.y+.25); vec3 w=snowLit(normalize(n+vec3(0.,.5,0.)),n,vW,s,.72+.28*sn,.0,0.); c=mix(c,w,a); }
  o=vec4(tone(fog(c,vW)),1.); }
 //@objd.f
