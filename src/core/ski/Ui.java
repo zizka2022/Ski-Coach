@@ -18,6 +18,9 @@ public final class Ui {
   void v(float x,float y,float u,float v,int c,float a,float q,float r,float d){ if(n>=53990)return; b.putFloat(x*s).putFloat((y+M+oy)*s).putFloat(u).putFloat(v).put((byte)(c>>16)).put((byte)(c>>8)).put((byte)c).put((byte)(c>>>24)).putFloat(a).putFloat(q).putFloat(r).putFloat(d); n++; }
   public static int alpha(int c,float a){ return (c&0xffffff)|((int)(((c>>>24))*U.c01(a))<<24); }
   void rr(float x,float y,float w,float h,float rad,int c,float mode){ float hw=w*.5f*s,hh=h*.5f*s,p=1.5f; float x0=x-p/s,y0=y-p/s,x1=x+w+p/s,y1=y+h+p/s,ux=hw+p,uy=hh+p,r=Math.min(rad*s,Math.min(hw,hh)); v(x0,y0,-ux,-uy,c,mode,hw,hh,r);v(x1,y0,ux,-uy,c,mode,hw,hh,r);v(x1,y1,ux,uy,c,mode,hw,hh,r);v(x0,y0,-ux,-uy,c,mode,hw,hh,r);v(x1,y1,ux,uy,c,mode,hw,hh,r);v(x0,y1,-ux,uy,c,mode,hw,hh,r); }
+  /** full height, one colour at the left running into another at the right */
+  public void shade(float x0,float x1,int c0,int c1){ int K=24; for(int i=0;i<K;i++){ float a=i/(float)K,b=(i+1)/(float)K,y0=-M-oy-9,y1=H-M-oy+9,xa=U.mix(x0,x1,a),xb=U.mix(x0,x1,b); int ca=blend(c0,c1,a),cb=blend(c0,c1,b); v(xa,y0,0,0,ca,1,999,999,0);v(xb,y0,0,0,cb,1,999,999,0);v(xb,y1,0,0,cb,1,999,999,0);v(xa,y0,0,0,ca,1,999,999,0);v(xb,y1,0,0,cb,1,999,999,0);v(xa,y1,0,0,ca,1,999,999,0); } }
+  static int blend(int a,int b,float k){ k=k*k*(3-2*k); int o=0; for(int q=0;q<32;q+=8) o|=Math.round(U.mix((a>>>q)&255,(b>>>q)&255,k))<<q; return o; }
   public void rect(float x,float y,float w,float h,float rad,int c){ if((c>>>24)!=0) rr(x,y,w,h,rad,c,1); }
   public void stroke(float x,float y,float w,float h,float rad,float th,int c){ rr(x,y,w,h,rad,c,2+Math.min(th*s,19)/40f); }
   public void disc(float x,float y,float r,int c){ rr(x-r,y-r,2*r,2*r,r,c,1); } public void ring(float x,float y,float r,float th,int c){ rr(x-r,y-r,2*r,2*r,r,c,2+Math.min(th*s,19)/40f); }

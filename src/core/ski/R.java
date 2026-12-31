@@ -159,7 +159,7 @@ public final class R {
   public void camera(){ if(cam!=null){ eye.set(cam[0],cam[1],cam[2]); at.set(cam[3],cam[4],cam[5]); up.set(0,1,0); } cf.set(at.sub(eye).nrm()); cr.set(cf.cross(up).nrm()); cu.set(cr.cross(cf)); U.persp(P,2*(float)Math.atan(Math.tan(fov/2)*fovK),w/(float)h,near,16000); P[8]=-shift;P[9]=-shiftY/fovK; U.look(VM,eye,at,up); U.mul(VP,P,VM); planes(VP); inv(INV,VP); }
   /** world point to UI pixels; returns z<0 when behind */
   public V project(V p){ float x=VP[0]*p.x+VP[4]*p.y+VP[8]*p.z+VP[12],y=VP[1]*p.x+VP[5]*p.y+VP[9]*p.z+VP[13],ww=VP[3]*p.x+VP[7]*p.y+VP[11]*p.z+VP[15]; return V.t((x/ww*.5f+.5f)*w,(.5f-y/ww*.5f)*h,ww); }
-  public boolean hidden; public void draw(){ if(hidden){camera();return;}
+  public boolean hidden; /** nothing to show yet: a plain dark screen */ public boolean blank; public void draw(){ if(blank){ Gx.bindFramebuffer(G.FRAMEBUFFER,screen); Gx.viewport(0,0,w,h); Gx.clearColor(.075f,.125f,.205f,1); Gx.clear(G.COLOR_BUFFER_BIT); return; } if(hidden){camera();return;}
     camera(); moveChairs(); moveFolk(); shade();
     // shadows
     lightCam(S0,focus,7.5f); V c1=V.t(eye.x,focus.y,eye.z).lerp(focus,.5f).mad(V.t(cf.x,0,cf.z).nrm(),42); c1.y=focus.y-6; lightCam(S1,c1,78);

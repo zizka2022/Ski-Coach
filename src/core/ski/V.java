@@ -3,8 +3,11 @@ package ski;
 public final class V {
   public float x,y,z;
   public V(){} public V(float x,float y,float z){this.x=x;this.y=y;this.z=z;}
-  static final V[] R=new V[8192]; static int ri; static { for(int i=0;i<R.length;i++) R[i]=new V(); }
-  public static V t(float x,float y,float z){ V v=R[ri=(ri+1)&8191]; v.x=x;v.y=y;v.z=z; return v; }
+  static final class Ring { final V[] R=new V[8192]; int i; Ring(){ for(int k=0;k<R.length;k++) R[k]=new V(); } }
+  // every thread has a ring of its own, so a run shaped in the background can't disturb the picture
+  static final ThreadLocal<Ring> RINGS=new ThreadLocal<Ring>(){ protected Ring initialValue(){ return new Ring(); } }; static Ring one; static Thread owner;
+  /** the drawing thread calls this once and gets the quick way */ public static void own(){ owner=Thread.currentThread(); one=RINGS.get(); }
+  public static V t(float x,float y,float z){ Ring q=Thread.currentThread()==owner?one:RINGS.get(); V v=q.R[q.i=(q.i+1)&8191]; v.x=x;v.y=y;v.z=z; return v; }
   public V set(V o){x=o.x;y=o.y;z=o.z;return this;} public V set(float a,float b,float c){x=a;y=b;z=c;return this;}
   public V add(V o){return t(x+o.x,y+o.y,z+o.z);} public V sub(V o){return t(x-o.x,y-o.y,z-o.z);}
   public V mul(float s){return t(x*s,y*s,z*s);} public V mad(V o,float s){return t(x+o.x*s,y+o.y*s,z+o.z*s);}
