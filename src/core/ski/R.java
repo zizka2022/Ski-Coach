@@ -58,7 +58,7 @@ public final class R {
     tN=tex(tN); Gx.texImage2D(G.TEXTURE_2D,0,G.RGBA8,W,N,G.RGBA,G.UNSIGNED_BYTE,c); par(G.LINEAR,G.LINEAR,G.CLAMP_TO_EDGE);
     ta=hl.tileA;to=hl.tileO; int nt=hl.nTile; cmin=new float[nt];cmax=new float[nt]; for(int t=0;t<nt;t++){ float mn=1e9f,mx=-1e9f; for(int j=0;j<=32;j+=2)for(int i=0;i<=32;i+=2){ int y=Math.min(ta[t*2+1]+j,N-1); float h=q[(y*W+ta[t*2]+i)*2]; mn=Math.min(mn,h);mx=Math.max(mx,h);} cmin[t]=mn-3;cmax[t]=mx+3; }
     if(real!=null&&tMap==0) resortMap();
-    if(real!=null) farReal(real); else farMesh(hl); dress(hl); trails.clear(); puffs.clear(); }
+    if(real!=null) farReal(real); else farMesh(hl); dress(hl); trails.clear(); puffs.clear(); puffs.H=hl; }
   /** forest, water and roads of the resort as one picture for the distant ground */
   void resortMap(){ World.Data d=World.data(); int k=2,w=d.mw/k,h=d.mh/k; ByteBuffer b=U.buf(w*h*4); int R=Math.round(14/(d.ms*k)); int[] sum=new int[(w+1)*(h+1)]; for(int j=0;j<h;j++){ int l=0; for(int i=0;i<w;i++){ l+=(d.tree[j*k*d.mw+i*k]&255)>32?1:0; sum[(j+1)*(w+1)+i+1]=sum[j*(w+1)+i+1]+l; } } // how much of the 28 m around is wood: a few trees leave the snow white, only woods look dark from far
     for(int j=0;j<h;j++) for(int i=0;i<w;i++){ int i0=Math.max(0,i-R),i1=Math.min(w,i+R+1),j0=Math.max(0,j-R),j1=Math.min(h,j+R+1); float wood=(sum[j1*(w+1)+i1]-sum[j0*(w+1)+i1]-sum[j1*(w+1)+i0]+sum[j0*(w+1)+i0])/(float)((i1-i0)*(j1-j0)); int f=0,wa=0,ro=0; for(int y=0;y<k;y++)for(int x=0;x<k;x++){ int o=(j*k+y)*d.mw+i*k+x; f+=Math.min(255,(d.tree[o]&255)*4); wa+=(d.misc[o]>>4)&15; ro+=d.misc[o]&15; } b.put((byte)(f/4*U.ss(.34f,.66f,wood))).put((byte)Math.min(255,wa*255/40)).put((byte)Math.min(255,ro*255/28)).put((byte)255); } b.flip();
@@ -183,7 +183,7 @@ public final class R {
     Gx.enable(G.BLEND);Gx.blendFuncSeparate(G.SRC_ALPHA,G.ONE_MINUS_SRC_ALPHA,G.ONE,G.ONE_MINUS_SRC_ALPHA);
     Gx.enable(G.POLYGON_OFFSET_FILL);Gx.polygonOffset(-1,-2); common(track,true); trails.draw(); Gx.disable(G.POLYGON_OFFSET_FILL);
     boolean gh=false; for(int k=0;k<skiers.size();k++){Skier s=skiers.get(k); if(s.visible&&s.ghost>0){ common(skin,false).f("uGhost",0); Gx.colorMask(false,false,false,false);Gx.depthMask(true);drawSk(s,skin);Gx.colorMask(true,true,true,true);Gx.depthMask(false); skin.f("uGhost",s.ghost).v("uGhostC",s.ghostC); drawSk(s,skin);} }
-    common(part,false).v("uCR",cr).v("uCU",cu); puffs.draw(this,quad);
+    puffs.share=detail==2?1:detail==1?.6f:.35f; common(part,true).v("uCR",cr).v("uCU",cu); puffs.draw(this,quad);
     Gx.depthMask(true);
     Gx.bindFramebuffer(G.READ_FRAMEBUFFER,fbo);Gx.bindFramebuffer(G.DRAW_FRAMEBUFFER,rfbo);Gx.blitFramebuffer(0,0,sw,sh,0,0,sw,sh,G.COLOR_BUFFER_BIT,G.NEAREST);Gx.invalidateDepth(G.READ_FRAMEBUFFER);
     Gx.bindFramebuffer(G.FRAMEBUFFER,screen);Gx.viewport(0,0,w,h);Gx.disable(G.DEPTH_TEST);Gx.disable(G.BLEND); bindT(0,rtex); V fp=project(focus); post.use().i("uTex",0).f2("uPx",1f/sw,1f/sh).f("uBlur",blur).f("uVig",vig).f("uDim",dim).f("uSoft",soft).f2("uC",.5f+shift*.5f,.60f); Gx.bindVertexArray(quad); Gx.drawArrays(G.TRIANGLE_STRIP,0,4); Gx.bindVertexArray(0); }

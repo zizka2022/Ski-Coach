@@ -47,3 +47,6 @@ Every house stands on its OpenStreetMap outline. `tools/town_data.py` splits eac
 
 # The practice slope (version 1.12)
 The lessons, the drills and the menus use one even slope on the hillside of Hromovka, about where runs 3 and 4 start. The hills, the town, the forest around it and the lifts are the real ones from the same data as the runs. The slope itself is ours: 11 degrees all the way and 68 m wide, smoothed into the real ground by up to about 9 m, with some trees taken out. A steady slope keeps each lesson the same from top to bottom.
+
+# Ski tracks, spray and skis (version 1.13)
+How carved and skidded tracks look was taken from the photos in "Skidded or carved ski turns: how to read your tracks" (https://www.iloveski.org/en/2026/12/16/skidded-or-carved-ski-turns-how-to-read-your-tracks/, looked at on December 31, 2026; no picture is copied). A carved ski leaves a narrow groove with a small rim and crumbs beside it. A skidding ski scrapes the ribs off in a wide band and piles loose snow on the outside. Depths, widths and the amount of spray are our own estimates, tied to edge angle, sideways slip, speed and load.

@@ -54,9 +54,11 @@ void main(){ vec4 t=texture(uNrm,(vT+.5)/uSize); vec3 n; n.xz=t.xy*2.-1.; n.y=sq
  vec2 q1=vW.xz/22., q2=vec2(vW.x*.36-vW.z*.93,vW.x*.93+vW.z*.36)/57.; vec4 w1=texture(uWear,q1), w2=texture(uWear,q2);
  float sw=smoothstep(.35,.65,b.x*.5+f4.w*.0+a.y*.5); dn+=(w1.xy-.5)*(2.5*worn*mix(1.,.45,sw))+(w2.xy-.5)*1.7*worn*smoothstep(9.,38.,d); float ht=(w1.z-.5)*mix(1.,.45,sw)+(w2.z-.5)*.6*smoothstep(9.,38.,d);
  float ribF=e*19.; float fw=fwidth(ribF); float rib=sin(ribF*6.2832); float ribA=groom*smoothstep(.55,.08,fw)*(.75+.5*(b.x-.3))*(1.-.85*smoothstep(.10,.75,worn))*(1.-uFresh*.7)*smoothstep(.16,.02,abs(ht)); dn.x+=rib*.30*ribA;
+ if(d<14.){ vec4 g6=texture(uNoise,vW.xz*4.1); dn+=(g6.yz-.5)*.26*smoothstep(14.,3.,d); }
  n=normalize(n+vec3(dn.x,0.,dn.y)); float tint=.10*sm+groom*.04*(1.-worn)+(a.x-.5)*.22*loose+.05*(fract(floor(lane)*.37)-.4)*groom*(1.-worn)-ht*.9*worn;
  float s=shadow(vW,g); vec3 c=snowLit(n,g,vW,s,ao*(1.+ht*.9*worn),clamp(tint,0.,1.),1.-.5*uCloud);
- c*=1.-.10*ribA*(.5-.5*rib);
+ c*=1.-(.10+.10*(1.-s))*ribA*(.5-.5*rib);
+ if(d<22.){ float k=smoothstep(22.,4.,d); vec4 g7=texture(uNoise,vW.xz*5.3+.31); float cb=smoothstep(.60,.78,g7.x*.6+c4.x*.4)*(.35+.65*worn+.5*sm); c*=1.+k*((g7.x-.5)*.10+(c4.x-.5)*.07)+k*cb*.07; }
  if(uReal>.5){ vec4 mp=mapAt(vW.xz); c=mapTint(c,mp,(1.-groom),n); }
  o=vec4(tone(fog(c,vW)),1.); }
 //@map
@@ -101,7 +103,7 @@ void main(){ vec3 n=normalize(vN); vec3 v=normalize(uEye-vW); if(uSnowy<.5&&dot(
 out vec4 o; void main(){ o=vec4(1.); }
 //@skin.v
 layout(location=0) in vec3 aP; layout(location=1) in vec4 aN; layout(location=2) in vec4 aB; layout(location=3) in vec4 aW; layout(location=4) in vec4 aM; uniform mat4 uVP; uniform mat4 uB[20]; uniform vec2 uBend; out vec3 vW; out vec3 vN; out vec3 vL; out vec3 vX; flat out float vM; out float vA;
-void main(){ vec3 p=aP; int b0=int(aB.x+.5); if(b0==16||b0==17){ float z=p.z+.02; float k=b0==16?uBend.x:uBend.y; p.y+=k*(z*z-.18)*smoothstep(1.3,.0,abs(z)); }
+void main(){ vec3 p=aP; int b0=int(aB.x+.5); if(b0==16||b0==17){ p.y-=.006; float z=p.z+.02; float k=b0==16?uBend.x:uBend.y; p.y+=k*(z*z-.18)*smoothstep(1.3,.0,abs(z)); }
  mat4 m=uB[b0]*aW.x; if(aW.x<.999) m+=uB[int(aB.y+.5)]*aW.y+uB[int(aB.z+.5)]*aW.z+uB[int(aB.w+.5)]*aW.w; vec4 w=m*vec4(p,1.); vW=w.xyz; vN=mat3(m)*aN.xyz; float ax=smoothstep(.19,.24,abs(aP.x))*step(-.14,(abs(aP.x)-.185)*.788+(aP.y-1.455)*.616); vX=mat3(m)*vec3(sign(aP.x)*.616*ax,mix(1.,-.788,ax),0.); vL=aP; vM=aM.x; vA=aM.y/255.; gl_Position=uVP*w; }
 //@skin.f
 #use common
@@ -116,7 +118,13 @@ void main(){ vec3 n=normalize(vN), v=normalize(uEye-vW); int m=int(vM+.5); vec3 
  else if(m==8){ a=uC[5].rgb; float s=smoothstep(.003,.0,abs(vL.x)-.0-.016)*step(vL.z,.09)*step(1.72,vL.y); a=mix(a,c3,s); gl=.55; ex=80.; }
  else if(m==9){ vec3 r=reflect(-v,n); float t=smoothstep(-.2,.6,r.y); a=vec3(0.); vec3 k=mix(vec3(.10,.03,.05),vec3(.9,.42,.12),pow(1.-max(dot(n,v),0.),1.5)); vec3 c=skyBase(r)*(.35+.45*k)+k*.12; c=mix(c*.55,c,t); c+=uSunCol*pow(max(dot(r,uSun),0.),260.)*3.; o=vec4(tone(fog(c,vW)),1.); return; }
  else if(m==10){ a=vec3(.025); gl=.3; } else if(m==11){ a=vec3(.62,.40,.30); gl=.12; } else if(m==12){ a=c1*.8; gl=.03; }
- else if(m==13){ float z=vL.z; a=c0; float s1=step(.35,sin((z+vL.x*1.6)*13.+.4)); a=mix(a,c1,step(z,-.60)); a=mix(a,c3,s1*step(-.60,z)*step(z,-.40)); a=mix(a,vec3(.04),step(-.36,z)*step(z,.34)); a=mix(a,c3,step(.36,z)*step(z,.40)); gl=.28; ex=110.; }
+ else if(m==13){ // top sheet: dark tip, slanted bars, plain dark plate under the boot, coloured tail with a pale edge line
+   float z=vL.z,x=vL.x,ax=abs(x); float half_=z<-.55?mix(.0625,.052,smoothstep(-.83,-.55,z)):z<0.?mix(.052,.0375,smoothstep(-.55,-.05,z)):mix(.0375,.052,smoothstep(.05,.72,z)); float in_=half_-ax; float w=fwidth(x)+.0005;
+   float sl=z+ax*1.1; a=mix(c1,c0,smoothstep(-.004,.004,sl+.52)); a=mix(a,c3,smoothstep(.003,-.003,abs(sl+.50)-.016)+smoothstep(.003,-.003,abs(sl+.445)-.007)); a=mix(a,vec3(.020,.022,.028),smoothstep(-.004,.004,z+ax*.8+.37)*smoothstep(.004,-.004,z-ax*.8-.33));
+   a=mix(a,c3,smoothstep(.003,-.003,abs(z-ax*.8-.365)-.012)); a=mix(a,c1,smoothstep(-.004,.004,z-ax*1.4-.60)); a=mix(a,c3,smoothstep(.003,-.003,abs(z-ax*1.4-.585)-.006));
+   float line=smoothstep(w,-w,abs(in_-.009)-.0014)*step(.05,abs(z)-.30); a=mix(a,c3,line*.8); a=mix(a,a*.45,smoothstep(.0045,.002,in_));
+   float spine=smoothstep(w,-w,ax-.0016)*step(.40,abs(z)); a=mix(a,a*.6,spine); vec4 q=texture(uNoise,vL.xz*vec2(7.,3.)+c0.rg); vec4 q2=texture(uNoise,vL.xz*19.);
+   float dust=smoothstep(.60,.76,q.x*.35+q2.x*.65+.10*smoothstep(.010,.0,in_)+.06*smoothstep(.5,.85,abs(z))); a=mix(a,vec3(.80,.84,.90),dust*.7); gl=.34*(1.-dust); ex=120.; n=normalize(n+vec3(q2.y-.5,0.,q2.z-.5)*.10*dust); }
  else if(m==14){ a=vec3(.05,.055,.07); a=mix(a,c0,step(-.55,vL.z)*step(vL.z,-.15)); gl=.6; ex=60.; } else if(m==15){ a=vec3(.7,.72,.75); gl=1.; ex=50.; } else if(m==16){ a=vec3(.05); gl=.3; } else if(m==17){ a=vec3(.06,.065,.075); gl=.4; ex=40.; }
  else if(m==18){ a=mix(vec3(.65,.67,.70),c0,step(-.55,vL.y)*step(vL.y,-.25)); gl=.8; ex=60.; } else if(m==19){ a=vec3(.04); gl=.2; }
  if(m==0||m==2||m==12){ float near=smoothstep(16.,5.,length(vW-uEye)); if(near>0.){ float ax=smoothstep(.19,.24,abs(vL.x))*step(-.14,(abs(vL.x)-.185)*.788+(vL.y-1.455)*.616); float al=mix(vL.y,(abs(vL.x)-.185)*.616+(1.455-vL.y)*.788,ax); float ar=vL.x*.8+vL.z; vec4 b=textureLod(uNoise,vec2(ar*1.3,al*1.3),2.5); float k=al*1.9+b.x*.30; vec2 q=vec2(ar*.45+b.y*.1,k); float e=.012; float g=(textureLod(uNoise,q+vec2(0.,e),2.2).y-textureLod(uNoise,q-vec2(0.,e),2.2).y)/(2.*e); float am=m==0?mix(.7,1.,ax):1.; if(m==2) am*=.7+.7*exp(-pow((vL.y-.5)/.12,2.))+.8*smoothstep(.32,.18,vL.y); n=normalize(n-normalize(vX)*g*.12*am*near); } }
@@ -131,18 +139,42 @@ layout(location=0) in vec3 aP; layout(location=1) in vec4 aT; layout(location=2)
 #use common
 #use snow
 in vec3 vW; in vec4 vT; in vec4 vN; out vec4 o;
-void main(){ // vT: x across -1..1, y strength, z skid 0..1, w age ; vN: across dir xyz
- float x=vT.x; vec3 ac=normalize(vN.xyz); float a; vec3 n; vec4 nz=texture(uNoise,vW.xz*1.9); vec4 n2=texture(uNoise,vW.xz*.7);
- float skid=vT.z; float ex=x+(nz.x-.5)*.35*(.3+skid); float prof=smoothstep(1.,.55,abs(ex));
- float sl=(smoothstep(.0,.55,abs(ex))-smoothstep(.55,1.,abs(ex)))*sign(ex); n=normalize(vec3(0.,1.,0.)+ac*sl*(-.9)*(1.-.55*skid)+vec3(nz.y-.5,0.,nz.z-.5)*(.25+.55*skid));
- float s=shadow(vW,vec3(0.,1.,0.)); vec3 c=snowLit(n,n,vW,s,.84-.34*prof*(1.-skid),.42*prof*(1.-.35*skid),.4); a=prof*vT.y*(1.-.35*skid*(n2.x)); 
- float d=length(vW-uEye); a*=smoothstep(130.,50.,d);
+// vT: metres across, half width, depth, brushed 0..1 ; vN: across direction x z, height of the pushed-out snow (sign: which side), metres along
+float cutK=0., lump=1.;
+/* height of the snow at u metres from the middle of the track */
+float prof(float u){ float hw=vT.y, dp=vT.z, sd=vN.z<0.?-1.:1., rh=abs(vN.z), q=u*sd, t=(q+hw)/(2.*hw), w=.008/hw;
+ float cut=smoothstep(-w,w,t)*clamp(1.-t,0.,1.); float flat_=smoothstep(-w*1.5,w*2.,t)*(1.-smoothstep(1.-w*2.,1.+w*1.5,t));
+ float rw=.020+rh*1.9, z=(q-hw-rw*.75)/rw, y=(-q-hw-.012)/.014; return -dp*mix(flat_,cut,cutK)+rh*lump*(exp(-z*z)+cutK*.45*exp(-y*y)); }
+void main(){ float u=vT.x, hw=vT.y, dp=vT.z, sk=vT.w, rh=abs(vN.z); vec3 ac=normalize(vec3(vN.x,0.,vN.y)); vec2 al=vec2(ac.z,-ac.x); vec3 v=uEye-vW; float d=length(v); v/=d; float px=fwidth(u);
+ cutK=smoothstep(.009,.018,dp)*(1.-sk); vec4 n1=texture(uNoise,vW.xz*.9), n4=texture(uNoise,vW.xz*4.3), st=texture(uNoise,vec2(u*2.6,vN.w*.10)); lump=.35+1.3*smoothstep(.25,.75,n1.x*.45+n4.x*.55);
+ // look into the groove: the far wall shows, the near one hides behind the rim
+ float vu=clamp(dot(v,ac)/max(v.y,.12),-3.,3.); float h=prof(u); float u2=u+vu*h; h=prof(u2); u2=u+vu*h; h=prof(u2);
+ float e=max(.0035,px*.6); float dh=(prof(u2+e)-prof(u2-e))/(2.*e); float edgeN=smoothstep(hw+.04+rh*3.4,hw+.01,abs(u2)), rim=smoothstep(.10,.6,clamp(h/max(rh,.002),0.,1.))*smoothstep(.0,.004,rh);
+ vec2 cr=(n4.yz-.5)*(.30+.75*sk+1.1*rim)*smoothstep(26.,5.,d); float brush=(st.y-.5)*1.1*sk*smoothstep(22.,4.,d);
+ vec3 n=normalize(vec3(-dh*ac.x+cr.x+brush*ac.x,1.,-dh*ac.z+cr.y+brush*ac.z));
+ // the rim keeps the low sun out of the groove
+ float su=dot(ac.xz,uSun.xz)/max(uSun.y,.06); float reach=clamp((dp+rh)*abs(su),0.,.22), dir=su<0.?-1.:1., bl=0.; for(int i=1;i<5;i++){ float q=reach*float(i)*.25; bl=max(bl,prof(u2+dir*q)-h-q/max(abs(su),.02)); } float self=1.-smoothstep(.0,mix(.0035,.009,sk)+px*.12,bl)*smoothstep(60.,20.,d);
+ float s=shadow(vW,vec3(0.,1.,0.))*self; float in_=clamp(-h/max(dp,.004),0.,1.); float ao=1.-in_*(.62*dp/(dp+hw*.55)+.06)-.10*(.5-st.x)*sk;
+ vec3 c=snowLit(n,n,vW,s,clamp(ao,0.,1.),clamp(.05*in_*(1.-sk)-.10*rim-.08*sk*(n4.x-.3),0.,1.),1.); c*=1.+(n4.x-.5)*.10*(rim+sk)+.05*sk*(1.-rim);
+ float inside=smoothstep(1.06,.94,abs(u2)/hw); float crumbs=smoothstep(.12,.42,h/max(rh,.0015)*(.55+.9*n4.x))*smoothstep(.0015,.004,rh); float a=max(inside*mix(.82,1.,max(sk*(.80+.2*n1.x),cutK)),crumbs*edgeN);
+ a*=smoothstep(130.,50.,d)*clamp(2.6*hw/(px+.0001),0.,1.);
  o=vec4(tone(fog(c,vW)),a); }
 //@part.v
-layout(location=0) in vec2 aP; layout(location=1) in vec4 aI; layout(location=2) in vec4 aJ; uniform mat4 uVP; uniform vec3 uCR; uniform vec3 uCU; out vec2 vP; out vec4 vJ; out vec3 vW; void main(){ vP=aP; vJ=aJ; float c=cos(aJ.w),s=sin(aJ.w); vec2 q=vec2(c*aP.x-s*aP.y,s*aP.x+c*aP.y); q.y*=1.+aJ.z; vec3 w=aI.xyz+(uCR*q.x+uCU*q.y)*aI.w; vW=w; gl_Position=uVP*vec4(w,1.); }
+#use common
+layout(location=0) in vec2 aP; layout(location=1) in vec4 aI; layout(location=2) in vec4 aJ; uniform mat4 uVP; uniform vec3 uCR; uniform vec3 uCU; out vec2 vP; out vec4 vJ; out vec3 vW; flat out float vS; void main(){ vP=aP; vJ=aJ; if(aJ.y>3.5){ vec2 l=normalize(uSun.xz); vW=aI.xyz+vec3(l.x*aP.y*2.2-l.y*aP.x,0.,l.y*aP.y*2.2+l.x*aP.x)*aI.w; vS=shadow(aI.xyz,vec3(0.,1.,0.))*(1.-uCloud)*clamp(uSunCol.g,0.,1.); gl_Position=uVP*vec4(vW,1.); return; } float c=cos(aJ.w),s=sin(aJ.w); vec2 q=vec2(aP.x,aP.y*(1.+aJ.z)); q=vec2(c*q.x-s*q.y,s*q.x+c*q.y); vec3 w=aI.xyz+(uCR*q.x+uCU*q.y)*aI.w; vW=w; vS=shadow(aI.xyz,vec3(0.,1.,0.)); gl_Position=uVP*vec4(w,1.); }
 //@part.f
 #use common
-in vec2 vP; in vec4 vJ; in vec3 vW; out vec4 o; uniform sampler2D uNoise; void main(){ float r=length(vP); if(r>1.) discard; float a; if(vJ.y<.5) a=smoothstep(1.,.15,r)*vJ.x; else { vec4 q=texture(uNoise,vP*.10+vJ.w), g=texture(uNoise,vP*.33+vJ.w*1.7); float d=(1.-r*r)*(.55+.9*q.x)-(.55-q.y)*.9-(.5-g.x)*.7; a=smoothstep(.18,.95,d)*vJ.x*(.75+.5*smoothstep(.55,.75,g.y)); } vec3 v=normalize(vW-uEye); float f=pow(max(dot(v,uSun),0.),3.)*(1.-uCloud); vec3 c=vec3(.93,.95,.98)*(uSunCol*(.42+.5*f)+ambient(vec3(0.,1.,0.))*.8); if(vJ.y<.5) c*=mix(1.,1.22,uCloud); o=vec4(tone(fog(c,vW)),a); }
+in vec2 vP; in vec4 vJ; in vec3 vW; flat in float vS; out vec4 o; uniform sampler2D uNoise; uniform vec3 uCR; uniform vec3 uCU;
+// vJ: how solid, kind (0 grain, 1 powder, 2 lump), stretch, turn
+void main(){ float r=length(vP); if(r>1.) discard; vec3 v=normalize(vW-uEye); float a; float f=pow(max(dot(v,uSun),0.),3.)*(1.-uCloud); vec3 c;
+ if(vJ.y>3.5){ a=vJ.x*vS*(1.-r*r)*(1.-r*r); c=vec3(.90,.925,.955)*ambient(vec3(0.,1.,0.))*.68; } // the shadow of the spray on the snow
+ else if(vJ.y>2.5){ // a handful of grains: single bright specks over a thin veil, lighter towards the sun
+  vec2 q=vP*.21+vec2(vJ.w*.7,vJ.w*1.3); vec4 g=texture(uNoise,q), k=texture(uNoise,vP*.07+vJ.w); float veil=(1.-r*r)*smoothstep(.25,.75,k.x+.25*(1.-r)); float body=smoothstep(.12,.70,(1.-r)*1.1+(k.y-.5)*2.6+(k.x-.5)*1.4); float sp=smoothstep(.62,.86,g.w)*body; a=vJ.x*clamp(veil*body*.20+sp*(.25+.75*veil),0.,1.);
+  float side=dot(normalize(uSun-v*dot(uSun,v)),uCR*vP.x+uCU*vP.y); c=vec3(.93,.95,.98)*(uSunCol*(.50+.20*side+.55*f+.45*sp)*vS+ambient(vec3(0.,1.,0.))*.72); }
+ else if(vJ.y>1.5){ vec4 q=texture(uNoise,vP*.16+vJ.w*.37); float r2=r+(q.x-.5)*.75; if(r2>.86) discard; vec3 n=normalize(uCR*(vP.x+(q.y-.5)*1.5)+uCU*(vP.y+(q.z-.5)*1.5)-v*sqrt(max(.05,1.-r*r))); float nl=max(dot(n,uSun),0.); c=vec3(.90,.93,.96)*(uSunCol*(nl*.98+.05)*vS+ambient(n)*(.50+.22*n.y)); a=vJ.x*smoothstep(.86,.70,r2); }
+ else { if(vJ.y<.5) a=smoothstep(1.,.15,r)*vJ.x; else { vec4 q=texture(uNoise,vP*.10+vJ.w), g=texture(uNoise,vP*.33+vJ.w*1.7); float d=(1.-r*r)*(.55+.9*q.x)-(.55-q.y)*.9-(.5-g.x)*.7; a=smoothstep(.18,.95,d)*vJ.x*(.75+.5*smoothstep(.55,.75,g.y)); }
+  c=vec3(.93,.95,.98)*(uSunCol*(.50+.6*f)*vS+ambient(vec3(0.,1.,0.))*.72); if(vJ.y<.5) c*=mix(1.12,1.22,uCloud); }
+ o=vec4(tone(fog(c,vW)),a); }
 //@post.f
 in vec2 vP; out vec4 o; uniform sampler2D uTex; uniform vec2 uPx; uniform float uBlur; uniform float uVig; uniform vec2 uC; uniform float uDim; uniform float uSoft;
 void main(){ vec2 u=vP*.5+.5; vec3 c; if(uSoft>0.){ c=vec3(0.); float w=0.; for(int i=0;i<16;i++){ float a=float(i)*2.39996,r=sqrt(float(i)+.5)*uSoft; vec2 q=vec2(cos(a),sin(a))*r*uPx; c+=texture(uTex,u+q).rgb; w+=1.; } c/=w; } else c=texture(uTex,u).rgb;
