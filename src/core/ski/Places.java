@@ -2,14 +2,15 @@ package ski;
 import java.nio.*; import java.util.*;
 /** The buildings a skier passes at the tops and bottoms of the runs, each modelled by hand: outline from OpenStreetMap, heights from the survey's surface model, looks from photos.
     Every building stands in its own frame: +z is the front, +x to the right seen from the front, y 0 is the ground at its middle. */
-final class Places extends Homes {
+class Places extends Homes {
   static final int SLATE=0x57626b,LARCH=0xa08c74,WHITE=0xf1f2f0,DARK=0x2a2f35,GALV=0xb4bac0,TIMBER_=0xb98a55;
   // ---- basic shapes
   /** beam with a square section */
   void beam(V a,V e,float w){ beam(a,e,w,w); }
   void beam(V a,V e,float w,float h){ V d=e.sub(a).nrm().keep(), s=(Math.abs(d.y)<.95f?V.t(0,1,0):V.t(1,0,0)).cross(d).nrm().keep(), t=d.cross(s).keep(); w*=.5f;h*=.5f; V[] A=new V[4],E=new V[4]; for(int i=0;i<4;i++){ float u=i==0||i==3?-w:w,v=i<2?-h:h; A[i]=a.mad(s,u).mad(t,v).keep(); E[i]=e.mad(s,u).mad(t,v).keep(); } for(int i=0;i<4;i++){ int j=(i+1)&3; face(PLAIN,A[i],A[j],E[j],E[i]); } face(PLAIN,A[3],A[2],A[1],A[0]); face(PLAIN,E[0],E[1],E[2],E[3]); }
   /** window or glass wall between four corners (low left, low right, high right, high left): a pane set back in real frames. cols and rows give where the bars sit, 0 to 1 */
-  void glass(V a,V b,V c,V d,int cols,float[] rows,int frame,float w){ V n=b.sub(a).cross(d.sub(a)).nrm().keep(); V o=n.mul(-.07f).keep(); snow=0; int k0=col; c(0x20262c); face(INSIDE,a.add(o).keep(),b.add(o).keep(),c.add(o).keep(),d.add(o).keep()); boolean dt=fine; fine=true; c(frame); beam(a,b,w*1.4f,.12f);beam(b,c,w*1.4f,.12f);beam(c,d,w*1.4f,.12f);beam(d,a,w*1.4f,.12f); for(int i=1;i<cols;i++) beam(mid(a,b,i/(float)cols),mid(d,c,i/(float)cols),w,.10f); for(float r:rows) beam(mid(a,d,r),mid(b,c,r),w,.10f); col=k0; fine=dt; }
+  /** glass shows the room behind it, only what it mirrors, or plain dark */ int seen=INSIDE; /** a very dark colour gives a dim room */ int room=0x20262c;
+  void glass(V a,V b,V c,V d,int cols,float[] rows,int frame,float w){ V n=b.sub(a).cross(d.sub(a)).nrm().keep(); V o=n.mul(-.07f).keep(); snow=0; int k0=col; c(room); face(seen,a.add(o).keep(),b.add(o).keep(),c.add(o).keep(),d.add(o).keep()); boolean dt=fine; fine=true; c(frame); beam(a,b,w*1.4f,.12f);beam(b,c,w*1.4f,.12f);beam(c,d,w*1.4f,.12f);beam(d,a,w*1.4f,.12f); for(int i=1;i<cols;i++) beam(mid(a,b,i/(float)cols),mid(d,c,i/(float)cols),w,.10f); for(float r:rows) beam(mid(a,d,r),mid(b,c,r),w,.10f); col=k0; fine=dt; }
   void glass(float x0,float y0,float x1,float y1,float z,int cols,float[] rows,int frame,float w){ glass(p(x0,y0,z),p(x1,y0,z),p(x1,y1,z),p(x0,y1,z),cols,rows,frame,w); }
   static final float[] NO={}; static final int[] SKI={0x1d2024,0x1d2024,0x2b3036,0xe6e8ea,0xd9dcde,0x9c2426,0x2a5a96,0xc9a024,0x2e7a4c,0x46505a,0xb4552a};
   /** solid with the given outline (x,z pairs, clockwise seen from above so that walls face out) */

@@ -13,7 +13,7 @@ You may use, change and share Ski Coach for free, but not commercially: see [Lic
 
 ## Install it on a Samsung tablet or phone
 
-**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.14, about 8 MB, for Android 8 or newer)
+**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.15, about 8 MB, for Android 8 or newer)
 
 1. Open this page on the tablet and tap the link above. If the browser warns about the file type, tap **Download anyway**.
 2. Open the downloaded file. Find it in **My Files > Downloads** if it does not open by itself.
@@ -75,7 +75,7 @@ mkdir -p out && ./run.sh T6    # taps every button
 | `T9` | the weather feed, with refusals and no connection. Add a file with a saved answer to test that too |
 | `T20` | turn radius, forces, glide and stopping on an even slope. `T20 crowd` checks the other skiers |
 
-Two settings help: `SIZE=1920x1200` tries another screen, and `WX=75,100,900,-4,30,1@1798714800` sets the weather (code, cloud, visibility, temperature, wind, daylight, time).
+Three settings help: `SIZE=1920x1200` tries another screen, `WXFILE=answer.json` uses a saved answer of the weather service, and `WX=75,100,900,-4,30,1@1798714800` sets the weather (code, cloud, visibility, temperature, wind, daylight, time).
 
 ## What is where
 

@@ -34,10 +34,9 @@ Modelled by hand after looking at public photos in Google Maps (Street View and 
 - Medvědín summit restaurant and lift station: view near 50.7412, 15.5830 (2016) and a place photo of April 2026. The front follows the newer look with larch slats and slate-grey roof edges.
 - Medvědín valley station and igloo bar: views near 50.7332, 15.6069 (2014) and 50.7343, 15.6069 (2022).
 - Hromovka lift, gates and shop: view near 50.7242, 15.6003 (2014).
-- Svatý Petr lift hall: view near 50.7206, 15.6129.
-- Stadion restaurant: view near 50.7203, 15.6137 (2018).
+- Svatý Petr: rebuilt in version 1.15 after our own photos and videos, which are not in this project. They show the lift station, the hall, the ski shop, the terrace, restaurant Stadion, the service hut and the lower station of the lift Svatý Petr - černá. Positions were found by matching the views with the outlines in OpenStreetMap. Company names on the signs are left out or replaced with plain words.
 - Na Pláni: view near 50.7080, 15.6163 (2014).
-- No good photo found, so our own guess: the backs of all six, the upper floor at Svatý Petr and the side wings of the igloo.
+- No good photo found, so our own guess: the backs of all six and the side wings of the igloo.
 # The town (versions 1.9 and 1.10)
 Every house stands on its OpenStreetMap outline. `tools/town_data.py` splits each outline into wings and reads the kind of roof, the eaves and the ridge from the surface model above: 1,136 houses with 1,731 wings. About 9,000 free-standing trees among the houses come from the same model; the wide, flat ones are drawn as bare broad-leaved trees. The looks were set after looking at public photos on December 30, 2026. No picture, texture or 3D model from there is in the app or in this project.
 - Whole town from the slopes: photo page of Špindlerův Mlýn at https://www.skiresort.com/en/ski-resort/spindleruv-mlyn/photos/ ("View from Hromovka over the town", "View of the accommodations", "View from Medvědín to the slopes at Pláň and Hromovka", "View from Pláň to Medvědín").

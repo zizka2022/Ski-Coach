@@ -37,6 +37,10 @@ public final class Wx {
   static V sun(long ms){ double d=ms/86400000.0+2440587.5-2451545.0, g=Math.toRadians((357.529+.98560028*d)%360), q=280.459+.98564736*d, l=Math.toRadians((q+1.915*Math.sin(g)+.020*Math.sin(2*g))%360), e=Math.toRadians(23.439-.00000036*d); double ra=Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l)), dec=Math.asin(Math.sin(e)*Math.sin(l)); double gm=(18.697374558+24.06570982441908*d)%24; double ha=Math.toRadians(gm*15+LON)-ra, la=Math.toRadians(LAT); double sy=Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(ha); double x=-Math.cos(dec)*Math.sin(ha), n=Math.cos(la)*Math.sin(dec)-Math.sin(la)*Math.cos(dec)*Math.cos(ha); return new V((float)x,(float)sy,(float)-n); }
   static void mix(V a,float r,float g,float b,float k){ a.set(U.mix(a.x,r,k),U.mix(a.y,g,k),U.mix(a.z,b,k)); }
   /** the light on the slopes now; alt is the height of the skier */
+  /** how far you see at the top (0) or in the valley (1) */
+  float fogAt(int i){ int c=(int)p[i][1]; return Math.max(170,c==45||c==48?Math.min(p[i][3],260):Math.min(p[i][3],30000)); }
+  /** the fog thins out between the valley (0) and the tops (1) */
+  float seeing(float q){ float a=fogAt(0),b=fogAt(1),k=b<a?1-U.ss(.25f,.6f,q):U.ss(.4f,.75f,q); return (float)Math.exp(U.mix((float)Math.log(Math.max(a,b)),(float)Math.log(Math.min(a,b)),k)); }
   public R.Light light(float alt){ R.Light l=new R.Light(); V s=sun(now()); float el=(float)Math.asin(U.cl(s.y,-1,1))/U.DEG; float low=1-U.ss(3,20,el), night=1-U.ss(-7,1,el); int c=code(alt); float cl=U.c01(v(2,alt)/100), fogv=v(3,alt);
     // a very low sun is lifted a little, or the whole slope would be black shade
     float up=U.sin(Math.max(el,8)*U.DEG), ho=(float)Math.hypot(s.x,s.z); float k=(float)Math.sqrt(1-up*up)/Math.max(.001f,ho); l.sun=new V(s.x*k,up,s.z*k).nrm().keep();
@@ -44,7 +48,7 @@ public final class Wx {
     float g=U.ss(.25f,1,cl); l.cloud=.08f+.82f*U.ss(.05f,1,cl); mix(l.col,.40f,.41f,.44f,g*.96f); mix(l.top,.56f,.62f,.72f,g); mix(l.low,.72f,.78f,.86f,g); mix(l.haze,.71f,.77f,.84f,g);
     if(night>0){ // moonlit snow: dim and blue, but bright enough to ski
       V m=new V(-.45f,.62f,.55f).nrm(); l.sun=(night>.5f?m:l.sun).keep(); float d=night>.5f?U.c01((night-.5f)*2):0, dk=night<=.5f?1-night*2*.75f:0; if(night<=.5f) l.col.set(l.col.x*dk,l.col.y*dk,l.col.z*dk); else l.col.set(.34f*(.3f+.7f*d),.44f*(.3f+.7f*d),.68f*(.3f+.7f*d)); mix(l.top,.018f,.035f,.095f,night); mix(l.low,.075f,.12f,.24f,night); mix(l.haze,.085f,.135f,.255f,night); }
-    float q=U.c01((alt-LOW)/(TOP-LOW)); l.snow=U.mix(snowOf((int)p[1][1]),snowOf((int)p[0][1]),q); l.rain=U.mix(rainOf((int)p[1][1]),rainOf((int)p[0][1]),q); if(c==45||c==48) fogv=Math.min(fogv,260); if(l.snow>0) fogv=Math.min(fogv,l.snow<.5f?3000:l.snow<.9f?1200:520); if(l.rain>0) fogv=Math.min(fogv,l.rain<.6f?5000:2500);
+    float q=U.c01((alt-LOW)/(TOP-LOW)); l.snow=U.mix(snowOf((int)p[1][1]),snowOf((int)p[0][1]),q); l.rain=U.mix(rainOf((int)p[1][1]),rainOf((int)p[0][1]),q); fogv=Math.min(fogv,seeing(q)); if(l.snow>0) fogv=Math.min(fogv,l.snow<.5f?3000:l.snow<.9f?1200:520); if(l.rain>0) fogv=Math.min(fogv,l.rain<.6f?5000:2500);
     l.fog=Math.max(.000085f,2.7f/Math.max(170,fogv)); // never less than 170 m, so the run can still be read
     if(fogv<1500) l.cloud=Math.max(l.cloud,.85f); if(fogv<1500&&night<.5f){ float f=1-U.ss(300,1500,fogv); mix(l.col,.33f,.34f,.37f,f); mix(l.top,.72f,.77f,.84f,f); mix(l.low,.80f,.85f,.91f,f); mix(l.haze,.76f,.80f,.85f,f); }
     float w=v(6,alt)/3.6f, a=v(7,alt)*U.DEG; l.wx=-U.sin(a)*w; l.wz=U.cos(a)*w; l.wind=U.cl(w/4.5f,.25f,3); l.night=night; return l; }
