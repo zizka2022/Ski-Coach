@@ -32,7 +32,8 @@ The app works without internet and has no ads. It never asks you for a permissio
 
 | | |
 |---|---|
-| ![List of runs](docs/pick-a-run.jpg) | ![Lesson on shifting weight](docs/lesson.jpg) |
+| ![List of runs](docs/pick-a-run.jpg) | ![Lesson on parallel turns](docs/lesson.jpg) |
+| ![Start screen with Špindlerův Mlýn in the valley](docs/start.jpg) | ![Riding the Přehradní chairlift](docs/chairlift.jpg) |
 
 ## Build the app
 
