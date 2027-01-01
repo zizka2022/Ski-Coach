@@ -185,7 +185,10 @@ void main(){ float u=vT.x, hw=vT.y, dp=vT.z, sk=vT.w, rh=abs(vN.z); vec3 ac=norm
 #use common
 in vec3 vW; in vec4 vT; in vec4 vN; out vec4 o; uniform sampler2D uNoise;
 // dye sprayed on the snow. vT: metres across, half width, how strong, 0 blue 1 yellow; vN.w: metres along
-void main(){ float d=length(uEye-vW), px=fwidth(vT.x); vec4 g=texture(uNoise,vW.xz*3.1), q=texture(uNoise,vW.xz*.55); float hw=vT.y*(.82+.36*q.x); float e=smoothstep(hw+.03+px,hw-.035-px,abs(vT.x)); float a=e*(.62+.5*(g.x-.35))*vT.z; a=clamp(a,0.,.9);
+void main(){ float d=length(uEye-vW), px=fwidth(vT.x); vec4 g=texture(uNoise,vW.xz*3.1), q=texture(uNoise,vW.xz*.55);
+ if(vT.w>1.5){ // ice: the snow is scraped off, grey and hard, and the light slides over it. vT.x: 0 in the middle, 1 at the rim
+  vec4 f=texture(uNoise,vW.xz*.16); float r=vT.x+(f.x-.5)*.30+(q.x-.5)*.22+(g.x-.5)*.10, a=smoothstep(1.02,.80,r); if(a<.01) discard; float s=shadow(vW,vec3(0.,1.,0.)); vec3 n=normalize(vec3((g.x-.5)*.10+(q.y-.5)*.14,1.,(g.y-.5)*.10+(q.z-.5)*.14)), v=normalize(uEye-vW); float fr=pow(1.-max(dot(n,v),0.),3.);
+  vec3 b=mix(vec3(.17,.27,.35),vec3(.36,.47,.55),smoothstep(.25,.75,q.w*.6+f.z*.5))*.86*(uSunCol*max(uSun.y,0.)*s*1.05+ambient(n)*.95); b=mix(b,ambient(vec3(0.,1.,0.))*1.1,.05+.35*fr); float h=max(dot(n,normalize(uSun+v)),0.); b+=uSunCol*(pow(h,120.)*2.2+pow(h,14.)*.10)*s*(1.-uCloud); o=vec4(tone(fog(b,vW)),a*(.74+.22*q.w)); return; } float hw=vT.y*(.82+.36*q.x); float e=smoothstep(hw+.03+px,hw-.035-px,abs(vT.x)); float a=e*(.62+.5*(g.x-.35))*vT.z; a=clamp(a,0.,.9);
  float s=shadow(vW,vec3(0.,1.,0.)); vec3 c=mix(vec3(.03,.20,.62),vec3(.98,.66,.03),vT.w)*(uSunCol*max(uSun.y,.0)*s*1.15+ambient(vec3(0.,1.,0.))*1.05); o=vec4(tone(fog(c,vW)),a); }
 //@part.v
 #use common
@@ -208,7 +211,7 @@ void main(){ float r=length(vP); if(r>1.) discard; vec3 v=normalize(vW-uEye); fl
 //@post.f
 in vec2 vP; out vec4 o; uniform sampler2D uTex; uniform vec2 uPx; uniform float uBlur; uniform float uVig; uniform vec2 uC; uniform float uDim; uniform float uSoft;
 void main(){ vec2 u=vP*.5+.5; vec3 c; if(uSoft>0.){ c=vec3(0.); float w=0.; for(int i=0;i<16;i++){ float a=float(i)*2.39996,r=sqrt(float(i)+.5)*uSoft; vec2 q=vec2(cos(a),sin(a))*r*uPx; c+=texture(uTex,u+q).rgb; w+=1.; } c/=w; } else c=texture(uTex,u).rgb;
- if(uBlur>.001){ vec2 d=(u-uC); float r=dot(d,d); vec3 s=c; float k=uBlur*smoothstep(.03,.35,r); for(int i=1;i<6;i++) s+=texture(uTex,u-d*k*float(i)*.2).rgb; c=mix(c,s/6.,smoothstep(.02,.12,r)); }
+ if(uBlur>.001){ vec2 d=(u-uC); float r=dot(d,d); vec3 s=vec3(0.); float k=uBlur*smoothstep(.03,.35,r), j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); for(int i=0;i<7;i++) s+=texture(uTex,u-d*k*(float(i)+j)*.143).rgb; c=mix(c,s/7.,smoothstep(.02,.12,r)); }
  vec2 q=vP*.72; c*=1.-uVig*smoothstep(.35,1.25,dot(q,q)); o=vec4(c*uDim,1.); }
 //@ui.v
 layout(location=0) in vec4 aP; layout(location=1) in vec4 aC; layout(location=2) in vec4 aQ; uniform vec2 uScr; out vec2 vU; out vec4 vC; out vec4 vQ; void main(){ vU=aP.zw; vC=aC; vQ=aQ; gl_Position=vec4(aP.x/uScr.x*2.-1.,1.-aP.y/uScr.y*2.,0.,1.); }

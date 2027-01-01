@@ -139,3 +139,37 @@ The blue line copies race courses, where crews spray blue dye on the snow so tha
 A turn counts as skied with the coach when you stay within 3.1 m of the line on average and change sides no more than 0.95 s late or 1.3 s early. These limits are our own too, set so that a careful player passes and a late one hears about it.
 
 The skier you chase before you have raced a run is a recording of the game's own test skier. It is played back at the average of your other best times, measured against each run's par time. Before your first race it makes the gold time.
+
+# How it feels to ski (version 1.22)
+**The one thing to master.** Hold a side through the turn, let go a little after its middle, and the ski throws you into the next one. This is real technique. Paul Lorenz teaches to build pressure before and through the middle of the turn and to release it soon after, as the skis begin to point across the hill. He describes how that carries the skier over to the other side, and how holding on only slows them down. The US instructors (PSIA-AASI) and the US Ski Team's manuals describe the same rebound from a bent ski.
+
+**What we exaggerate, and by how much.** The order of things is true: early gives nothing, late brakes, and the right moment is the one the coach teaches. What is bigger than real is the size of the answer, so that you can see, hear and feel it at once.
+
+| In the game | On real snow |
+|---|---|
+| A good release gives up to about 3 m/s (10 km/h), and up to about twice that after many good moves in a row | About half a metre per second from the ski itself, so 6 to 10 times less |
+| With the pull of the hill, the speed swings by about 10 to 16 km/h within one good turn | The swing is real (measured giant slalom turns are fastest at the change of sides and slowest near the gate, [Spörri and others 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4717412)), but smaller |
+| A good landing gives up to about 2 m/s, and a soaked-up bump about 1 m/s | They only save speed that a bad one would lose |
+| Ice holds about a fifth of what good snow holds | Sharp edges hold better than that |
+| Skis flutter from about 65 km/h when they run flat, and it brakes | On good skis later, and it hardly brakes |
+| A skating push in an even beat gives about 1 m/s | About the same at low speed, and it tires you |
+| Each bump has two flags, and the next brush has an arrow over it | Only the brushes and flags themselves |
+
+What the game does not hide: going straight down is about as fast as good turns on Červená and a little faster on Černá, the steepest. On Hromovka I, Turistická and Stoh it is 6 to 13% slower. It gives no row, no brushes and no good words, and the skis flutter. Small hops, quick wiggles and holding on all the time are slower than good turns, which `./run.sh T42` and a hopping test player showed. Holding on is also the real way to slow down, so above about 65 km/h the game does not count it as a mistake.
+
+**Brushes.** Sets of 3 to 8 short brushes stand at the insides of the turns, red to your left and blue to your right. Ski teams use brushes and stubbies to teach the shape of a turn, rhythm and looking ahead ([drill book of Alpine Canada](https://ltad.alpinecanada.org/uploads/documents/Drills_Exercises_Handbook_en.pdf)), and ski areas have set courses of little red and blue brushes for their guests ([Reliable Racing](https://reliableracing.com/downloads/CarvingCoursesnoweastmag.pdf)). On the real runs in Špindlerův Mlýn there are none for everybody. Ours are about 25 to 33 m apart, so that a turn let go at the right moment fits between them at about 60 km/h. With the coach they stand where the coach turns.
+
+**When to let go.** On a wide run at about 37 to 45 degrees across the way down, more on steep snow. On a narrow run sooner, down to 13 degrees, because there is no room for more. With the coach the right moment follows the coach's own line and lasts a little longer, up to the yellow mark. So the coach and the arc never say different things.
+
+**Bumps, ice and flutter.** Groomed pistes have rolls and icy patches, but the ones here are not measured. Rolls are 13 m long and up to about 0.6 m high, on even and wide parts of a run, with blue flags at both ends, and there is always a way round. Ice lies on the steep parts and holds about a fifth of what good snow holds. Bending the legs before a landing and over a bump is ordinary teaching (absorbing). On the flat a push to each side in an even beat is skating. Skis that run flat and straight at high speed do flutter. In the game it starts at about 65 km/h, sooner than on good skis, and brakes you until you set an edge.
+
+**What other games do.** We looked at them on 1 January 2027, and copied nothing. YouTube did not play videos for us, so these are the videos on the games' own Steam pages.
+- **Riders Republic** (Ubisoft): the live broadcast on its [Steam page](https://store.steampowered.com/app/2290180/Riders_Republic/), which showed snowboards, skates and small bikes on snow but hardly any skis, and reviews by PC Gamer, TheGamer, Rappler, Well-Played and GameSpot. The camera sits low and close and swings with the turn, everything near it blurs, clods fly at the viewer, the rider sinks deep before a jump, and landings are graded at once. Reviewers liked setting up a jump and landing it by hand, and disliked bumps that cannot be seen. That is why ours have flags.
+- **Grand Mountain Adventure 2** (Toppluva): its trailer on [Steam](https://store.steampowered.com/app/3605330/Grand_Mountain_Adventure_2/), and articles by 80.lv, Gamezebo and MobileSyrup. Gates about a second or two apart, machines, fences and people to steer around, much bigger jumps than ours. One thumb on each side, a light rhythm is fastest.
+- **Lonely Mountains: Snow Riders** (Megagon): two trailers on [Steam](https://store.steampowered.com/app/2545360/Lonely_Mountains_Snow_Riders/). Far camera, and a rock, a tree or a drop comes every second or two.
+- **CarveMania** (https://carvemania.com/how-to-play): a full, clean arc gives a kick of speed into the next turn, and a quick wiggle gives nothing.
+- **Steep, Shredders, 1080 Snowboarding, Ski Challenge, Alto's Adventure, Tiny Wings**: read about only.
+
+Side by side, ours was flatter in three places. There was little to aim at between two bumps, so the brushes came in. A tip told you to slow down in the middle of a good row, so it keeps quiet then. Jumps are still smaller and rarer than in those games, because our bumps are those of a groomed piste.
+
+**Vibration.** Small ticks grow as the ski bends, one clear click says now, a strong one comes with a good release, and the phone rattles when the skis slip. Android's guide to haptics asks for few, clear strengths and short pulses. Nobody has felt ours on a phone yet when this is written.
