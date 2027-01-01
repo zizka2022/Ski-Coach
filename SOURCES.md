@@ -130,3 +130,12 @@ The other recordings were checked for birds in the background: wind and voices s
 # Flat parts, names of the mountains, hiking signs (version 1.20)
 - Poling and skating: both poles push together, about once every 1.15 to 1.45 seconds, and the legs skate from about 15 km/h. Pushing rate after "Effects of speed and incline on double-poling biomechanics" (https://research.chalmers.se/en/publication/553157), movement after the double-pole lessons of the US instructors' association PSIA-AASI.
 - Names of mountains and places in view, and the yellow hiking signposts near the runs: positions and heights from OpenStreetMap. A name shows only when no ground or forest stands in between. The words and arrows on the signposts are set by us so that they point the true way.
+
+# Skiing behind the coach, lines on the snow (version 1.21)
+Following an instructor's line is ordinary teaching. The US instructors' association (PSIA-AASI) describes leader and follower turns, and calls copying another skier's movements a best practice in teaching and learning: https://thesnowpros.org/2026/07/using-movement-mirroring-to-better-understand-your-students/. The size of the coach's turns here is our own choice: about 30 m long on gentle slopes and 40 m on steep ones, rounder the steeper it gets, and straight on the flats.
+
+The blue line copies race courses, where crews spray blue dye on the snow so that racers keep their bearings in changing light. The Hahnenkamm race in Kitzbühel describes how it is mixed and sprayed: https://hahnenkamm.com/en/news/it-all-boils-down-to-the-mix/. The yellow marks for changing sides are our own.
+
+A turn counts as skied with the coach when you stay within 3.1 m of the line on average and change sides no more than 0.95 s late or 1.3 s early. These limits are our own too, set so that a careful player passes and a late one hears about it.
+
+The skier you chase before you have raced a run is a recording of the game's own test skier. It is played back at the average of your other best times, measured against each run's par time. Before your first race it makes the gold time.

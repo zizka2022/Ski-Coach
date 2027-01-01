@@ -152,7 +152,7 @@ void main(){ vec3 n=normalize(vN), v=normalize(uEye-vW); int m=int(vM+.5); vec3 
  float fab=(m==0||m==2||m==12)?.86+.28*nz.x:1.; a*=fab;
  float s=shadow(vW,n); float nl=max(dot(n,uSun),0.); float wrap=clamp((dot(n,uSun)+.3)/1.3,0.,1.); vec3 amb=ambient(n)+vec3(.80,.86,.95)*(uSunCol*.20+uHaze*.10)*max(.0,.55-n.y*.6);
  vec3 c=a*(uSunCol*mix(nl,wrap,.25)*s+amb*vA); vec3 h=normalize(uSun+v); float F=fr+(1.-fr)*pow(1.-max(dot(n,v),0.),5.); c+=uSunCol*s*gl*pow(max(dot(n,h),0.),ex)*1.4*nl; c+=skyBase(reflect(-v,n))*F*gl*1.2*vA; c+=ambient(n)*pow(1.-max(dot(n,v),0.),3.)*.14*vA;
- if(uGhost>0.){ float rim=pow(1.-max(dot(n,v),0.),1.6); o=vec4(uGhostC*(.55+.6*rim),uGhost*(.25+.75*rim)); return; }
+ if(uGhost>0.){ float rim=pow(1.-max(dot(n,v),0.),1.6); o=vec4(uGhostC*(.42+.34*max(n.y,0.)+.45*rim),uGhost*(.70+.30*rim)); return; }
  o=vec4(tone(fog(c,vW)),1.); }
 //@track.v
 layout(location=0) in vec3 aP; layout(location=1) in vec4 aT; layout(location=2) in vec4 aN; uniform mat4 uVP; out vec3 vW; out vec4 vT; out vec4 vN; void main(){ vW=aP; vT=aT; vN=aN; gl_Position=uVP*vec4(aP,1.); }
@@ -181,6 +181,12 @@ void main(){ float u=vT.x, hw=vT.y, dp=vT.z, sk=vT.w, rh=abs(vN.z); vec3 ac=norm
  float inside=smoothstep(1.06,.94,abs(u2)/hw); float crumbs=smoothstep(.12,.42,h/max(rh,.0015)*(.55+.9*n4.x))*smoothstep(.0015,.004,rh); float a=max(inside*mix(.82,1.,max(sk*(.80+.2*n1.x),cutK)),crumbs*edgeN);
  a*=smoothstep(130.,50.,d)*clamp(2.6*hw/(px+.0001),0.,1.);
  o=vec4(tone(fog(c,vW)),a); }
+//@dye.f
+#use common
+in vec3 vW; in vec4 vT; in vec4 vN; out vec4 o; uniform sampler2D uNoise;
+// dye sprayed on the snow. vT: metres across, half width, how strong, 0 blue 1 yellow; vN.w: metres along
+void main(){ float d=length(uEye-vW), px=fwidth(vT.x); vec4 g=texture(uNoise,vW.xz*3.1), q=texture(uNoise,vW.xz*.55); float hw=vT.y*(.82+.36*q.x); float e=smoothstep(hw+.03+px,hw-.035-px,abs(vT.x)); float a=e*(.62+.5*(g.x-.35))*vT.z; a=clamp(a,0.,.9);
+ float s=shadow(vW,vec3(0.,1.,0.)); vec3 c=mix(vec3(.03,.20,.62),vec3(.98,.66,.03),vT.w)*(uSunCol*max(uSun.y,.0)*s*1.15+ambient(vec3(0.,1.,0.))*1.05); o=vec4(tone(fog(c,vW)),a); }
 //@part.v
 #use common
 layout(location=0) in vec2 aP; layout(location=1) in vec4 aI; layout(location=2) in vec4 aJ; uniform mat4 uVP; uniform vec3 uCR; uniform vec3 uCU; out vec2 vP; out vec4 vJ; out vec3 vW; flat out float vS; void main(){ vP=aP; vJ=aJ; if(aJ.y>3.5){ vec2 l=normalize(uSun.xz); vW=aI.xyz+vec3(l.x*aP.y*2.2-l.y*aP.x,0.,l.y*aP.y*2.2+l.x*aP.x)*aI.w; vS=shadow(aI.xyz,vec3(0.,1.,0.))*(1.-uCloud)*clamp(uSunCol.g,0.,1.); gl_Position=uVP*vec4(vW,1.); return; } float c=cos(aJ.w),s=sin(aJ.w); vec2 q=vec2(aP.x,aP.y*(1.+aJ.z)); q=vec2(c*q.x-s*q.y,s*q.x+c*q.y); vec3 w=aI.xyz+(uCR*q.x+uCU*q.y)*aI.w; vW=w; vS=aJ.y<.5&&uCloud>.8?1.:shadow(aI.xyz,vec3(0.,1.,0.)); gl_Position=uVP*vec4(w,1.); }

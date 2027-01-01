@@ -2,7 +2,7 @@ package ski;
 import java.util.*;
 /** Watches the skiing and measures each turn. */
 public final class TurnLog {
-  public static final class Turn{ public int dir; public float finish,dur,v0,v1,skid,out,shift,fa,peak,prevFinish; public boolean late; }
+  public static final class Turn{ public int dir; public float finish,dur,v0,v1,skid,out,shift,fa,peak,prevFinish; public boolean late; /** first and last picture of it in the replay */ int a=-1,b=-1; }
   public final ArrayList<Turn> turns=new ArrayList<Turn>(); Turn cur; float n,shiftY; boolean shifted; float quiet; public float straightT,totalT; public Turn last; float prevFinish;
   public void clear(){turns.clear();cur=null;last=null;quiet=0;straightT=totalT=0;prevFinish=0;}
   /** returns a finished turn, or null */

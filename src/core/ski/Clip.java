@@ -8,6 +8,8 @@ public final class Clip {
   public void sample(float t,Ride o){ float g=U.cl(t*FPS,0,f.length-1.001f); int i=(int)g; o.mix(f[i],f[i+1],g-i); }
   static boolean isTurn(int k){return k==WTURN||k==STEM||k==PARALLEL||k==SHORT||k==CARVE;}
   static float smoothStep(float a,float b,float x){return U.ss(a,b,x);}
+  /** a piece of a run that was really skied */
+  Clip(Ride[] f,boolean turns){ this.f=f; this.turns=turns; kind=turns?PARALLEL:GLIDE; err=OK; len=f.length/FPS; loopA=0; }
   /** x0,z0: where it starts, hd: which way the slope falls there */
   public Clip(Hill H,int kind,int err,float x0,float z0,float hd){ this.kind=kind;this.err=err; turns=isTurn(kind);
     float T=kind==WTURN?8.4f:kind==STEM?8.0f:kind==PARALLEL?6.8f:kind==SHORT?3.0f:kind==CARVE?6.4f:0; // one left + one right turn

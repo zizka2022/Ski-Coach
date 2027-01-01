@@ -3,7 +3,7 @@ import java.util.*;
 /** What the coach teaches. Wording is original; the technique follows the instructor material listed in SOURCES.md. */
 public final class Lessons {
   // things drawn on the skier
-  public static final int LINES=1,COM=2,WEIGHT=4,EDGE=8,FACE=16,HANDS=32,JOINTS=64,TRACK=128,FEET=256,POLE=512;
+  public static final int LINES=1,COM=2,WEIGHT=4,EDGE=8,FACE=16,HANDS=32,JOINTS=64,TRACK=128,FEET=256,POLE=512,SLIDE=1024,ACROSS=2048;
   public static final class Step { String title,text; int clip,bad=-1; float yaw,pit,dist,speed=1; int show; float u0=-1,u1=-1; String note; int noteAt; boolean both; float a0=-1,a1=-1;
     Step(String t,String x,int clip,float yaw,float pit,float dist,int show){title=t;text=x;this.clip=clip;this.yaw=yaw;this.pit=pit;this.dist=dist;this.show=show;}
     Step bad(int e){bad=e;return this;} Step slow(float s){speed=s;return this;}

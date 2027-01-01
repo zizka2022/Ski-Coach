@@ -4,7 +4,10 @@ An Android game you can ski down a mountain in, and a coach that shows you how t
 
 ![Skiing down Medvědín](docs/medvedin.jpg)
 
-- **Ski:** 17 real runs of Špindlerův Mlýn, built from survey heights, plus three made-up ones. Race through gates or ski freely. One trip follows the link that opened in December 2026: from Medvědín to the reservoir, up the Přehradní chairlift and down from Hromovka to Svatý Petr.
+- **Ski:** 17 real runs of Špindlerův Mlýn, built from survey heights, plus three made-up ones. Race through gates, ski freely or follow the coach. One trip follows the link that opened in December 2026: from Medvědín to the reservoir, up the Přehradní chairlift and down from Hromovka to Svatý Petr.
+- **With coach:** the coach skis ahead of you down any run. A blue line shows the turns, a yellow mark shows each place to change sides, and arrows show how much weight is on each of your skis.
+- **Watch your turns:** after a run you see your own fall, your weakest turn and your best one again, slowly and from any side, with the same arrows as in the lessons.
+- **Someone to chase:** in a race you ski against your own best run, or against your usual pace on a run you have not raced yet.
 - **Live weather:** the Špindlerův Mlýn runs show the sun, clouds, snowfall, fog and wind there now, and the time of day. One tap on **Pick a run** gives you a clear sky instead.
 - **Real winter birds:** you hear only birds that live in the Krkonoše, each in its own forest, month and weather. [SOURCES.md](SOURCES.md) lists them with their sources.
 - **Real physics:** turns, edge grip, glide, air drag and stopping follow published measurements. [SOURCES.md](SOURCES.md) shows the figures.
@@ -14,7 +17,7 @@ You may use, change and share Ski Coach for free, but not commercially: see [Lic
 
 ## Install it on a Samsung tablet or phone
 
-**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.20, about 11 MB, for Android 8 or newer)
+**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.21, about 11 MB, for Android 8 or newer)
 
 1. Open this page on the tablet and tap the link above. If the browser warns about the file type, tap **Download anyway**.
 2. Open the downloaded file. Find it in **My Files > Downloads** if it does not open by itself.
@@ -34,6 +37,7 @@ The app works without internet and has no ads. It never asks you for a permissio
 | | |
 |---|---|
 | ![List of runs](docs/pick-a-run.jpg) | ![Lesson on parallel turns](docs/lesson.jpg) |
+| ![Following the coach down Hromovka](docs/with-coach.jpg) | ![Watching your own turn again](docs/watch.jpg) |
 | ![Start screen with Špindlerův Mlýn in the valley](docs/start.jpg) | ![Riding the Přehradní chairlift](docs/chairlift.jpg) |
 
 ## Build the app
@@ -74,7 +78,9 @@ mkdir -p out && ./run.sh T6    # taps every button
 | `T6` | taps every button in every window |
 | `T8` | drawing time on each run |
 | `T9` | the weather feed, with refusals and no connection. Add a file with a saved answer to test that too |
-| `T29 10 free 10 out` | a test player skis run 14 by touch, freely, and reports quiet stretches, crashes and close skiers |
+| `T29 10 free 10 out` | a test player skis run 14 by touch, freely (or `race`, or `coach`), and reports quiet stretches, crashes and close skiers |
+| `T38` | records the line in `assets/pace.bin` that you chase in a race |
+| `T39 18 coach out` | skis run 2 with the coach, then saves pictures of the report and of every step of Watch your turns. `race` and `free` work too |
 | `T37` | which birds may call where, when and in what weather. `T37 slopes` goes along every run |
 | `T20` | turn radius, forces, glide and stopping on an even slope. `T20 crowd` checks the other skiers |
 
@@ -84,7 +90,7 @@ Three settings help: `SIZE=1920x1200` tries another screen, `WXFILE=answer.json`
 
 | Folder | Content |
 |---|---|
-| `src/core` | the game: physics (`Sim`), hills (`Hill`, `World`), drawing (`R`, `Geo`), screens (`App`, `Ui`), lessons (`Lessons`) |
+| `src/core` | the game: physics (`Sim`), hills (`Hill`, `World`), drawing (`R`, `Geo`), screens (`App`, `Ui`), lessons (`Lessons`), the coach who skis ahead (`Lead`), the one you chase (`Pace`), your own turns again (`Review`) |
 | `src/android` | the Android part: window, touch, tilt, sound |
 | `src/desktop` | the PC test bench |
 | `assets` | 3D skier, font, shaders and the packed slopes (`spindl.bin`) |

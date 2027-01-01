@@ -1,0 +1,3 @@
+package ski;
+/** Pictures of "Pick a run" with the coach switched on, and of the three counts before a start. T40 folder name */
+public class T40 { public static void main(String[] v) throws Exception { Bench.gl(); App a=new App(T3.H); a.init(); T3.a=a; T3.kv.put("hint","1"); a.ui.insL=a.ui.insR=Bench.INS; a.fade=0; a.race=false; a.coach=true; T3.mode(App.RUNS); T3.f(30); Bench.png(v[0]+"/"+v[1]+"_runs.png"); a.run=13; a.race=true; T3.mode(App.PLAY); T3.f(40); Bench.png(v[0]+"/"+v[1]+"_count.png"); a.race=false; a.run=24; T3.mode(App.PLAY); T3.f(420); Bench.png(v[0]+"/"+v[1]+"_coach.png"); } }
