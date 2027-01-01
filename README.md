@@ -17,7 +17,7 @@ You may use, change and share Ski Coach for free, but not commercially: see [Lic
 
 ## Install it on a Samsung tablet or phone
 
-**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.21, about 11 MB, for Android 8 or newer)
+**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.21.1, about 11 MB, for Android 8 or newer)
 
 1. Open this page on the tablet and tap the link above. If the browser warns about the file type, tap **Download anyway**.
 2. Open the downloaded file. Find it in **My Files > Downloads** if it does not open by itself.
@@ -81,6 +81,7 @@ mkdir -p out && ./run.sh T6    # taps every button
 | `T29 10 free 10 out` | a test player skis run 14 by touch, freely (or `race`, or `coach`), and reports quiet stretches, crashes and close skiers |
 | `T38` | records the line in `assets/pace.bin` that you chase in a race |
 | `T39 18 coach out` | skis run 2 with the coach, then saves pictures of the report and of every step of Watch your turns. `race` and `free` work too |
+| `T41` | measures the lines of the coach and of the skier you chase on every run: no zigzags, no turns too tight, no jerks, clear of lift towers |
 | `T37` | which birds may call where, when and in what weather. `T37 slopes` goes along every run |
 | `T20` | turn radius, forces, glide and stopping on an even slope. `T20 crowd` checks the other skiers |
 
