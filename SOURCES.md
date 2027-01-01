@@ -140,22 +140,24 @@ A turn counts as skied with the coach when you stay within 3.1 m of the line on 
 
 The skier you chase before you have raced a run is a recording of the game's own test skier. It is played back at the average of your other best times, measured against each run's par time. Before your first race it makes the gold time.
 
-# How it feels to ski (version 1.22)
+# How it feels to ski (since version 1.22)
 **The one thing to master.** Hold a side through the turn, let go a little after its middle, and the ski throws you into the next one. This is real technique. Paul Lorenz teaches to build pressure before and through the middle of the turn and to release it soon after, as the skis begin to point across the hill. He describes how that carries the skier over to the other side, and how holding on only slows them down. The US instructors (PSIA-AASI) and the US Ski Team's manuals describe the same rebound from a bent ski.
 
 **What we exaggerate, and by how much.** The order of things is true: early gives nothing, late brakes, and the right moment is the one the coach teaches. What is bigger than real is the size of the answer, so that you can see, hear and feel it at once.
 
 | In the game | On real snow |
 |---|---|
-| A good release gives up to about 3 m/s (10 km/h), and up to about twice that after many good moves in a row | About half a metre per second from the ski itself, so 6 to 10 times less |
-| With the pull of the hill, the speed swings by about 10 to 16 km/h within one good turn | The swing is real (measured giant slalom turns are fastest at the change of sides and slowest near the gate, [Kröll and others 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4717412)), but smaller |
-| A good landing gives up to about 2 m/s, and a soaked-up bump about 1 m/s | They only save speed that a bad one would lose |
+| A good release gives up to about 1.4 m/s (5 km/h), and up to about twice that after many good moves in a row. The gift shrinks from 50 km/h on, and above 83 km/h there is none | About half a metre per second from the ski itself, so 3 to 6 times less |
+| With the pull of the hill, the speed swings by about 5 to 12 km/h within one good turn | The swing is real (measured giant slalom turns are fastest at the change of sides and slowest near the gate, [Kröll and others 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4717412)), but smaller |
+| A good landing gives up to about 1 m/s, and a soaked-up bump about half of that | They only save speed that a bad one would lose |
 | Ice holds about a fifth of what good snow holds | Sharp edges hold better than that |
 | Skis flutter from about 65 km/h when they run flat, and it brakes | On good skis later, and it hardly brakes |
 | A skating push in an even beat gives about 1 m/s | About the same at low speed, and it tires you |
 | Each bump has two flags, and the next brush has an arrow over it | Only the brushes and flags themselves |
 
-What the game does not hide: going straight down is about as fast as good turns on Červená and a little faster on Černá, the steepest. On Hromovka I, Turistická and Stoh it is 6 to 13% slower. It gives no row, no brushes and no good words, and the skis flutter. Small hops, quick wiggles and holding on all the time are slower than good turns, which `./run.sh T42` and a hopping test player showed. Holding on is also the real way to slow down, so above about 65 km/h the game does not count it as a mistake.
+What the game does not hide: going straight down is faster than turning, as it is on snow. Hromovka I takes 86 seconds straight down and 104 with good turns, Turistická 178 and 196, Černá 66 and 79. It gives no row, no brushes and no good words, and the skis flutter. Small hops, quick wiggles and holding on all the time are slower than good turns, which `./run.sh T42` and a hopping test player showed. Holding on is also the real way to slow down, so above about 65 km/h the game does not count it as a mistake.
+
+**How fast it gets.** In version 1.22 the gifts were twice as big, and players found it too fast. The usual speed of a good test skier on Hromovka I was 48 km/h in version 1.21.1, 71 in 1.22 and is 58 since 1.22.1. The fastest tenth of the run was 55, then 83, now 66. On Stoh, a steep black run, the usual speed was 55, then 81, now 64. Measured on real pistes, skiers average about 35 to 48 km/h and the quickest pass 90.
 
 **Brushes.** Sets of 3 to 8 short brushes stand at the insides of the turns, red to your left and blue to your right. Ski teams use brushes and stubbies to teach the shape of a turn, rhythm and looking ahead ([drill book of Alpine Canada](https://ltad.alpinecanada.org/uploads/documents/Drills_Exercises_Handbook_en.pdf)), and ski areas have set courses of little red and blue brushes for their guests ([Reliable Racing](https://reliableracing.com/downloads/CarvingCoursesnoweastmag.pdf)). On the real runs in Špindlerův Mlýn there are none for everybody. Ours are about 25 to 33 m apart, so that a turn let go at the right moment fits between them at about 60 km/h. With the coach they stand where the coach turns.
 

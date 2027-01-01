@@ -94,6 +94,7 @@ public class Hill {
   /** height that a roll adds here: a smooth wave across the way down, running out to both sides */
   static float bump(float[] q,float x,float z){ float dx=x-q[0],dz=z-q[1]; if(dx*dx+dz*dz>900) return 0; float c=U.cos(q[2]),sn=U.sin(q[2]),u=dx*sn-dz*c,v=Math.abs(dx*c+dz*sn); if(Math.abs(u)>ROLL/2||v>q[3]) return 0; return q[4]*.5f*(1+U.cos(2*U.PI*u/ROLL))*(1-U.ss(q[3]-3.2f,q[3],v)); }
   /** a sign stands here */
+  /** buildings, walls, cars and the like */ public Solid solid,gateSolid; boolean dressed;
   public boolean sign(float x,float z,float rad){ return false; }
   /** index of a tree touching a circle, or -1 */
   public int hit(float x,float z,float rad){ for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){ int[] c=cell.get(key(x+a*8,z+b*8)); if(c!=null) for(int i:c){ float dx=trees[i*8]-x,dz=trees[i*8+2]-z,rr=rad+.22f*trees[i*8+3]; if(dx*dx+dz*dz<rr*rr) return i; } } return -1; }

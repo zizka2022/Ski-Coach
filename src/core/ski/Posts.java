@@ -14,7 +14,7 @@ final class Posts extends Petr {
     snowCap(0,2.76f,0,.07f,.07f,.06f); }
   /** two blue flags stand at the ends of a roll, so it is seen from afar. They give way when a skier runs into them */
   void flags(float[] q){ float h=q[2],w=W.hw(q[5])-.8f; for(int s=-1;s<=1;s+=2){ float o=U.cl(s*(q[3]-1.2f),-w-q[6],w-q[6]); stand(q[0]+o*U.cos(h),q[1]+o*U.sin(h),h); c(0x2a2d31); limb(p(0,-.5f,0),p(0,1.65f,0),.022f,.016f); for(int e=0;e<2;e++) plate(-s*.02f-(s>0?.46f:0),-s*.02f+(s>0?0:.46f),1.12f,1.62f,e==0?.03f:-.03f,0x1f6fe0); } }
-  @Override void places(){ super.places(); if(W.ways==null) return; for(Object[] t:TRAIL) trail(t); for(float[] q:W.rolls) flags(q); World.Run[] R=World.data().runs; for(float[] q:W.ways.poles){ World.Run r=R[(int)q[3]]; if(r.grp==3) continue; stand(q[0],q[1],q[2]); text(r.no,0,1.42f-.082f,.088f,.235f,0xffffff); }
+  @Override void places(){ super.places(); firm=n; firm2=n2; if(W.ways==null) return; for(Object[] t:TRAIL) trail(t); for(float[] q:W.rolls) flags(q); World.Run[] R=World.data().runs; for(float[] q:W.ways.poles){ World.Run r=R[(int)q[3]]; if(r.grp==3) continue; stand(q[0],q[1],q[2]); text(r.no,0,1.42f-.082f,.088f,.235f,0xffffff); }
     for(Ways.Split p:W.ways.splits){ stand(p.x,p.z,p.dir); up=rise(p.at,p.x,p.z,1.1f,1.5f); oy+=up; split(p); up=0; for(float[] m:p.small){ stand(m[2],m[3],m[4]+m[1]*.34f); early(p); } } }
   /** how much higher this board stands than a plain one */
   float up;

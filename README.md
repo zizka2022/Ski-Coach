@@ -20,7 +20,7 @@ You may use, change and share Ski Coach for free, but not commercially: see [Lic
 
 ## Install it on a Samsung tablet or phone
 
-**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.22, about 11 MB, for Android 8 or newer)
+**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.22.1, about 11 MB, for Android 8 or newer)
 
 1. Open this page on the tablet and tap the link above. If the browser warns about the file type, tap **Download anyway**.
 2. Open the downloaded file. Find it in **My Files > Downloads** if it does not open by itself.
@@ -88,6 +88,7 @@ mkdir -p out && ./run.sh T6    # taps every button
 | `T42 18` | five kinds of player ski run 2: good, average, sloppy, straight down and hands off. Shows how much a good turn is worth |
 | `T43` | goes round the brushes on every run and counts them |
 | `T44` | changes sides where the coach does on every run, and checks that the game calls it the right moment |
+| `T45` | skiers rush at buildings, walls, fences and cars at both ends of every run: nobody gets in, nobody gets stuck, and the way stays open |
 | `T37` | which birds may call where, when and in what weather. `T37 slopes` goes along every run |
 | `T20` | turn radius, forces, glide and stopping on an even slope. `T20 crowd` checks the other skiers |
 
@@ -97,7 +98,7 @@ Three settings help: `SIZE=1920x1200` tries another screen, `WXFILE=answer.json`
 
 | Folder | Content |
 |---|---|
-| `src/core` | the game: physics (`Sim`), hills (`Hill`, `World`), drawing (`R`, `Geo`), screens (`App`, `Ui`), lessons (`Lessons`), the coach who skis ahead (`Lead`), the one you chase (`Pace`), your own turns again (`Review`), how a move feels (`Feel`), the brushes (`Brush`) |
+| `src/core` | the game: physics (`Sim`), hills (`Hill`, `World`), drawing (`R`, `Geo`), screens (`App`, `Ui`), lessons (`Lessons`), the coach who skis ahead (`Lead`), the one you chase (`Pace`), your own turns again (`Review`), how a move feels (`Feel`), the brushes (`Brush`), what nobody can ski through (`Solid`) |
 | `src/android` | the Android part: window, touch, tilt, sound |
 | `src/desktop` | the PC test bench |
 | `assets` | 3D skier, font, shaders and the packed slopes (`spindl.bin`) |

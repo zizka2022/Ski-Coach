@@ -44,9 +44,12 @@ public final class World extends Hill {
     float prev=0; for(int i=0;i<np;i++){ int a=Math.max(0,i-2),b=Math.min(np-1,i+3); float h=(float)Math.atan2(px[b]-px[a],-(pz[b]-pz[a])); if(i>0) h=prev+U.wrap(h-prev); pd[i]=h; prev=h; }
     float[] q=pd.clone(); for(int i=0;i<np;i++){ float t=0,w=0; for(int e=-3;e<=3;e++){ int o=i+e; if(o<0||o>=np) continue; t+=q[o];w++; } pd[i]=t/w; }
     // start and stop in the open, not under a station roof
-    int cut=0; for(;cut<64;cut+=2){ boolean ok=true; for(int e=-4;e<=24&&ok;e+=4) if(Town.solid(cx(len-cut+e),cz(len-cut+e),2.5f)) ok=false; if(ok) break; } if(cut<64) len-=cut; for(s0=3;s0<60;s0+=2){ boolean ok=true; for(int e=-7;e<=10&&ok;e+=3) if(Town.solid(cx(s0+e),cz(s0+e),e<-2?1.2f:2.6f)) ok=false; if(ok) break; } if(s0>=60) s0=3;
+    int cut=0; for(;cut<64;cut+=2){ boolean ok=true; for(int e=-4;e<=24&&ok;e+=4) if(Town.solid(cx(len-cut+e),cz(len-cut+e),2.5f)) ok=false; if(ok) break; } if(cut<64) len-=cut; if(run.no.equals("4")) len-=14; /* a row of ski racks stands beside the last metres */ for(s0=3;s0<60;s0+=2){ boolean ok=true; for(int e=-7;e<=10&&ok;e+=3) if(Town.solid(cx(s0+e),cz(s0+e),e<-2?1.2f:2.6f)) ok=false; if(ok) break; } if(s0>=60) s0=3;
     if(bed==null){ gateGap=run.road?44:level==0?36:level==1?33:34; lots=new Lots(px[first+n-1],pz[first+n-1]); } build(); if(gateGap>0) gatesAlong(); 
-    ways=new Ways(this); final World me=this; final Throwable[] bad=new Throwable[1]; Thread a=new Thread(new Runnable(){public void run(){ try{ woods=Forest.far(me); }catch(Throwable e){bad[0]=e;} }}), b=new Thread(new Runnable(){public void run(){ try{ town=Town.build(me); }catch(Throwable e){bad[0]=e;} }}); a.start(); b.start(); forest(); try{ a.join(); b.join(); }catch(InterruptedException e){} if(bad[0]!=null) throw new RuntimeException(bad[0]); }  public Town town; public Forest.Far woods;
+    ways=new Ways(this); final World me=this; final Throwable[] bad=new Throwable[1]; Thread a=new Thread(new Runnable(){public void run(){ try{ woods=Forest.far(me); }catch(Throwable e){bad[0]=e;} }}), b=new Thread(new Runnable(){public void run(){ try{ town=Town.build(me); }catch(Throwable e){bad[0]=e;} }}); a.start(); b.start(); forest(); try{ a.join(); b.join(); }catch(InterruptedException e){} if(bad[0]!=null) throw new RuntimeException(bad[0]); clearGates(); }
+  /** no gate so close to a building that the turn round it ends in the wall */
+  void clearGates(){ float[] o=new float[3]; for(float[] g:gates){ float r=g[2]+7; for(int i=0;i<40&&solid.out(g[0],g[1],r,o);i++){ float side=o[0]*U.cos(g[5])+o[1]*U.sin(g[5])>=0?1:-1,l=lat(g[0],g[1],g[4])+side*.5f; if(Math.abs(l)>hw(g[4])-g[2]-2) break; g[0]+=side*.5f*U.cos(g[5]); g[1]+=side*.5f*U.sin(g[5]); } } }
+  public Town town; public Forest.Far woods;
   int idx(float s){ int i=(int)((s-ps[0])/((ps[np-1]-ps[0])/(np-1))); i=i<0?0:i>np-2?np-2:i; while(i<np-2&&ps[i+1]<=s) i++; while(i>0&&ps[i]>s) i--; return i; }
   float lerp(float[] a,float s){ int i=idx(s); return U.mix(a[i],a[i+1],U.c01((s-ps[i])/(ps[i+1]-ps[i]))); }
   public float hw(float s){ return lerp(pw,s); } public float cx(float s){ return lerp(px,s); } public float cz(float s){ return lerp(pz,s); } public float dir(float s){ return lerp(pd,s); }
@@ -55,6 +58,7 @@ public final class World extends Hill {
   public float s(float x,float z,float hint){ int a=0,b=np-1; if(hint>-900){ int c=idx(hint); a=Math.max(0,c-9); b=Math.min(np-1,c+9); } float best=1e18f,bs=0; for(int i=a;i<b;i++){ float ex=px[i+1]-px[i],ez=pz[i+1]-pz[i]; float t=U.c01(((x-px[i])*ex+(z-pz[i])*ez)/(ex*ex+ez*ez)); float dx=x-px[i]-ex*t,dz=z-pz[i]-ez*t,d=dx*dx+dz*dz; if(d<best){best=d;bs=U.mix(ps[i],ps[i+1],t);} } return bs; }
   /** start and end of this run's bridge over the main road or the Elbe, or null */
   public float[] bridge(){ boolean road=no.equals("15")||no.equals("A"); if(!road&&!no.equals("1")) return null; float a=-1,b=-1; for(float s=len-190;s<len;s+=2){ int m=misc(cx(s),cz(s)); if(road?(m&15)>4:(m>>4)>4){ if(a<0) a=s; b=s; } } return a<0?null:new float[]{a-9,b+9}; }
+  /** a car stands here: near the end of the run, and clear of the piste */ boolean parks(float x,float z){ return tileOf(x,z)>=0&&lots.edge(x,z)<=50&&off(x,z)>=7; }
   @Override public boolean sign(float x,float z,float rad){ return ways!=null&&ways.hit(x,z,rad); }
   // ---- tiles
   static final float NEAR=150;
