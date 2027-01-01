@@ -148,7 +148,7 @@ The skier you chase before you have raced a run is a recording of the game's own
 | In the game | On real snow |
 |---|---|
 | A good release gives up to about 3 m/s (10 km/h), and up to about twice that after many good moves in a row | About half a metre per second from the ski itself, so 6 to 10 times less |
-| With the pull of the hill, the speed swings by about 10 to 16 km/h within one good turn | The swing is real (measured giant slalom turns are fastest at the change of sides and slowest near the gate, [Spörri and others 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4717412)), but smaller |
+| With the pull of the hill, the speed swings by about 10 to 16 km/h within one good turn | The swing is real (measured giant slalom turns are fastest at the change of sides and slowest near the gate, [Kröll and others 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4717412)), but smaller |
 | A good landing gives up to about 2 m/s, and a soaked-up bump about 1 m/s | They only save speed that a bad one would lose |
 | Ice holds about a fifth of what good snow holds | Sharp edges hold better than that |
 | Skis flutter from about 65 km/h when they run flat, and it brakes | On good skis later, and it hardly brakes |
