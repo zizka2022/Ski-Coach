@@ -44,24 +44,34 @@ public final class Body {
     V pU=A.rot(f,-r.ang*.45f); V pF=ortho(f.rot(n,-r.twist*.5f),pU),pR=pF.cross(pU); pU=pU.rot(pR,-r.pitch*.55f); pF=ortho(pF.rot(pR,-r.pitch*.55f),pU); pR=pF.cross(pU);
     pX.set(pR);pY.set(pU);pZ.set(pF.mul(-1));
     V aU=pU.add(tUp).nrm(), aR=ortho(pR.add(tR),aU), aB=aR.cross(aU);
-    so.set(bs.mad(A,r.h).mad(f,-.10f));
+    so.set(bs.mad(A,r.h).mad(f,-.10f-r.back));
     for(int it=0;it<7;it++){
       place(r,aU,aR,aB,f,rt);
-      V d=com.sub(bs); V err=d.perp(A); if(r.fall<.5f) so.set(so.mad(err,-1.15f));
+      V d=com.sub(bs); V err=d.perp(A); if(r.fall<.99f) so.set(so.mad(err,-1.15f));
       // keep legs within reach
       float over=0; for(int s=0;s<2;s++) over=Math.max(over,hip[s].sub(ankle[s]).len()-REACH*(1-.0f));
       if(over>0) so.set(so.mad(A,-over*1.05f));
     }
+    // going down, the weight leaves the skis bit by bit
+    if(r.fall>.5f&&r.fall<.99f){ so.set(so.lerp(bs.mad(A,r.h).mad(f,-.10f-r.back),U.ss(.5f,.99f,r.fall))); place(r,aU,aR,aB,f,rt); float over=0; for(int s=0;s<2;s++) over=Math.max(over,hip[s].sub(ankle[s]).len()-REACH); if(over>0) so.set(so.mad(A,-over*1.05f)); }
     place(r,aU,aR,aB,f,rt);
     finish(r,aU,aR,aB,f,rt,n,A);
-    comGround.set(bs);
+    comGround.set(bs); if(r.roll!=0||r.flip!=0||r.loose[5]>0||r.loose[11]>0) down(r,n,f,bs);
   }
+  /** lies or rolls: the whole figure is tipped as one piece, then set on the snow with whatever is lowest, and skis that came off go to where they slid */
+  void down(Ride r,V n,V f,V bs){ V side=V.t(U.sin(r.flipTo),0,-U.cos(r.flipTo)); side=ortho(side,n).cross(n); V P=bs.lerp(pelvis,r.hips); float fl=r.flip,ro=r.roll; V[] e={new V(1,0,0),new V(0,1,0),new V(0,0,1)}; for(int i=0;i<3;i++) e[i]=e[i].rot(n,r.spin).rot(f,ro).rot(side,-fl).keep(); V P2=P.keep();
+    V[][] all={hip,knee,ankle,sole,sh,elbow,wrist,hand,tip,tail,poleTip,skiO,{pelvis,chest,neck,head,com}}; for(V[] a:all) for(V q:a) q.set(P2.add(turn(e,q.sub(P2)))); for(V[] a:new V[][]{skiF,skiU,skiR,{torso}}) for(V q:a) q.set(turn(e,q));
+    float low=9; low=lo(low,n,r.pos,pelvis,.13f); low=lo(low,n,r.pos,chest,.13f); low=lo(low,n,r.pos,head,.13f); for(int i=0;i<2;i++){ low=lo(low,n,r.pos,knee[i],.07f); low=lo(low,n,r.pos,ankle[i],.07f); low=lo(low,n,r.pos,sh[i],.09f); low=lo(low,n,r.pos,elbow[i],.05f); low=lo(low,n,r.pos,hand[i],.03f); float k=r.loose[i*6+5]*1.6f; low=lo(low,n,r.pos,tip[i],-k); low=lo(low,n,r.pos,tail[i],-k); } V up=n.mul(-low-.015f*Math.min(1,Math.abs(ro)+Math.abs(U.sin(fl))));
+    for(V[] a:all) for(V q:a) q.set(q.add(up)); for(int b=0;b<NB;b++){ int i=b*16; for(int c=0;c<3;c++){ V q=turn(e,V.t(skin[i+c*4],skin[i+c*4+1],skin[i+c*4+2])); skin[i+c*4]=q.x; skin[i+c*4+1]=q.y; skin[i+c*4+2]=q.z; } V q=P2.add(turn(e,V.t(skin[i+12],skin[i+13],skin[i+14]).sub(P2))).add(up); skin[i+12]=q.x; skin[i+13]=q.y; skin[i+14]=q.z; }
+    for(int s=0;s<2;s++){ float k=r.loose[s*6+5]; if(k<=0) continue; int o=s*6; V sf=ortho(V.t(U.sin(r.loose[o+3]),0,-U.cos(r.loose[o+3])),n),sr=sf.cross(n),O=V.t(r.loose[o],r.loose[o+1],r.loose[o+2]); float th=r.loose[o+4]; V Y=n.mul(U.cos(th)).mad(sr,U.sin(th)); if(k<1){ int i=(16+s)*16; O=V.t(skin[i+12],skin[i+13],skin[i+14]).lerp(O,k); sf=ortho(V.t(-skin[i+8],-skin[i+9],-skin[i+10]).lerp(sf,k),n); Y=V.t(skin[i+4],skin[i+5],skin[i+6]).lerp(Y,k).nrm(); } sf=ortho(sf,Y); V X=sf.cross(Y); put(16+s,X,Y,sf.mul(-1),O); tip[s].set(O.mad(sf,.90f)); tail[s].set(O.mad(sf,-.78f)); } }
+  static V turn(V[] e,V q){ return V.t(e[0].x*q.x+e[1].x*q.y+e[2].x*q.z,e[0].y*q.x+e[1].y*q.y+e[2].y*q.z,e[0].z*q.x+e[1].z*q.y+e[2].z*q.z); }
+  static float lo(float l,V n,V p,V q,float r){ return Math.min(l,(q.x-p.x)*n.x+(q.y-p.y)*n.y+(q.z-p.z)*n.z-r); }
   final float[] step=new float[4];
   /** one leg of a skating stride. u: 0 the ski lands under the hip, glides flat, .40 it is pushed out over its inside edge, .60 it leaves the snow and comes back. gives metres out from the middle, metres ahead, height, edge */
   static float[] stride(float u,float[] o){ u-=(float)Math.floor(u); float push=U.ss(.34f,.60f,u),back=U.ss(.62f,.97f,u); o[0]=.05f+.11f*U.ss(0,.34f,u)+.38f*push-.49f*back; o[1]=.10f-.12f*U.ss(0,.34f,u)-.16f*push+.18f*back; o[2]=.085f*U.ss(.60f,.70f,u)*(1-U.ss(.88f,1f,u)); o[3]=.34f*U.ss(.30f,.50f,u)*(1-U.ss(.62f,.8f,u)); return o; }
   /** where the hands hold on, or null */ V[] grip;
   /** sitting on a chairlift: seat is the point under the hips, the skis hang below the knees and the hands rest on the bar. headless: for the view through the skier's own eyes */
-  public void sit(Ride r,V seat,float yaw,V[] bar,boolean headless){ V n=V.t(0,1,0).keep(), f=V.t(U.sin(yaw),0,-U.cos(yaw)).keep(), rt=f.cross(n).keep(); r.pos.set(seat.mad(n,-.5f)); r.n.set(n); r.yaw=r.travel=yaw; r.pole=r.skate=r.tuck=r.fall=r.stiff=r.plantL=r.plantR=r.air=r.bend=r.headYaw=r.twist=0; fwd.set(f); right.set(rt); nrm.set(n); axis.set(n);
+  public void sit(Ride r,V seat,float yaw,V[] bar,boolean headless){ V n=V.t(0,1,0).keep(), f=V.t(U.sin(yaw),0,-U.cos(yaw)).keep(), rt=f.cross(n).keep(); r.pos.set(seat.mad(n,-.5f)); r.n.set(n); r.yaw=r.travel=yaw; r.roll=r.flip=r.spin=r.back=r.loose[5]=r.loose[11]=0; r.pole=r.skate=r.tuck=r.fall=r.stiff=r.plantL=r.plantR=r.air=r.bend=r.headYaw=r.twist=0; fwd.set(f); right.set(rt); nrm.set(n); axis.set(n);
     V pU=n.mad(f,-.10f).nrm(), pF=ortho(f,pU), pR=pF.cross(pU); pX.set(pR); pY.set(pU); pZ.set(pF.mul(-1)); V tU=n.mad(f,.04f).nrm(), tF=ortho(f,tU), tR=tF.cross(tU); cX.set(tR); cY.set(tU); cZ.set(tF.mul(-1)); torso.set(tU); V aU=pU.add(tU).nrm(), aR=ortho(pR.add(tR),aU), aB=aR.cross(aU); pelvis.set(seat.mad(n,.10f));
     for(int s=0;s<2;s++){ float sg=s==0?-1:1; hip[s].set(pelvis.mad(pX,sg*.095f)); knee[s].set(hip[s].mad(f.mad(n,-.10f).mad(rt,sg*.10f).nrm(),THIGH)); V sf=f.mad(n,.10f).mad(rt,sg*.05f).nrm(), sr=ortho(rt,sf), Y=sr.cross(sf); ankle[s].set(knee[s].mad(n.mad(f,-.16f).nrm(),-SHIN)); V O=ankle[s].mad(Y,-(BIND+.13f)); skiO[s].set(O); skiF[s].set(sf); skiU[s].set(Y); skiR[s].set(sr); V Z=sf.mul(-1); put(16+s,sr,Y,Z,O); bone(s==0?12:15,sr,Y,Z,O.mad(Y,BIND),sg*.11f,0,0); sole[s].set(O); tip[s].set(O.mad(sf,.90f)); tail[s].set(O.mad(sf,-.78f)); }
     V ab=pelvis.mad(pY,.095f), ch=ab.mad(aU,.21f); chest.set(ch); neck.set(ch.mad(cY,.285f)); for(int s=0;s<2;s++) sh[s].set(ch.mad(cX,(s==0?-1:1)*.185f).mad(cY,.205f)); grip=bar; finish(r,aU,aR,aB,f,rt,n,n); grip=null; if(headless){ V z=new V(); put(3,z,z,z,neck); } }
@@ -92,7 +102,7 @@ public final class Body {
       // both poles: the hands start high in front, press down past the hips and swing on behind, then come forward again
       V spot2=null; if(r.pole>.01f){ float u=r.cyc-(float)Math.floor(r.cyc), q=U.c01(u/PUSH), fwd1=u<PUSH?U.mix(.46f,-.40f,q*(1.25f-.25f*q)):u<PUSH+.12f?U.mix(-.40f,-.52f,U.ss(PUSH,PUSH+.12f,u)):U.mix(-.52f,.46f,U.ss(PUSH+.12f,.97f,u)), px=U.mix(.40f,-1.22f,q); V g=r.pos.mad(rt,sg*(.145f+.21f)).mad(f,px+.06f).mad(n,.005f); float up0; if(u<PUSH){ up0=(float)Math.sqrt(Math.max(.2f,1.27f-(fwd1-px)*(fwd1-px))); spot2=g; } else up0=U.mix((float)Math.sqrt(1.27f-.82f*.82f)+.06f,1.13f,U.ss(PUSH+.05f,.97f,u)); V h=r.pos.mad(rt,sg*(.145f+.19f-.05f*q)).mad(f,fwd1+.06f).mad(n,up0); t=t.lerp(h,r.pole); }
       if(r.tuck>0) t=t.lerp(S.mad(tf,.41f).mad(tr,-sg*.115f).mad(up,-.06f),r.tuck);
-      if(r.fall>0) t=t.lerp(S.mad(tf,.28f).mad(tr,sg*.34f).mad(up,.10f*sg),r.fall);
+      if(r.fall>0) t=t.lerp(r.arms<.6f?S.mad(tf,.30f).mad(tr,-sg*.05f).mad(up,-.16f):sg==r.side?S.mad(tf,.24f).mad(tr,sg*.38f).mad(up,-.22f):S.mad(tf,.18f+.16f*(1.1f-r.arms)).mad(tr,sg*(.46f-.7f*(1.1f-r.arms))).mad(up,.20f-.5f*(1.1f-r.arms)),r.fall);
       if(grip!=null) t=grip[s];
       V d=t.sub(S); float full=UA+FA+HAND, L=U.cl(d.len(),.2f,full-.012f); V dn=d.nrm(); float F2=FA+HAND, ca=U.cl((UA*UA+L*L-F2*F2)/(2*UA*L),-1,1), sa=(float)Math.sqrt(1-ca*ca);
       V pole=ortho(up.mul(-1).mad(tr,sg*(.55f+.5f*r.arms-.35f*r.tuck)).mad(tf,-.45f),dn); V E=S.mad(dn,UA*ca).mad(pole,UA*sa); V H=S.mad(dn,L);

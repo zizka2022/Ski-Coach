@@ -9,6 +9,7 @@ An Android game you can ski down a mountain in, and a coach that shows you how t
 - **Carve or skid:** keep your thumb still and the skis cut two thin lines, quiet and fast. Pull it down while you hold and your legs push the tails round: the skis brush a wide band, spray and slow you. Both are right, each in its place. A bar shows how much of each turn was cut and how much was brushed.
 - **Ski round the brushes:** short red and blue brushes stand at the insides of the turns on every run, as in a ski club's training. Dots show how many of a set you have rounded, and the game keeps your best for each run.
 - **A hill that answers:** jump from the bumps between the blue flags or soak them up, land with soft legs, glide over the ice, skate left and right on the flat.
+- **Wobble, save it or fall:** hold a hard turn too long or land badly and you lose balance. You see it coming, and the right move saves you. If not, you slide, sit down or roll over, a ski may come off, and you get up again in seconds. The game tells you why you fell and shows it again after the run.
 - **With coach:** the coach skis ahead of you down any run, carves where it is wide and skids where it is steep, narrow or icy, and says which. A blue line shows the turns, thin for a carve and wide for a skid, and a yellow mark shows each place to change sides.
 - **Watch your turns:** after a run you see your own fall, one of your carves and one of your skids again, slowly and from any side, with the same arrows as in the lessons.
 - **Someone to chase:** in a race you ski against your own best run, or against your usual pace on a run you have not raced yet.
@@ -23,7 +24,7 @@ You may use, change and share Ski Coach for free, but not commercially: see [Lic
 
 ## Install it on a Samsung tablet or phone
 
-**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.23, about 11 MB, for Android 8 or newer)
+**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.24, about 11 MB, for Android 8 or newer)
 
 1. Open this page on the tablet and tap the link above. If the browser warns about the file type, tap **Download anyway**.
 2. Open the downloaded file. Find it in **My Files > Downloads** if it does not open by itself.
@@ -92,6 +93,7 @@ mkdir -p out && ./run.sh T6    # taps every button
 | `T43` | goes round the brushes on every run and counts them |
 | `T44` | changes sides where the coach does on every run, and checks that the game calls it the right moment |
 | `T45` | skiers rush at buildings, walls, fences and cars at both ends of every run: nobody gets in, nobody gets stuck, and the way stays open |
+| `T47` | lets seven kinds of players lose balance, save it and fall, and watches every kind of fall: it stops, the skier gets up, the body never jumps or sinks into the snow |
 | `T46` | skis the same slopes with carves, steered turns and skids, and checks that speed, slide and edge tell them apart and that the thumb is read right on phones and tablets |
 | `T37` | which birds may call where, when and in what weather. `T37 slopes` goes along every run |
 | `T20` | turn radius, forces, glide and stopping on an even slope. `T20 crowd` checks the other skiers |

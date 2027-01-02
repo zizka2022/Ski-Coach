@@ -3,12 +3,12 @@ package ski;
 final class Both {
   /** the calls: 1 carve, 0 skid. First one at a time, then mixed */ static final int[] ASK={1,1,0,0,1,0,1,0};
   final App a; int at,tries,wrongs; boolean won; float slow=1,msgT,cutSum; String m1="",m2=""; int mc; Both(App a){ this.a=a; }
-  void start(){ Hill h=a.hill(App.HK); a.r.hill(h,R.Light.day(3)); at=tries=wrongs=0; won=false; msgT=0; slow=1; a.r.skiers.add(a.me); a.sim=new Sim(h); a.sim.game=true; a.finished=false; a.feel.start(true); place(); }
+  void start(){ Hill h=a.hill(App.HK); a.r.hill(h,R.Light.day(3)); at=tries=wrongs=0; won=false; msgT=0; slow=1; a.r.skiers.add(a.me); a.sim=new Sim(h); a.sim.game=a.sim.steady=true; a.finished=false; a.feel.start(true); place(); }
   void place(){ Sim m=a.sim; m.startAt(45,0,9f); a.log.clear(); a.acc=0; a.r.trails.clear(); a.r.puffs.clear(); a.copy(); a.camYaw=0; a.snap(); }
   void say(String s,String t,int c){ m1=s; m2=t; mc=c; msgT=3.4f; }
   void frame(){ Sim m=a.sim; Ui ui=a.ui; float dt=a.dt; boolean ready=a.mt>.8f||at>0||tries>0;
     if(!won&&ready){ a.input(); boolean steer=Math.abs(m.steer)>.3f; slow=U.damp(slow,at<4&&steer&&m.speed>4?.55f:1,6,dt); /* the first ones in slow motion */ a.acc+=dt*slow; float h=1/120f; while(a.acc>=h){ a.acc-=h; m.step(h); a.feel.step(m); TurnLog.Turn t=a.log.step(m,h); if(t!=null&&!won) judge(t); a.events(); } a.feel.frame(m,dt); a.copy(); a.r.trails.lay(0,a.me,m.H); a.r.puffs.spray(a.me,dt*slow,m.speed); }
-    a.r.puffs.step(dt*slow); a.chase(dt,false); a.sounds(m); if(!won&&(m.prog>m.H.len-35||m.state==Sim.FALL&&m.fallT>1.6f)) place();
+    a.r.puffs.step(dt*slow); a.chase(dt,false); a.sounds(m); if(!won&&(m.prog>m.H.len-35||m.state==Sim.FALL&&m.fallT>2.4f)) place();
     ui.oy=-ui.M; if(ui.icon(Ui.X,ui.insL+58,58,28,0xee1b2940,Ui.WHITE)) a.go(App.LESSON); if(a.homeIcon()) a.go(App.HOME);
     if(!won){ boolean c=ASK[at]==1; int col=c?Ui.YEL:Feel.SKID; String t=c?"Carve":"Skid",u=a.steerMode==1&&a.host.hasTilt()?c?"Tilt, keep your thumbs off the glass, change sides at gold":"Tilt and hold one thumb on the glass":c?"Hold a side, thumb still, let go at gold":"Hold a side and pull that thumb down"; float w=Math.max(ui.tw(u,23,0),260)+60; ui.rect(ui.W/2-w/2,22,w,96,20,0xee101a2a); ui.text(t,ui.W/2,64,40,1,col,1); ui.text(u,ui.W/2,100,23,0,Ui.WHITE,1);
       for(int i=0;i<ASK.length;i++){ float x=ui.W/2+(i-(ASK.length-1)/2f)*34; int q=ASK[i]==1?Ui.YEL:Feel.SKID; ui.disc(x,140,10,i<at?q:0xcc101a2a); ui.ring(x,140,10,i==at?3.5f:2,i<=at?q:0x88ffffff); }

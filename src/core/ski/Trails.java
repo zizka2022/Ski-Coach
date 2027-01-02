@@ -22,11 +22,14 @@ public final class Trails {
       // a straight ski leaves its print at the tail, a turned one scrapes along its whole length: there the track starts right behind the ski
       float turned=U.ss(.12f,.34f,side), cot=side<.05f?0:U.cos(sl)/U.sin(sl)*turned;
       V t=V.t(U.sin(r.travel),0,-U.cos(r.travel)), ac=V.t(-t.z,0,t.x); V ctr=V.t(c.x,0,c.z).mad(t,-(1-turned)*(.02f+.77f*Math.abs(U.cos(sl)))-turned*.05f);
-      float step=ctr.sub(p.last).len(); boolean far=!p.on||step>=(skid>.3f?.16f:.24f);
       // the two tracks never lie over each other: each keeps to its side of the line between the skis
-      float gap=Math.abs(s.b.sole[1].sub(s.b.sole[0]).dot(ac))*.5f, loose=.045f+ridge*3.4f, ul=half+loose, ur=half+loose; if(k==1) ul=Math.min(ul,gap); else ur=Math.min(ur,gap); 
-      V a=ctr.mad(ac,-ul).mad(t,U.cl(-ul*cot,-.85f,.85f)),b=ctr.mad(ac,ur).mad(t,U.cl(ur*cot,-.85f,.85f)); a.y=H.y(a.x,a.z)+.003f;b.y=H.y(b.x,b.z)+.003f; ridge*=way; float al=p.along+(p.on?step:0);
-      p.live=p.on&&step<3f; if(p.live){ one.clear(); V q=p.ac; vert(p.l,-p.ul,p.half,p.deep,p.skid,q,p.ridge,p.along);vert(p.r,p.ur,p.half,p.deep,p.skid,q,p.ridge,p.along);vert(b,ur,half,deep,skid,ac,ridge,al);vert(p.l,-p.ul,p.half,p.deep,p.skid,q,p.ridge,p.along);vert(b,ur,half,deep,skid,ac,ridge,al);vert(a,-ul,half,deep,skid,ac,ridge,al);one.flip(); Gx.bindBuffer(G.ARRAY_BUFFER,vb);Gx.bufferSubData(G.ARRAY_BUFFER,(far?head:MAX+slot*2+k)*6*VS,one); if(far){ head=(head+1)%MAX;total++;p.live=false; } } if(!far) continue;
-      p.fresh=p.on?Math.min(1,p.fresh+.34f):.05f; p.on=true;p.l.set(a);p.r.set(b);p.ac.set(ac);p.ul=ul;p.ur=ur;p.half=half;p.deep=deep;p.skid=skid;p.ridge=ridge;p.along=al;p.last.set(ctr); } }
+      float gap=Math.abs(s.b.sole[1].sub(s.b.sole[0]).dot(ac))*.5f, loose=.045f+ridge*3.4f, ul=half+loose, ur=half+loose; if(k==1) ul=Math.min(ul,gap); else ur=Math.min(ur,gap);
+      piece(p,slot*2+k,ctr,t,ac,ul,ur,cot,half,deep,skid,ridge*way,skid>.3f?.16f:.24f,H); } }
+  /** what a sliding body leaves: a broad, shallow, smooth hollow with snow pushed out on both sides */
+  void drag(int slot,V c,float travel,float half,float deep,Hill H){ V t=V.t(U.sin(travel),0,-U.cos(travel)),ac=V.t(-t.z,0,t.x); piece(pens[slot*2],slot*2,V.t(c.x,0,c.z),t,ac,half+.10f,half+.10f,0,half,deep,.8f,.012f,.16f,H); pens[slot*2+1].on=pens[slot*2+1].live=false; }
+  private void piece(Pen p,int id,V ctr,V t,V ac,float ul,float ur,float cot,float half,float deep,float skid,float ridge,float every,Hill H){ float step=ctr.sub(p.last).len(); boolean far=!p.on||step>=every;
+      V a=ctr.mad(ac,-ul).mad(t,U.cl(-ul*cot,-.85f,.85f)),b=ctr.mad(ac,ur).mad(t,U.cl(ur*cot,-.85f,.85f)); a.y=H.y(a.x,a.z)+.003f;b.y=H.y(b.x,b.z)+.003f; float al=p.along+(p.on?step:0);
+      p.live=p.on&&step<3f; if(p.live){ one.clear(); V q=p.ac; vert(p.l,-p.ul,p.half,p.deep,p.skid,q,p.ridge,p.along);vert(p.r,p.ur,p.half,p.deep,p.skid,q,p.ridge,p.along);vert(b,ur,half,deep,skid,ac,ridge,al);vert(p.l,-p.ul,p.half,p.deep,p.skid,q,p.ridge,p.along);vert(b,ur,half,deep,skid,ac,ridge,al);vert(a,-ul,half,deep,skid,ac,ridge,al);one.flip(); Gx.bindBuffer(G.ARRAY_BUFFER,vb);Gx.bufferSubData(G.ARRAY_BUFFER,(far?head:MAX+id)*6*VS,one); if(far){ head=(head+1)%MAX;total++;p.live=false; } } if(!far) return;
+      p.fresh=p.on?Math.min(1,p.fresh+.34f):.05f; p.on=true;p.l.set(a);p.r.set(b);p.ac.set(ac);p.ul=ul;p.ur=ur;p.half=half;p.deep=deep;p.skid=skid;p.ridge=ridge;p.along=al;p.last.set(ctr); }
   void draw(){ int n=Math.min(total,MAX); if(limit>=0)n=Math.min(n,limit); Gx.bindVertexArray(vao); Gx.drawArrays(G.TRIANGLES,0,n*6); if(limit<0) for(int i=0;i<32;i++) if(pens[i].live) Gx.drawArrays(G.TRIANGLES,(MAX+i)*6,6); }
 }

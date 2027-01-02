@@ -197,3 +197,23 @@ Pulling down also lets you skid a little or a lot and change your mind in the mi
 **What the skis do.** In a carve the skis point 2 or 3 degrees away from the way you travel, in a full skid about 22, with the edge about 30 degrees flatter. Linked skids settle at about 16 to 29 km/h on the runs, carves at 57 to 66. One skidded turn takes about 30 km/h off a speed of 54, a carve held just as long about 10. A hard carve above 45 km/h costs more speed than on real snow, so that the game stays as fast as 1.22.1. Below about 25 km/h no turn on these skis is a clean carve, as on snow.
 
 **Where the game asks for which.** A skid on snow steeper than about 19 degrees, on runs narrower than 13 m, on ice and above 72 km/h. A carve where it is flatter than about 14 degrees, wider than 18 m and slower than 54 km/h. Anywhere else both are fine. These limits are ours. The sources only say steep, narrow, icy and fast.
+
+# Falls (version 1.24)
+**How skiers really fall.** Read and looked at on 2 January 2027.
+- **Most falls happen in a turn.** In [Posch and others 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC9165279/), 392 recreational skiers told how they fell: turning was the usual moment, and catching an edge the usual cause of a fall to the front (67 to 75%).
+- **Leaning in.** [Spörri, Müller and Kröll 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8847912/) show a racer picture by picture: balance goes to the inside, the outside ski gets light, the hip comes down and they slide for metres on their side, one arm up, the outside leg in the air. The skis end up below the body.
+- **An edge that lets go and bites again.** [Bere and others 2011](https://bjsm.bmj.com/content/45/16/1294) looked at 20 falls of World Cup racers on film. Most began with a mistake in technique or line, and in half of them the outside ski lost its grip and caught again.
+- **Sitting back.** [Vermont Ski Safety](https://vermontskisafety.com/research/tips/): hips below the knees, uphill arm back, uphill ski light. What brings it back: arms forward, feet together, hands over the skis. And when you are down, stay down until you have stopped.
+
+**How the game does it.** Balance goes for a reason, and you see and feel it going for about a second before you fall. What saves it is what saves it on snow.
+
+| What you do | What happens | What saves it |
+|---|---|---|
+| Hold a hard turn on past gold above about 40 km/h, or hold an edge on ice | You lean into the hill and the outside ski lifts off | Let go, or pull your thumb down and skid |
+| Land roughly and turn at once | You sit back and the tips get light | Press both sides: bend and come forward. Doing nothing helps too, only slower |
+| Let a skid go all at once, or slide off ice onto grippy snow | An edge bites and throws you to the outside | Let go until the skis point where you travel |
+| Run straight and very fast | The skis flutter (since 1.22) | Press a side |
+
+A fall is a slide on the hip, a seat in the snow or a roll, by cause and speed. In a roll above about 25 km/h one ski comes off, above about 45 km/h both. Slides end after 2 to 4 seconds and up to about 30 m. Real slides on steep, hard snow can go on much longer. Skis come back to your feet by themselves, which they don't on a real slope. For seven seconds after a fall balance is easier to keep. Time runs a little slower while you wobble, so there is time to do something. Nobody gets hurt in this game.
+
+**Who falls.** Test players on nine runs, three times each: one who skids every turn never lost balance. An average one wobbled two or three times a run, and never fell from it when they let go within a third of a second. The same player without any correction fell about every second run. On the easiest two runs nobody fell this way, and neither did a player who changes sides where the coach does.

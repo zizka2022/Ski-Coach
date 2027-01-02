@@ -16,7 +16,7 @@ public final class Sim {
   static final float HOLD_BRAKE=.42f; /** how far a full skid points the skis away from the way they travel, degrees */ static final float SLIDE=28; /** the plough of a brushed ski, as a share of the weight, on top of what the turn itself costs */ static final float SCRAPE=.05f; /** work of a hard edge, as a share of the weight */ float cutW; static final float CW=.52f;
   // the skid that is being done: how long, its mean slip and how even it is
   float skT,skSum,skSq,skV; int skN; /** of the last turn: 1 all carved, 0 all skidded */ public float carved=1; /** what a skid did to the speed, m/s, and how far the skis pointed away from the travel, degrees */ public float skDv,skSlip;
-  void clearGame(){ with=0; skid=inSkid=skT=skSum=skSq=skV=0; skN=0; charge=ripe=over=relPow=popP=popDir=flow=pressT=idle=gain=given=oh=op=oa=deep=legs=bothT=offT=soak=down=airPress=ice=wob=beat=skateS=0; popT=tapT=9; row=rel=pressD=land=tapD=tap=0; hop=press=false; }
+  void clearGame(){ with=0; skid=inSkid=skT=skSum=skSq=skV=0; skN=0; charge=ripe=over=relPow=popP=popDir=flow=pressT=idle=gain=given=oh=op=oa=ol=ot=oy=deep=legs=bothT=offT=soak=down=airPress=ice=wob=beat=skateS=0; popT=tapT=9; row=rel=pressD=land=tapD=tap=0; hop=press=false; }
   float steep(){ return (float)Math.sqrt(Math.max(0,1-n.y*n.y)); }
   /** the angle across the run at which a loaded ski gives most back: a little after the middle of the turn. Further round on steep snow, sooner where the run is narrow */
   /** with the coach: how far across the hill the coach's line goes before its next change, else 0 */ float with; /** with the coach the right moment lasts longer, up to the yellow mark, in degrees */ float slack(){ return with>0?14:0; } float best(){ return with>0?with:(U.mix(13,37+8*U.ss(.15f,.45f,steep()),U.ss(4,14.5f,H.hw(prog)))-6*U.ss(12.5f,18,speed))*U.DEG; }
@@ -37,13 +37,13 @@ public final class Sim {
   /** the legs push off: a small hop on even snow, a real jump from the top of a roll */
   void spring(){ if(state!=GROUND||speed<2.5f||bothT<.05f) return; float q=legs*(1-U.ss(.62f,1.05f,bothT)); if(q<.25f) return; hop=true; v.set(v.mad(n,q*2.45f)); state=AIR; airT=0; airY=p.y; airPress=0; down=.4f; compV+=1.1f*q; }
   void grade(float sl){ float soft=airPress<.02f?0:airPress<.62f?1:.55f; legs=Math.max(legs,soft*.6f); if(lastAir<.42f) return; float a=Math.abs(sl); land=a<.17f&&soft>.9f?3:a<.36f&&impact<5.2f+3*soft?2:1;
-    if(land==3){ row++; flow=Math.min(1,flow+.15f); give((.08f+.95f*U.ss(.40f,1.2f,lastAir))*(1-U.ss(F0,F1,speed))); } else if(land==2) flow=Math.min(1,flow+.05f); else { row=0; flow*=.5f; v.set(v.mul(.86f)); } stuck=press; if(press) bothT=.12f; }
+    if(land==3){ row++; flow=Math.min(1,flow+.15f); give((.08f+.95f*U.ss(.40f,1.2f,lastAir))*(1-U.ss(F0,F1,speed))); } else if(land==2) flow=Math.min(1,flow+.05f); else { row=0; flow*=.5f; v.set(v.mul(.86f)); off(T_BACK,.46f+.22f*U.ss(4,9,impact)*(1-soft)); } stuck=press; if(press) bothT=.12f; }
   /** on the flat each change of side is a skating push, and an even beat makes it stronger */
   void skate(float want,float dt){ tapT+=dt; skateS=U.damp(skateS,tapT<.95f&&speed<11?1:0,tapT<.95f?9:4,dt); int d=want>.5f?1:want<-.5f?-1:0; boolean flat=steep()<.085f&&speed<10.8f&&state==GROUND&&brakeS<.2f; if(!flat){ tapD=d; beat=0; tapT=Math.max(tapT,1.2f); return; } if(d==0||d==tapD) return; tapD=d; float b=tapT; if(b<.22f) return; tapT=0; if(b>1.15f){ beat=0; tap=1; give(.35f*(1-U.ss(6.5f,10.5f,speed))); return; }
     boolean even=beat>0&&Math.abs(b-beat)<beat*.24f; beat=beat>0?U.mix(beat,b,.5f):b; tap=even?3:2; if(even) flow=Math.min(1,flow+.04f); give((even?1.15f:.75f)*(1-U.ss(6.5f,10.6f,speed))); float u=d>0?.18f:.68f,f=r.cyc-(float)Math.floor(r.cyc),e=u-f; if(e>.5f)e-=1; if(e<-.5f)e+=1; r.cyc+=e*.6f+(r.cyc<2?1:0); }
   /** how long until the skis are down again */
   float fallTime(){ for(float t=.04f;t<2.4f;t+=.06f) if(p.y+v.y*t-.5f*GR*t*t<H.y(p.x+v.x*t,p.z+v.z*t)) return t; return 2.4f; }
-  public void start(float x,float d,float sp,float yw){ p.set(x,H.y(x,-d),-d); prog=d; ref=0; H.normal(p.x,p.z,n); yaw=yw; V f=Body.ortho(V.t(U.sin(yw),0,-U.cos(yw)),n); v.set(f.mul(sp)); state=GROUND; edge=steer=brakeS=lean=tuckS=0; clearGame(); wR=.5f; fa=0; load=1; comp=compV=0; acc.set(0,0,0); fallT=0; travel=yw; straight=0; plantT=9; r.fall=0; speed=sp; r.h=.87f; r.pitch=.42f; pose(1f/60); }
+  public void start(float x,float d,float sp,float yw){ drop.kind=0; tip=peak=iceWas=0; tipK=0; r.roll=r.flip=r.back=r.spin=0; java.util.Arrays.fill(r.loose,0); p.set(x,H.y(x,-d),-d); prog=d; ref=0; H.normal(p.x,p.z,n); yaw=yw; V f=Body.ortho(V.t(U.sin(yw),0,-U.cos(yw)),n); v.set(f.mul(sp)); state=GROUND; edge=steer=brakeS=lean=tuckS=0; clearGame(); wR=.5f; fa=0; load=1; comp=compV=0; acc.set(0,0,0); fallT=0; travel=yw; straight=0; plantT=9; r.fall=0; speed=sp; r.h=.87f; r.pitch=.42f; pose(1f/60); }
   /** start at a point of the run, metres sideways from its middle */
   public void startAt(float s,float off,float sp){ if(!H.real){ start(H.cx(s)+off,s,sp,0); return; } V q=H.at(s,off,new V()); start(q.x,-q.z,sp,H.dir(s)); prog=s; ref=H.dir(s); ry=0; pose(1f/60); }
   void where(){ prog=H.s(p.x,p.z,prog); ref=H.dir(prog); ry=U.wrap(yaw-ref); }
@@ -53,7 +53,7 @@ public final class Sim {
     if(game) load(want,dt); boolean fl=game&&popT<.5f&&popP>.3f; skid=U.damp(skid,state==GROUND&&brakeS<.5f?inSkid*U.ss(.15f,.5f,Math.abs(want)):0,inSkid>skid?6.5f:5,dt); steer=U.damp(steer,want,Math.abs(want)>Math.abs(steer)||want*steer<0?fl?10f:6.0f:fl?9f:4.2f,dt); brakeS=U.damp(brakeS,brake&&state==GROUND?1:0,7,dt);
     speed=v.len(); V f=Body.ortho(V.t(U.sin(yaw),0,-U.cos(yaw)),n), rt=f.cross(n);
     if(state==AIR){ v.set(v.mad(V.t(0,1,0),-GR*dt)); if(game){ down=fallTime(); airPress=press?airPress+dt:0; } yaw+=steer*(game?.9f:.4f)*dt+U.wrap((float)Math.atan2(v.x,-v.z)-yaw)*1.8f*dt; p.set(p.mad(v,dt)); airT+=dt; float h=H.y(p.x,p.z); if(p.y<=h){ H.normal(p.x,p.z,n); impact=-v.dot(n); p.y=h; v.set(v.perp(n)); lastAir=airT; justLanded=true; state=GROUND; compV=-Math.min(impact,8)*.55f; float sl=Math.abs(U.wrap(yaw-(float)Math.atan2(v.x,-v.z))); if(impact>9.5f+(game&&airPress>.02f?2.5f:0)||sl>1.3f&&speed>6) fall("Hard landing"); else if(game) grade(sl); } collide(); load=U.damp(load,0,14,dt); pose(dt); return; }
-    if(state==FALL){ walls(dt); fallT+=dt; float a=Math.max(0,1-dt*(1.1f+.15f*speed)-dt*2.2f/Math.max(speed,.5f)); V gt=V.t(0,-GR,0).mad(n,GR*n.y); v.set(v.mul(a).mad(gt,dt*.35f)); p.set(p.mad(v,dt)); p.y=H.y(p.x,p.z); v.set(v.perp(n)); pose(dt); return; }
+    if(state==FALL){ walls(dt); things(); drop.step(dt); pose(dt); return; }
     // ---- on snow. Figures and sources: SOURCES.md, "How the skiing works"
     cutW=0; float vf=v.dot(f), vl=v.dot(rt), N=GR*n.y*U.cl(load,.4f,2.2f), st=Math.abs(steer), off=H.off(p.x,p.z), deep=U.ss(-.5f,2.5f,off); V gt=V.t(0,-GR,0).mad(n,GR*n.y); float al=gt.dot(rt), af=gt.dot(f);
     // which way the skier travels over the snow, and what the hill pulls across that way
@@ -67,7 +67,7 @@ public final class Sim {
       // skating: each push goes out to the side, but the way on stays along the run
       if(game&&skateS>.02f) turn=turn*(1-.72f*skateS)-skateS*U.cl(ry*1.1f+U.cl(H.lat(p.x,p.z,prog)*.03f,-.2f,.2f),-.6f,.6f)/go*1.4f;
       // the push across the travel that this path needs, and the lean and edge that go with it
-      need=(go*go*turn-ga)/N; float hold=Math.abs(need), cap=HOLD*(1-.35f*deep)*(1-.80f*ice); boolean over=hold>cap; if(over) need=Math.signum(need)*cap; Fs=need*N;
+      need=(go*go*turn-ga)/N; float hold=Math.abs(need), cap=HOLD*(1-.35f*deep)*(1-.80f*ice); if(tipK==T_IN) cap*=1-.35f*tip; boolean over=hold>cap; if(over) need=Math.signum(need)*cap; Fs=need*N;
       float Q=(float)Math.atan(need), th=Q+Math.signum(need)*U.ss(.03f,.35f,Math.abs(need))*(12-20*skid)*U.DEG; /* tipped further than the push from the snow, a ski cuts. Tipped less, it slips */ if(speed<2.5f) th=U.mix(steer*14*U.DEG,th,speed/2.5f); edge=U.damp(edge,th,10,dt);
       // an edged ski turns by its own shape: radius = sidecut times cos(edge). Anything tighter has to be pivoted, and that skids. So does a push the snow can't hold
       // keep pressing past the middle of the turn and the skis are pushed round further: they skid and brake, as at the end of a real turn
@@ -98,7 +98,7 @@ public final class Sim {
     if(speed>.4f) travel=(float)Math.atan2(v.x,-v.z); else travel=yaw;
     V a=v.sub(pv).mul(1/dt); float k=1-(float)Math.exp(-dt*11); acc.set(acc.lerp(a,k)); V F=acc.add(V.t(0,GR,0)); load=U.damp(load,F.len()/GR,16,dt); f=Body.ortho(V.t(U.sin(yaw),0,-U.cos(yaw)),n);rt=f.cross(n); float ln=(float)Math.atan2(F.dot(rt),Math.max(F.dot(n),2)); lean=U.damp(lean,U.cl(ln,-1.02f,1.02f),12,dt);
     straight=Math.abs(steer)<.10f&&!brake?straight+dt:0; tuckS=U.damp(tuckS,autoTuck&&straight>.7f&&speed>10&&!feet?1:0,4.5f,dt);
-    if(game){ float fast=U.ss(18.2f,24.5f,speed)-.25f*U.ss(.8f,1,wob)*(speed<23?1:0); wob=Math.abs(steer)<.35f&&!press?Math.min(1.05f,wob+fast*.30f*dt-(fast<=0?.9f*dt:0)):wob-.7f*dt; if(wob<0) wob=0; if(wob>1) fall("Your skis began to flutter"); }
+    if(game){ float fast=U.ss(18.2f,24.5f,speed)-.25f*U.ss(.8f,1,wob)*(speed<23?1:0); wob=Math.abs(steer)<.35f&&!press?Math.min(1.05f,wob+fast*.30f*dt-(fast<=0?.9f*dt:0)):wob-.7f*dt; if(wob<0) wob=0; if(wob>1) fall(Fall.FLUTTER); else balance(want,U.wrap(yaw-travel),dt); }
     collide(); pose(dt); }
   /** slope under the skis, taken just behind the boots so a take-off keeps its angle */
   void ground(){ float k=U.ss(4,9,speed)*.95f; H.normal(p.x-U.sin(travel)*k,p.z+U.cos(travel)*k,n); }
@@ -112,7 +112,26 @@ public final class Sim {
   void round(Solid q,float dt){ if(state!=GROUND||speed>1.6f||halt||!q.out(p.x,p.z,.55f,so)){ held2=speed>1.6f?0:Math.max(0,held2-dt); return; } held2+=dt; float nx=so[0],nz=so[1],side=nz*U.sin(ref)+nx*U.cos(ref)>=0?1:-1, to=(float)Math.atan2(nz*side,nx*side); if(nx*U.sin(ref)-nz*U.cos(ref)>-.1f) to=ref; yaw+=U.cl(U.wrap(to-yaw),-3f*dt,3f*dt); v.x+=(nx*.6f+U.sin(to))*2.6f*dt; v.z+=(nz*.6f-U.cos(to))*2.6f*dt; if(held2>2.4f){ held2=0; recover(); } }
   /** how long the skier has not got anywhere */ float idle0;
   void collide(){ walls(1/120f); if(state==FALL){ idle0=0; return; } if(game&&!halt&&!brake&&!feet&&state==GROUND&&speed<.3f){ idle0+=1/120f; if(idle0>3){ idle0=0; recover(); } } else idle0=0; if(H.sign(p.x,p.z,.28f)){ if(speed>2.5f) fall("You hit a sign"); else v.set(v.mul(-.3f)); return; } int t=H.hit(p.x,p.z,.28f); if(t>=0){ if(speed>2.5f) fall("You hit a tree"); V c=V.t(p.x-H.trees[t*8],0,p.z-H.trees[t*8+2]).nrm(); v.set(v.mad(c,-v.dot(c)*1.35f)); p.set(p.mad(c,.08f)); } }
-  public void fall(String why){ if(state==FALL)return; state=FALL; fallT=0; justFell=true; fellWhy=why; v.set(v.mul(.72f)); }
+  public void fall(String why){ if(state==FALL)return; state=FALL; fallT=0; justFell=true; fellWhy=why; drop.start(why,v.len()); tip=peak=0; tipK=0; }
+  /** the fall itself */ public final Fall drop=new Fall(this);
+  /** on the feet again after a fall, across the hill, and pushing off */
+  void up(){ clearGame(); charge=0; edge=steer=brakeS=lean=0; load=1; compV=comp=0; calmT=7; speed=.9f; v.set(Body.ortho(V.t(U.sin(yaw),0,-U.cos(yaw)),n).mul(.9f)); acc.set(0,0,0); travel=yaw; plantT=9; wR=.5f; fa=0; }
+  /** trees and posts stop a slide too */
+  void things(){ int t=H.hit(p.x,p.z,.3f); float cx=0,cz=0; boolean h=t>=0; if(h){ cx=H.trees[t*8]; cz=H.trees[t*8+2]; } else for(int i=0;i+1<posts.length;i+=2){ float x=p.x-posts[i],z=p.z-posts[i+1]; if(x*x+z*z<.7f){ cx=posts[i]; cz=posts[i+1]; h=true; break; } } if(!h) return; V c=V.t(p.x-cx,0,p.z-cz).nrm(); float in=v.dot(c); if(in<0) v.set(v.mad(c,-in*1.2f).mul(.5f)); p.set(p.mad(c,.06f)); }
+  // ---- balance: it goes for a reason, it can be seen and felt going, and the right move brings it back
+  /** how far out of balance the skier is, 1 is a fall */ public float tip; /** what is wrong: leaning in, sitting back, a caught edge */ public int tipK; public static final int T_IN=1,T_BACK=2,T_EDGE=3; /** set for one step when a wobble was saved */ public int saved; float peak,tipT,iceWas; /** seconds after a fall in which balance is easier to keep */ float calmT; /** on for practice: a wobble, but no fall from it */ public boolean steady;
+  void off(int k,float a){ if(tipK!=0&&tip>a) return; tipK=k; tip=Math.max(tip,a*(calmT>0?.6f:1)); tipT=0; peak=Math.max(peak,tip); }
+  void balance(float want,float sl,float dt){ saved=0; calmT-=dt; tipT+=dt; boolean hold=Math.abs(want)>.5f; float a=Math.abs(sl)/U.DEG, up=0,back=0;
+    // a hard cutting turn held too long when it is fast, or at all on ice: the outside ski lets go and the skier is left lying on the inside
+    float in=hold?Math.max((with>0?U.ss(.8f,1,over):U.ss(.45f,.95f,over))*U.ss(10f,14.5f,speed)*(H.level==0?1.1f:1.5f)*(with>0?.45f:1),U.ss(.45f,.9f,ice)*U.ss(8.5f,13,speed)*.90f)*(1-U.ss(.12f,.40f,skid)):0;
+    // the pull let go of all at once while the skis still point across, or sliding off ice onto snow that grips: the edge bites
+    if(hold&&a>12&&speed>11&&state==GROUND&&tipK==0&&(skid>.65f&&inSkid<.15f||iceWas>.45f&&ice<.25f&&skid<.3f)) off(T_EDGE,.50f+.26f*U.ss(13,19,speed)); iceWas=U.damp(iceWas,ice,ice>iceWas?20:2.5f,dt);
+    if(in>.05f&&tipK==0){ tipK=T_IN; tipT=0; } if(tipK==0){ tip=0; return; }
+    /* past a point it goes on by itself as long as the skier keeps doing the same. Once the ski grips again it comes back */ if(tipK==T_IN){ if(in>.05f) up=in; if(hold&&tip>.38f&&skid<.25f&&(over>.35f||ice>.35f)) up=Math.max(up,(with>0?.45f:.75f)*U.ss(5,9,speed)); /* behind the coach there is more time to put it right */ if(up>0){} else if(up==0) back=!hold?2.3f:skid>.25f?1.9f:1.1f; }
+    else if(tipK==T_BACK){ if(press) back=2.6f; else if(hold&&tipT>.35f) up=.75f*U.ss(5,11,speed); else back=hold?0:.8f; }
+    else { if(!hold||inSkid>.5f) back=2.2f; else if(tipT<.9f) up=.75f; else back=1; }
+    if(speed<5.5f){ up=0; back=Math.max(back,1.6f); } /* slow: a step to the side is enough */ tip+=(up*(calmT>0?.35f:1)-back)*dt; peak=Math.max(peak,tip); if(peak>.5f&&tip<.30f&&back>0){ saved=tipK; peak=0; } if(tip<=0){ tip=peak=0; tipK=0; return; }
+    if(tip>=1){ if(steady){ tip=.98f; return; } int k=tipK; fall(k==T_IN?Fall.IN:k==T_BACK?Fall.BACK:Fall.EDGE); } }
   /** back on the piste, and never into something solid */
   public void recover(){ /* stuck again at the same place: nearer to the middle each time, and then past it */ again=Math.abs(prog-recS)<16&&time-recT<20?again+1:0; recS=prog; recT=time; back(); float[] o=new float[2]; if(H.solid!=null&&H.solid.out(p.x,p.z,.5f,so)&&H.solid.free(p.x,p.z,.7f,o)){ p.x=o[0]; p.z=o[1]; p.y=H.y(p.x,p.z); } }
   /** lift towers, x and z of each */ public float[] posts={};
@@ -120,9 +139,10 @@ public final class Sim {
   float way(float s,float lat,float h){ float best=lat,cost=1e9f; for(float o=-h;o<=h+.01f;o+=1){ float c=Math.abs(o-lat); if(c>=cost) continue; boolean free=true; for(int d=0;d<=14&&free;d+=1){ H.at(Math.min(s+d,H.len),o,tq); if(H.solid!=null&&H.solid.out(tq.x,tq.z,.6f,so)) free=false; for(int i=0;i+1<posts.length;i+=2){ float x=tq.x-posts[i],z=tq.z-posts[i+1]; if(x*x+z*z<4) free=false; } } if(free){ cost=c; best=o; } } return best; }
   float recS=-99,recT=-99; int again;
   void back(){ float keep=again==0?1:again==1?.5f:0; if(H.real){ float s=U.cl(prog-3+(again>2?5*(again-2):0),2,H.len),h=Math.max(H.hw(s)-4,2); startAt(s,way(s,U.cl(H.lat(p.x,p.z,s),-h,h)*keep,h),1.5f); return; } float d=-p.z-4; float x=H.cx(d); x=U.cl(p.x,x-H.hw(d)+4,x+H.hw(d)-4); start(x,Math.max(d,2),1.5f,0); }
-  void pose(float dt){ if(game){ r.h-=oh; r.pitch-=op; r.arms-=oa; oh=op=oa=0; } ry=U.wrap(yaw-ref); boolean g=state==GROUND; 
+  void pose(float dt){ if(game){ r.h-=oh; r.pitch-=op; r.arms-=oa; r.lead-=ol; r.twist-=ot; r.headYaw-=oy; oh=op=oa=ol=ot=oy=0; } ry=U.wrap(yaw-ref); boolean g=state==GROUND; 
     compV+=(-comp*95-compV*13)*dt; comp=U.cl(comp+compV*dt,-.24f,.10f);
     r.pos.set(p); r.n.set(state==AIR?r.n.lerp(H.normal(p.x,p.z,new V()),1-(float)Math.exp(-dt*3)).nrm():n); r.yaw=yaw; r.travel=travel; r.speed=speed; r.slip=U.wrap(yaw-travel); r.onSnow=state==GROUND; r.air=U.damp(r.air,state==AIR?1:0,state==AIR?20:14,dt); r.load=load; r.wR=wR; r.fa=fa;
+    if(drop.kind!=0){ /* down: the fall has the whole body */ oh=op=oa=ol=ot=oy=wob2=0; r.stiff=r.pole=r.skate=0; drop.pose(r,dt); return; }
     float la=lean, an=Math.abs(la); r.lean=g?la:U.damp(r.lean,0,5,dt); /* in a skid the skis lie flatter than the body leans */ float ev=la*(1.12f-.30f*skid)+(1-1.2f*skid)*Math.signum(edge)*Math.min(Math.abs(edge)*.45f,.22f); if(speed<4) ev=U.mix(edge,ev,U.c01(speed/4)); if(brakeS>.1f) ev=U.mix(ev,side*(.30f+.35f*U.c01(speed/9)),brakeS); ev=U.cl(ev,-1.15f,1.15f); r.edgeL=r.edgeR=g?ev:U.damp(r.edgeL,0,6,dt);
     r.ang=la*.42f; r.bend=U.cl(-load*.045f*U.ss(.2f,.9f,an),-.13f,0);
     /* a skid starts tall and sinks as it goes round */ float round=U.ss(10*U.DEG,70*U.DEG,ry*Math.signum(steer)); float h=.872f+skid*(.035f-.075f*round)+comp*.8f-.055f*U.c01(load-1)-.05f*U.ss(.3f,1,an)-.05f*brakeS; h=U.mix(h,.58f,tuckS); if(state==AIR) h=U.mix(h,.74f,.8f); r.h=U.damp(r.h,h,14,dt); r.pitch=U.damp(r.pitch,U.mix(.42f+.10f*an+.30f*Math.max(0,-comp)*3,1.10f,tuckS),10,dt)+(feet?0:0);
@@ -132,10 +152,12 @@ public final class Sim {
     r.arms=U.damp(r.arms,state==AIR?1.3f:.15f*an,8,dt);
     float pl=plantT<.17f?U.ss(0,.17f,plantT):1-U.ss(.24f,.55f,plantT); if(!g||speed<3||tuckS>.3f) pl=0; /* a carver hardly touches with the pole, a skid starts with a clear touch */ if(game) pl*=U.mix(1-.7f*U.ss(8,12,speed),1,U.ss(.1f,.4f,skid)); r.plantR=plantSide>0?pl:0; r.plantL=plantSide<0?pl:0;
     flat(g,dt);
-    r.fall=U.damp(r.fall,state==FALL?1:0,7,dt); if(r.fall>.02f){ float q=r.fall, sg=side==0?1:side; r.lean=U.mix(r.lean,sg*1.22f,q); r.h=U.mix(r.h,.66f,q); r.edgeL=U.mix(r.edgeL,sg*.55f,q); r.edgeR=U.mix(r.edgeR,sg*.75f,q); r.twist=U.mix(r.twist,sg*.5f,q); r.pitch=U.mix(r.pitch,.62f,q); r.ang=U.mix(r.ang,.05f*sg,q); r.liftL=q*.10f; r.liftR=q*.05f; r.wedge=-.18f*q; } else r.liftL=r.liftR=0; if(game) shape(dt); }
+    drop.pose(r,dt); r.liftL=r.liftR=0; if(game) shape(dt); }
   /** the body of the player's own skier shows the work: deep and far over while the ski is loaded, up and light when it lets go */
   void shape(float dt){ float b=state==GROUND?charge:0,a=Math.abs(lean),sg=Math.signum(steer),spring=popT<.42f?popP*U.sin(popT/.42f*U.PI):0; deep=U.damp(deep,.075f*b+.02f*over,10,dt); oh=-deep-.20f*legs*(1-tuckS)+.05f*spring; op=.30f*legs+.10f*b; oa=.25f*b+.5f*spring; if(state==AIR){ oh+=.085f*(1-legs)*U.ss(.1f,.3f,airT); oa+=.35f; } r.ang+=sg*.20f*b*U.ss(.15f,.6f,a); r.bend-=.055f*b; if(state!=AIR&&r.fall<.02f){ r.liftL=r.liftR=.055f*Math.max(0,spring-.25f); }
-    float q=Math.max(over*.7f,Math.max(U.ss(.25f,1,wob),ice*.35f)); if(q>.02f&&state==GROUND){ r.edgeL+=q*.16f*U.vn(time*23,3); r.edgeR+=q*.16f*U.vn(time*21,8); r.wedge+=q*.045f*U.vn(time*17,5); oh+=q*.022f*U.vn(time*26,1); } oh=Math.max(oh,.57f-r.h); r.h+=oh; r.pitch+=op; r.arms+=oa; } /** what was added to the body last time, taken off again before the next step */ float deep,oh,op,oa;
+    // out of balance: the arms fly out, the body falls the wrong way and the outside ski gets light
+    wob2=U.damp(wob2,tipK>0?tip:0,12,dt); if(wob2>.02f){ float w=U.ss(.08f,.95f,wob2),sd=Math.abs(lean)>.05f?Math.signum(lean):Math.signum(ry),w1=U.vn(time*3.4f,11),w2=U.vn(time*4.1f,17); oa+=w*(1.5f+.5f*w1); if(tipK==T_BACK){ op-=w*(.25f+.12f*w1); oh-=.13f*w; r.flip=-w*(.34f+.05f*w2); r.flipTo=yaw; r.roll=.10f*w*w1; } else if(tipK==T_IN){ r.roll=sd*w*(.46f+.07f*w1); r.ang-=sd*(.10f+.10f*w2)*w; r.width+=.09f*w*w; ol=sd*.10f*w*w2; } else { r.roll=-sd*w*(.34f+.06f*w1); r.flip=.16f*w; r.flipTo=travel; ot-=sd*.25f*w; r.width+=.06f*w; sd=-sd; } r.hips=0; r.side=sd; r.fall=.49f*w; ot+=w*.20f*w1; oy=-w*.10f*w1; r.lead+=ol; r.twist+=ot; r.headYaw+=oy; }
+    float q=Math.max(over*.7f,Math.max(U.ss(.25f,1,wob),ice*.35f)); if(q>.02f&&state==GROUND){ r.edgeL+=q*.16f*U.vn(time*23,3); r.edgeR+=q*.16f*U.vn(time*21,8); r.wedge+=q*.045f*U.vn(time*17,5); oh+=q*.022f*U.vn(time*26,1); } oh=Math.max(oh,.57f-r.h); r.h+=oh; r.pitch+=op; r.arms+=oa; } /** what was added to the body last time, taken off again before the next step */ float deep,oh,op,oa,ol,ot,oy,wob2;
   /** poling and skating where the hill is flat. The poles stand still in the snow while the skier moves past them, so the faster it goes the shorter the push. One cycle takes a little over a second, as measured on good skiers at these speeds */
   void flat(boolean g,float dt){ float on=g&&brakeS<.2f?Math.max(U.ss(.03f,.22f,pushS)*(1-U.ss(.25f,.6f,Math.abs(steer))),skateS):0; r.pole=U.damp(r.pole,on,on>r.pole?5:7,dt); r.skate=U.damp(r.skate,on*Math.max(U.ss(3.2f,4.6f,speed),skateS),skateS>.3f?7:2.5f,dt); if(r.pole<.02f){ r.pole=r.skate=0; r.cyc=.72f; return; }
     r.cyc+=dt/U.mix(1.45f,1.15f,U.ss(2,6.5f,speed)); if(r.cyc>1000) r.cyc-=1000; float u=r.cyc-(float)Math.floor(r.cyc), press=U.ss(0,Body.PUSH,u)*(1-U.ss(Body.PUSH+.10f,.88f,u)), k=r.pole; r.pitch+=(U.mix(.34f,1.02f,press)-r.pitch)*k; r.h+=(U.mix(.868f,.775f,press)-r.h)*k; r.fa+=(U.mix(.75f,-.1f,press)-r.fa)*k; r.twist*=1-k; r.plantL*=1-k; r.plantR*=1-k; r.arms*=1-k;
