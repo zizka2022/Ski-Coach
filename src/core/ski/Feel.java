@@ -67,7 +67,7 @@ final class Feel {
   /** how much of the turn is cut and how much is brushed: most real turns are a bit of both */
   void blend(float x,float y,float w){ if(turnT<.02f) return; Ui ui=a.ui; float al=turnT,c=(w-4)*cut; ui.rect(x,y,w,44,12,Ui.alpha(0xcc101a2a,al)); ui.rect(x+12,y+9,w-24,8,4,Ui.alpha(SKID,al)); c=(w-24)*cut; if(c>7) ui.rect(x+12,y+9,c,8,4,Ui.alpha(Ui.YEL,al)); String t=cut>.72f?"Carve":cut<.34f?"Skid":"Steered"; ui.text(t,x+w/2,y+37,19,1,Ui.alpha(cut>.72f?Ui.YEL:cut<.34f?SKID:Ui.WHITE,al),1); }
   // ---- lines across the rolls and the icy patches, laid once for a run
-  void ground(Hill H,Mark k){ ground(H,k,H.ice); }
-  void ground(Hill H,Mark k,java.util.List<float[]> ice){ k.begin(); V u=new V(),v=new V(),w=new V(),z=new V(); for(float[] r:H.rolls){ float c=U.cos(r[2]),s=U.sin(r[2]),e=r[3]-1.9f; u.set(s,0,-c); for(float t=-e;t<e-.5f;t+=1){ v.set(r[0]+c*t,0,r[1]+s*t); w.set(r[0]+c*Math.min(t+1,e),0,r[1]+s*Math.min(t+1,e)); k.band(H,v,u,1,w,u,1,.13f,0,t,t+1); } }
+  void ground(Hill H,Mark k){ ground(H,k,H.ice,true); }
+  void ground(Hill H,Mark k,java.util.List<float[]> ice,boolean crests){ k.begin(); V u=new V(),v=new V(),w=new V(),z=new V(); if(crests) for(float[] r:H.rolls){ float c=U.cos(r[2]),s=U.sin(r[2]),e=r[3]-1.9f; u.set(s,0,-c); for(float t=-e;t<e-.5f;t+=1){ v.set(r[0]+c*t,0,r[1]+s*t); w.set(r[0]+c*Math.min(t+1,e),0,r[1]+s*Math.min(t+1,e)); k.band(H,v,u,1,w,u,1,.13f,0,t,t+1); } }
     for(float[] r:ice){ float c=U.cos(r[2]),s=U.sin(r[2]),L=r[3]*1.25f,B=r[4]*1.25f,st=r[4]>12?1.7f:1.3f; for(float i=-L;i<L;i+=st) for(float j=-B;j<B;j+=st) k.patch(H,r,r[0]+s*i+c*j,r[1]-c*i+s*j,s*st,-c*st,c*st,s*st); } k.end(); }
 }

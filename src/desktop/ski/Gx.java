@@ -74,6 +74,7 @@ public final class Gx {
   public static void vertexAttribPointer(int i,int n,int ty,boolean nm,int st,int off){ GLES30.glVertexAttribPointer(i,n,ty,nm,st,(long)off); }
   public static void drawElements(int m,int c,int ty,int off){ GLES30.glDrawElements(m,c,ty,(long)off); }
   public static void drawElementsInstanced(int m,int c,int ty,int off,int n){ GLES30.glDrawElementsInstanced(m,c,ty,(long)off,n); }
+  public static void texSubImage2D(int tg,int l,int x,int y,int w,int h,int fm,int ty,ByteBuffer b){ GLES30.glTexSubImage2D(tg,l,x,y,w,h,fm,ty,b); }
   public static void texImage2D(int tg,int l,int f,int w,int h,int fm,int ty,ByteBuffer b){ GLES30.glTexImage2D(tg,l,f,w,h,0,fm,ty,b); }
   public static void invalidateDepth(int target){ }
   public static void noDrawBuffer(){ GLES30.glDrawBuffers(GLES30.GL_NONE); GLES30.glReadBuffer(GLES30.GL_NONE); }
