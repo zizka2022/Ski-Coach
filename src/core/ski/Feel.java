@@ -12,6 +12,8 @@ final class Feel {
   void start(boolean on){ know=kv("know");knowJ=kv("knowJ");knowI=kv("knowI");knowS=kv("knowS");knowB=kv("knowB");knowK=kv("knowK"); knowW=kv("knowW"); wasTip=0; cut=1; brushed=0; kick=sink=roll=rough=glow=show=0; slow=1; wT=9; wasRipe=false; told=a.time-20; fl=-9; near=null; endSaid=false; skidSaid=0; skidAt=-99; if(on) return; skids=even=saves=0; just=good=early=late=clean=lands=best=relN=0; record=false; java.util.Arrays.fill(lastRel,0); kept=kv("row"+App.key(a.run)); }
   void learn(String k,int v){ a.host.put(k,""+v); }
   void say(String w,String s,int c){ word=w; small=s; v0=-1; wc=c; wT=0; }
+  /** one turn of a challenge, right or wrong */
+  void good(String w,String s){ kick=Math.max(kick,.35f); glow=1; say(w,s,Ui.YEL); a.snd.swish(.7f,0,.4f); a.snd.play(Snd.SPRING,.7f); a.pulse(App.JUST,.8f); } void bad(String w,String s){ say(w,s,0xffff9a8a); a.snd.play(Snd.DULL,.7f); a.pulse(App.WEAK,.5f); }
   static String plus(float v){ int k=Math.round(v*3.6f); return k>0?"+"+k+" km/h":""; }
   /** after every step of the physics */
   void step(Sim m){ Snd s=a.snd;
@@ -32,7 +34,7 @@ final class Feel {
   void brush(boolean full,int n,float w){ a.snd.swish(full?.7f:.28f,w*.6f,full?.4f:.2f); a.pulse(full?App.JUST:App.GOOD,full?.8f:.35f); kick=Math.max(kick,full?.5f:.10f); if(full){ glow=1; say("All "+n+" brushes","",Ui.YEL); a.snd.play(Snd.SPRING,.7f); if(knowB<4) learn("knowB",++knowB); } }
   String row(Sim m){ return m.row>1?m.row+" in a row":""; }
   /** once per picture */
-  void frame(Sim m,float dt){ kick=U.damp(kick,0,4.2f,dt); rough=U.damp(rough,0,5,dt); glow=U.damp(glow,0,2.2f,dt); wT+=dt; if(v0>=0){ vt=Math.max(vt,m.speed); word=plus(vt-v0); } boolean g=m.state==Sim.GROUND; float b=m.charge; sink=U.damp(sink,g?.9f*b+.8f*m.legs+.5f*U.c01(m.load-1.2f):0,9,dt); roll=U.damp(roll,m.lean*U.ss(4,16,m.speed),6,dt); boolean ripe=m.ripe>.85f; if(Math.abs(m.steer)>.3f) side=Math.signum(m.steer); show=U.damp(show,g&&(m.keep>0&&Math.abs(m.steer)>.35f||b>.12f||m.skid>.25f&&m.speed>3)&&m.brakeS<.2f&&!a.finished?1:0,show<.5f?12:7,dt);
+  void frame(Sim m,float dt){ kick=U.damp(kick,0,4.2f,dt); rough=U.damp(rough,0,5,dt); glow=U.damp(glow,0,2.2f,dt); wT+=dt; if(v0>=0){ vt=Math.max(vt,m.speed); word=plus(vt-v0); } boolean g=m.state==Sim.GROUND; float b=m.charge; sink=U.damp(sink,g?.9f*b+.8f*m.legs+.5f*U.c01(m.load-1.2f):0,9,dt); roll=U.damp(roll,m.lean*U.ss(4,16,m.speed),6,dt); boolean ripe=m.ripe>.85f; if(Math.abs(m.steer)>.3f) side=Math.signum(m.steer); show=U.damp(show,g&&(!m.test||m.keep>0)&&(m.keep>0&&Math.abs(m.steer)>.35f||b>.12f||m.skid>.25f&&m.speed>3)&&m.brakeS<.2f&&!a.finished?1:0,show<.5f?12:7,dt);
     brushed=U.damp(brushed,g?m.skid*U.ss(3,10,m.speed):0,8,dt); /* between two turns the bar keeps what the last one was */ cut=U.damp(cut,g&&m.brakeS<.3f&&m.pressT>.30f&&Math.abs(m.steer)>.5f?1-U.ss(5*U.DEG,19*U.DEG,Math.abs(m.r.slip)):cut,7,dt); turnT=U.damp(turnT,g&&Math.abs(m.steer)>.35f&&m.speed>4&&m.brakeS<.3f?1:0,turnT<.5f?9:3,dt); float bad=g?Math.max(Math.max(Math.max(m.over,m.tipK>0?m.tip*1.1f:0),m.ice*.7f*U.ss(3,9,m.speed)*(1-.7f*m.skid)),Math.max(U.ss(.35f,1,m.wob),.8f*m.brakeS*U.ss(2,8,m.speed))):0; rough=Math.max(rough,bad*.45f);
     // in the hand: small ticks that grow as the ski bends, one clear click when it is time, a rattle when the skis slip
     if(ripe&&!wasRipe&&b>.35f){ a.pulse(App.CLICK,.6f); a.snd.play(Snd.RIPE,1); buzzT=.09f; } wasRipe=ripe; buzzT-=dt; if(buzzT<=0){ if(brushed>.35f&&m.over<.2f&&m.wob<.35f){ /* a skid purrs evenly */ a.pulse(App.TICK,.12f+.22f*brushed); buzzT=.05f; } else if(bad>.25f){ a.pulse(App.TICK,.25f+.6f*bad); buzzT=.055f; } else if(b>.15f&&g&&!ripe&&Math.abs(m.steer)>.4f){ a.pulse(App.TICK,.05f+.28f*b); buzzT=U.mix(.15f,.075f,b); } }
@@ -65,6 +67,7 @@ final class Feel {
   /** how much of the turn is cut and how much is brushed: most real turns are a bit of both */
   void blend(float x,float y,float w){ if(turnT<.02f) return; Ui ui=a.ui; float al=turnT,c=(w-4)*cut; ui.rect(x,y,w,44,12,Ui.alpha(0xcc101a2a,al)); ui.rect(x+12,y+9,w-24,8,4,Ui.alpha(SKID,al)); c=(w-24)*cut; if(c>7) ui.rect(x+12,y+9,c,8,4,Ui.alpha(Ui.YEL,al)); String t=cut>.72f?"Carve":cut<.34f?"Skid":"Steered"; ui.text(t,x+w/2,y+37,19,1,Ui.alpha(cut>.72f?Ui.YEL:cut<.34f?SKID:Ui.WHITE,al),1); }
   // ---- lines across the rolls and the icy patches, laid once for a run
-  void ground(Hill H,Mark k){ k.begin(); V u=new V(),v=new V(),w=new V(),z=new V(); for(float[] r:H.rolls){ float c=U.cos(r[2]),s=U.sin(r[2]),e=r[3]-1.9f; u.set(s,0,-c); for(float t=-e;t<e-.5f;t+=1){ v.set(r[0]+c*t,0,r[1]+s*t); w.set(r[0]+c*Math.min(t+1,e),0,r[1]+s*Math.min(t+1,e)); k.band(H,v,u,1,w,u,1,.13f,0,t,t+1); } }
-    for(float[] r:H.ice){ float c=U.cos(r[2]),s=U.sin(r[2]),L=r[3]*1.25f,B=r[4]*1.25f,st=1.3f; for(float i=-L;i<L;i+=st) for(float j=-B;j<B;j+=st) k.patch(H,r,r[0]+s*i+c*j,r[1]-c*i+s*j,s*st,-c*st,c*st,s*st); } k.end(); }
+  void ground(Hill H,Mark k){ ground(H,k,H.ice); }
+  void ground(Hill H,Mark k,java.util.List<float[]> ice){ k.begin(); V u=new V(),v=new V(),w=new V(),z=new V(); for(float[] r:H.rolls){ float c=U.cos(r[2]),s=U.sin(r[2]),e=r[3]-1.9f; u.set(s,0,-c); for(float t=-e;t<e-.5f;t+=1){ v.set(r[0]+c*t,0,r[1]+s*t); w.set(r[0]+c*Math.min(t+1,e),0,r[1]+s*Math.min(t+1,e)); k.band(H,v,u,1,w,u,1,.13f,0,t,t+1); } }
+    for(float[] r:ice){ float c=U.cos(r[2]),s=U.sin(r[2]),L=r[3]*1.25f,B=r[4]*1.25f,st=r[4]>12?1.7f:1.3f; for(float i=-L;i<L;i+=st) for(float j=-B;j<B;j+=st) k.patch(H,r,r[0]+s*i+c*j,r[1]-c*i+s*j,s*st,-c*st,c*st,s*st); } k.end(); }
 }

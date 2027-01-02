@@ -240,3 +240,11 @@ A fall is a slide on the hip, a seat in the snow or a roll, by cause and speed. 
 **What is exaggerated.** From about 46 degrees across the hill a held turn here takes off up to 2.6 m/s² more than gliding and air would. On snow the skis are pressed hardest there and slip a little, which slows a skier too, but we have no measurement for how much. The figure is our choice, so that you feel the turn slow you within a second or two.
 
 **Who wins.** On each of the 16 runs, test players who read the arc held 8 to 10 of 10 turns at 45, 40 and 35 km/h. Players who let go at 30 or 45 degrees, went straight or never changed sides came nowhere near a medal. Two runs are too gentle for it (18 Vrcholová and 19 Vodovodní cesta), and two made-up ones are too narrow.
+
+# The challenge "Stand on the outside ski" (version 1.27)
+
+**What it teaches.** In a turn the push from the snow acts on the outside ski, so that is where a skier stands: on the right ski to turn left, on the left ski to turn right. The change comes between two turns, before the skis point straight down the hill. The lessons "First turns" and "When to shift weight" teach the same, from the teaching sources listed above. Skiing a turn with the inside ski lifted is a common exercise to check it.
+
+**How it works here.** The left thumb is the left foot, the right thumb the right foot. The ski you stand on carries you along the coach's line, so the weight is the only thing to get right. Standing on the other ski takes you off the line. What counts is the average share of your weight on the outside ski, from a third of a second after the yellow mark to the end of the turn. With more than 90 percent there for half a second the inside ski lifts about 13 cm.
+
+**What is simplified.** A real ski does not follow a painted line by itself, and real skiers keep some weight on the inside ski in most turns. The percentages for the medals are our choice: in our tests, players who changed feet 0.15, 0.4 and 0.6 seconds after the mark reached about 95, 90 and 83 percent, and players with both feet down half of the time 55 to 72 percent.

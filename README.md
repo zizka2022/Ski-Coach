@@ -4,6 +4,7 @@ An Android game you can ski down a mountain in, and a coach that shows you how t
 
 ![Skiing down Medvědín](docs/medvedin.jpg)
 
+- **One path through the game:** the start screen shows your next step. A map shows all seven, from the first turns to the big trip with the party, and each step opens the next. Three of them come in later versions and say so. Free skiing and all lessons are one tap away at any time.
 - **Ski:** 17 real runs of Špindlerův Mlýn, built from survey heights, plus three made-up ones. Race through gates, ski freely or follow the coach. One trip follows the link that opened in December 2026: from Medvědín to the reservoir, up the Přehradní chairlift and down from Hromovka to Svatý Petr.
 - **Feel every turn:** hold a side and the ski bends. Let go when the arc turns gold, and it throws you into the next turn, faster than before. Let go too soon and nothing comes back. Hold on too long and the skis slide away and brake. Good moves in a row make each one stronger, and you feel it in the picture, in the sound and in your hands.
 - **Carve or skid:** keep your thumb still and the skis cut two thin lines, quiet and fast. Pull it down while you hold and your legs push the tails round: the skis brush a wide band, spray and slow you. Both are right, each in its place. A bar shows how much of each turn was cut and how much was brushed.
@@ -11,6 +12,7 @@ An Android game you can ski down a mountain in, and a coach that shows you how t
 - **A hill that answers:** jump from the bumps between the blue flags or soak them up, land with soft legs, glide over the ice, skate left and right on the flat.
 - **Wobble, save it or fall:** hold a hard turn too long or land badly and you lose balance. You see it coming, and the right move saves you. If not, you slide, sit down or roll over, a ski may come off, and you get up again in seconds. The game tells you why you fell and shows it again after the run.
 - **Challenge, turn shape is your brake:** ten turns on a steep part of a run, with no brake. Hold each turn until the skis point across the hill and you are slow again, then let go. Bronze, silver and gold ask for 45, 40 and 35 km/h. Afterwards you see the speed you ended each turn with. It works on 16 runs.
+- **Challenge, stand on the outside ski:** your thumbs are your feet. To turn left you stand on the right ski, and you follow the coach's blue line. Get nearly all your weight there and the inside ski comes off the snow. Bronze, silver and gold ask for 75, 83 and 90 percent. You get the best medal your turns were good enough for, and a medal in one challenge opens the next.
 - **With coach:** the coach skis ahead of you down any run, carves where it is wide and skids where it is steep, narrow or icy, and says which. A blue line shows the turns, thin for a carve and wide for a skid, and a yellow mark shows each place to change sides.
 - **Watch your turns:** after a run you see your own fall, one of your carves and one of your skids again, slowly and from any side, with the same arrows as in the lessons.
 - **Someone to chase:** in a race you ski against your own best run, or against your usual pace on a run you have not raced yet.
@@ -19,6 +21,8 @@ An Android game you can ski down a mountain in, and a coach that shows you how t
 - **Real winter birds:** you hear only birds that live in the Krkonoše, each in its own forest, month and weather. [SOURCES.md](SOURCES.md) lists them with their sources.
 - **Real physics:** turns, edge grip, glide, air drag and stopping follow published measurements. [SOURCES.md](SOURCES.md) shows the figures.
 - **Learn:** twelve lessons with a 3D skier. You see how to stand, where the weight goes and when to shift it, next to the usual mistakes. After five of them you try it yourself: in four your thumbs become your feet, and in one the coach calls a carve or a skid.
+
+![The path: seven steps from the first turns to the big trip](docs/path.jpg)
 
 ![The challenge: the turn is the brake, and the report shows how slow each one ended](docs/challenge.jpg)
 
@@ -30,7 +34,7 @@ You may use, change and share Ski Coach for free, but not commercially: see [Lic
 
 ## Install it on a Samsung tablet or phone
 
-**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.26, about 13 MB, for Android 8 or newer)
+**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.27, about 13 MB, for Android 8 or newer)
 
 1. Open this page on the tablet and tap the link above. If the browser warns about the file type, tap **Download anyway**.
 2. Open the downloaded file. Find it in **My Files > Downloads** if it does not open by itself.
@@ -102,6 +106,8 @@ mkdir -p out && ./run.sh T6    # taps every button
 | `T47` | lets seven kinds of players lose balance, save it and fall, and watches every kind of fall: it stops, the skier gets up, the body never jumps or sinks into the snow |
 | `T48` | the party: when it is on, nobody jerks or stands in the floor, and the dancers keep to the beat of the music |
 | `T49 18 18` | the challenge on run 2, or on every run without numbers: players who finish their turns win medals, those who let go early, go straight or never change sides don't |
+| `T50 20 20 show` | the challenge on the outside ski, on run 4 or on every run without numbers: quick, slow and late players, both feet down, the wrong foot and no foot |
+| `T52` | goes the whole path with taps, from the first start to the trip, and checks that times and medals from earlier versions count |
 | `T46` | skis the same slopes with carves, steered turns and skids, and checks that speed, slide and edge tell them apart and that the thumb is read right on phones and tablets |
 | `T37` | which birds may call where, when and in what weather. `T37 slopes` goes along every run |
 | `T20` | turn radius, forces, glide and stopping on an even slope. `T20 crowd` checks the other skiers |
@@ -112,7 +118,7 @@ Three settings help: `SIZE=1920x1200` tries another screen, `WXFILE=answer.json`
 
 | Folder | Content |
 |---|---|
-| `src/core` | the game: physics (`Sim`), hills (`Hill`, `World`), drawing (`R`, `Geo`), screens (`App`, `Ui`), lessons (`Lessons`), the coach who skis ahead (`Lead`), the one you chase (`Pace`), your own turns again (`Review`), how a move feels (`Feel`), the thumb that carves or skids (`Pull`), the practice for both (`Both`), the brushes (`Brush`), the challenge (`Quest`), what nobody can ski through (`Solid`) |
+| `src/core` | the game: physics (`Sim`), hills (`Hill`, `World`), drawing (`R`, `Geo`), screens (`App`, `Ui`), lessons (`Lessons`), the coach who skis ahead (`Lead`), the one you chase (`Pace`), your own turns again (`Review`), how a move feels (`Feel`), the thumb that carves or skids (`Pull`), the practice for both (`Both`), the brushes (`Brush`), the challenges (`Quest`, `QShape`, `QOuter`), what nobody can ski through (`Solid`) |
 | `src/android` | the Android part: window, touch, tilt, sound |
 | `src/desktop` | the PC test bench |
 | `assets` | 3D skier, font, shaders, sounds, the dance track (`party.bin`) and the packed slopes (`spindl.bin`) |
