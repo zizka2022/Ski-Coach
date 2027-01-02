@@ -24,7 +24,7 @@ You may use, change and share Ski Coach for free, but not commercially: see [Lic
 
 ## Install it on a Samsung tablet or phone
 
-**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.24, about 11 MB, for Android 8 or newer)
+**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.24.1, about 11 MB, for Android 8 or newer)
 
 1. Open this page on the tablet and tap the link above. If the browser warns about the file type, tap **Download anyway**.
 2. Open the downloaded file. Find it in **My Files > Downloads** if it does not open by itself.
