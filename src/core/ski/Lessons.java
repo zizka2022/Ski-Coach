@@ -4,14 +4,14 @@ import java.util.*;
 public final class Lessons {
   // things drawn on the skier
   public static final int LINES=1,COM=2,WEIGHT=4,EDGE=8,FACE=16,HANDS=32,JOINTS=64,TRACK=128,FEET=256,POLE=512,SLIDE=1024,ACROSS=2048;
-  public static final class Step { String title,text; int clip,bad=-1; float yaw,pit,dist,speed=1; int show; float u0=-1,u1=-1; String note; int noteAt; boolean both; float a0=-1,a1=-1;
+  public static final class Step { String title,text; int clip,bad=-1,vs=-1; /** another kind of turn beside it, both right */ Step vs(int k){ vs=k; return this; } boolean two(){ return bad>=0||vs>=0; } float yaw,pit,dist,speed=1; int show; float u0=-1,u1=-1; String note; int noteAt; boolean both; float a0=-1,a1=-1;
     Step(String t,String x,int clip,float yaw,float pit,float dist,int show){title=t;text=x;this.clip=clip;this.yaw=yaw;this.pit=pit;this.dist=dist;this.show=show;}
     Step bad(int e){bad=e;return this;} Step slow(float s){speed=s;return this;}
     /** slow down between turn phases u0..u1 (or seconds) and show a note at a body part */
     Step note(float a,float b,String s,int at){u0=a;u1=b;note=s;noteAt=at;return this;} }
   public static final int A_OUT=0,A_IN=1,A_HIPS=2,A_CHEST=3,A_KNEE=4,A_HAND=5,A_SHIN=6,A_TIPS=7,A_TAILS=8;
   public static final class Lesson { String name,sum; Step[] steps; int drill; Lesson(String n,String s,int drill,Step... st){name=n;sum=s;this.drill=drill;steps=st;} }
-  public static final int D_NONE=0,D_STOP=1,D_WEDGE=2,D_TIMING=3,D_PARALLEL=4;
+  public static final int D_NONE=0,D_STOP=1,D_WEDGE=2,D_TIMING=3,D_PARALLEL=4,D_BOTH=5;
   public static final String[] GROUP={"Start here","Parallel turns","Faster"};
   static final float SIDE=90,BEHIND=180,FRONT=0; // camera direction round the skier
   public static final Lesson[] L={
@@ -58,10 +58,13 @@ public final class Lessons {
     new Step("Swing from the wrist","The arm stays in front. A small flick of the wrist swings the tip forward. You touch the snow, you don't stab it.",Clip.PARALLEL,FRONT+42,8,3.7f,HANDS|POLE).slow(.7f).note(-.20f,.06f,"Wrist swings the pole",A_HAND),
     new Step("Touch as you change edges","Right pole starts a right turn, left pole starts a left turn. The touch, the weight shift and the edge change happen together.",Clip.PARALLEL,FRONT,12,4.4f,WEIGHT|POLE).slow(.7f).note(-.10f,.08f,"Touch and shift together",A_HAND),
     new Step("Mistake: letting the hands drop","Hands by your hips pull your shoulders back, and your weight goes with them.",Clip.PARALLEL,FRONT+30,8,5.4f,HANDS|FEET).slow(.8f).bad(Clip.HANDS)),
-   new Lesson("Carve","Two thin lines in the snow",D_NONE,
-    new Step("Tip the skis, don't twist them","Roll both ankles and knees to the side. A ski is narrow in the middle, so on its edge it turns by itself. Be patient and let it.",Clip.CARVE,BEHIND,13,5.4f,EDGE),
-    new Step("Hips in, chest out","The faster you go, the more you lean in. Your upper body bends back over the outside ski. That keeps the edge pressed into the snow.",Clip.CARVE,FRONT,9,4.6f,WEIGHT|COM|EDGE).slow(.6f).note(.40f,.72f,"Chest stays over this ski",A_CHEST),
-    new Step("Read your tracks","A carved turn leaves two clean lines. A twisted start leaves a wide brushed mark. Both leave a track, only one keeps its speed.",Clip.CARVE,BEHIND,40,10.5f,TRACK).bad(Clip.TWIST)),
+   new Lesson("Carve and skid","Two turns, two jobs",D_BOTH,
+    new Step("Two ways to turn","The carver tips the skis and they cut two thin lines. The skidder turns both legs and the skis brush a wide band. Look at the snow behind them.",Clip.CARVE,BEHIND,36,10.5f,TRACK).vs(Clip.SKID).slow(.6f),
+    new Step("Carve: tip the skis and wait","Roll both ankles and knees to the side. A ski is narrow in the middle, so on its edge it turns by itself. Be patient and let it.",Clip.CARVE,BEHIND,13,5.4f,EDGE).slow(.7f),
+    new Step("Carve: hips in, chest out","The faster you go, the more you lean in. Your upper body bends back over the outside ski. That keeps the edge pressed into the snow.",Clip.CARVE,FRONT,9,4.6f,WEIGHT|EDGE).slow(.6f).note(.40f,.72f,"Chest stays over this ski",A_CHEST),
+    new Step("Skid: turn your legs","Keep the skis flatter and turn both legs together. The skis point further round than you travel, and that brakes. Your chest keeps looking down the hill.",Clip.SKID,FRONT+12,24,5.0f,SLIDE|FACE).slow(.6f).note(.42f,.72f,"The same slide all the way",A_TAILS),
+    new Step("Mistake: kicking the tails out","One hard kick throws the skis across. They jerk, then they run straight and fast. Start gently and turn your legs all the way round.",Clip.SKID,BEHIND+12,30,8.0f,TRACK).slow(.7f).bad(Clip.KICK),
+    new Step("When to use which","Carve where it is wide and even. Skid where it is steep, narrow, icy or busy, or when you are too fast. Most turns are a bit of both.",Clip.CARVE,FRONT,16,6.2f,EDGE).vs(Clip.SKID).slow(.7f)),
    new Lesson("Short turns","Rhythm for steeper slopes",D_NONE,
     new Step("Keep a steady beat","Every turn takes the same time. Count left, right, left, right. The rhythm controls your speed.",Clip.SHORT,FRONT,14,5.0f,WEIGHT|POLE),
     new Step("Stay in a narrow lane","Pick a strip a few metres wide and stay in it. Your body goes straight down the lane and your legs do the work.",Clip.SHORT,BEHIND,34,7.5f,TRACK|FACE),

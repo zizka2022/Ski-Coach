@@ -175,3 +175,25 @@ What the game does not hide: going straight down is faster than turning, as it i
 Side by side, ours was flatter in three places. There was little to aim at between two bumps, so the brushes came in. A tip told you to slow down in the middle of a good row, so it keeps quiet then. Jumps are still smaller and rarer than in those games, because our bumps are those of a groomed piste.
 
 **Vibration.** Small ticks grow as the ski bends, one clear click says now, a strong one comes with a good release, and the phone rattles when the skis slip. Android's guide to haptics asks for few, clear strengths and short pulses. Nobody has felt ours on a phone yet when this is written.
+
+# Carve and skid (version 1.23)
+**What instructors say.** All of these were read on 1 and 2 January 2027.
+- **Canada**, CSIA, [The 5 Skills Framework](https://csia.snowpro.com/ServicesServlet/telechargement/document/The5SkillsFramework.pdf): turns run from carved over steered to skidded. In a carve the tail follows the tip and cuts a clear arc. In a skid the tails slip further out than the tips. A ski that is tipped less than the body leans slips, one that is tipped as much or more holds. A skidded turn needs the legs to keep turning all the way round, or it gets long and fast. Good skiers choose between slipping, steering and carving.
+- **New Zealand**, NZSIA, [Carving vs skidding](https://www.nzsia.org/2015/03/carving-vs-skidding/): skis that are turned across the travel scrape and slow you, skis on a high edge keep their speed. "Good skiers do both when needed."
+- **Czechia**, Metodický dopis 2017 ([slides with videos](https://www.ski-arnika.cz/img/alpske-discipliny_s_videi_final.pdf)): the skidded turn (smýkaný oblouk) is there to control speed and line by a guided slide, on red and then black slopes, with a pole touch and a rise at the start, sinking as it goes round. The carved turn (řezaný oblouk) starts with the knees moving into the turn, on wide and gentle groomed slopes, without a pole touch.
+- **US**, PSIA-AASI Central, [Basic parallel](https://psia-c.org/education/alpine/alpine-resources/basic-parallel/) and [Dynamic parallel](https://psia-c.org/education/alpine/alpine-resources/dynamic-parallel/): the first is a controlled skidded turn, the second leaves two carved tracks.
+- **Carv**, Laurie Todd (CSIA level 4), [Ski turns](https://getcarv.com/blog/ski-turns-an-expert-guide-to-ski-turn-types-and-techniques): twisting slows you quickly, tipping takes you across the hill quickly. Skidded turns are the usual choice on ice, and most turns are a blend.
+
+**With the thumbs.** Three ways to ask for a skid were compared with a model of 20,000 turns by wandering thumbs, for an adult and for a child. The model is a guess at how hands behave. Nobody has tested it with real hands yet.
+
+| Way | Right turn, adult | Right turn, child | Delay |
+|---|---|---|---|
+| Hold, and pull the thumb down (taken) | 100% | 97% | 0.2 s |
+| Tap, then hold the same side | 97% | 88% | 0.2 to 0.3 s |
+| Hold high for a carve, low for a skid | 87% | 79% | none |
+
+Pulling down also lets you skid a little or a lot and change your mind in the middle of a turn. A tap before the hold would mix with letting go too early. The pull is measured in millimetres from where the thumb landed: the first 5 do nothing, 14 are a full skid. With tilt steering, one thumb on the glass asks for a skid.
+
+**What the skis do.** In a carve the skis point 2 or 3 degrees away from the way you travel, in a full skid about 22, with the edge about 30 degrees flatter. Linked skids settle at about 16 to 29 km/h on the runs, carves at 57 to 66. One skidded turn takes about 30 km/h off a speed of 54, a carve held just as long about 10. A hard carve above 45 km/h costs more speed than on real snow, so that the game stays as fast as 1.22.1. Below about 25 km/h no turn on these skis is a clean carve, as on snow.
+
+**Where the game asks for which.** A skid on snow steeper than about 19 degrees, on runs narrower than 13 m, on ice and above 72 km/h. A carve where it is flatter than about 14 degrees, wider than 18 m and slower than 54 km/h. Anywhere else both are fine. These limits are ours. The sources only say steep, narrow, icy and fast.

@@ -41,7 +41,7 @@ public class MainActivity extends Activity implements GLSurfaceView.Renderer, Se
     public boolean canPulse(){ look(); return vib!=null; }
     /** milliseconds for each kind: tick, click, good, just right, weak, thud */ final int[] LEN={9,14,24,42,26,55};
     public void pulse(int k,float a){ look(); if(vib==null||!fine&&k==App.TICK) return; try{ int s=Math.max(1,Math.min(255,Math.round(255*a))); play.invoke(vib,shot.invoke(null,Long.valueOf(LEN[k]),Integer.valueOf(fine?s:-1)),as); }catch(Throwable x){ vib=null; } }
-    public boolean hasTilt(){ return grav!=null; } public float tilt(){ return tilt; } public void exit(){ finish(); } };
+    public boolean hasTilt(){ return grav!=null; } public float tilt(){ return tilt; } public float ppi(){ android.util.DisplayMetrics d=getResources().getDisplayMetrics(); return Math.abs(d.ydpi-d.densityDpi)<d.densityDpi*.4f?d.ydpi:d.densityDpi; } public void exit(){ finish(); } };
   // ---- drawing thread
   public void onSurfaceCreated(javax.microedition.khronos.opengles.GL10 g,javax.microedition.khronos.egl.EGLConfig c){ if(dead) return; try{ App a=new App(host); a.init(); app=a; last=0; }catch(Throwable e){ fail(e); } }
   public void onSurfaceChanged(javax.microedition.khronos.opengles.GL10 g,int w,int h){ W=w;H=h; scale=h>1200?.80f:1; detail=2; try{ String[] v=prefs.getString("pic15_"+h,"").split(" "); if(v.length==2){ scale=Float.parseFloat(v[0]); detail=Integer.parseInt(v[1]); } }catch(Throwable e){} if(app!=null){ app.r.scale=scale; app.r.detail=detail; } frames=0; }
