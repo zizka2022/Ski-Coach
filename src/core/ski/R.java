@@ -197,7 +197,7 @@ public final class R {
     // skiers first: they cover most of the close view
     common(skin,true); for(int k=0;k<cast.size();k++){Skier s=cast.get(k); if(s.visible&&s.ghost<=0){ if(!vis(s.b.pelvis.x,s.b.pelvis.y,s.b.pelvis.z,2.2f)) continue; skin.vs4("uC",s.col,6).f("uGhost",0); drawSk(s,skin);} }
     if(town!=null){ bindT(7,font); common(houseS,true).i("uFont",7).f("uNight",L.night).f("uFresh",L.snow).f("uCut",msaa>1?.1f:.5f); Gx.bindVertexArray(town.vao); Gx.enable(G.CULL_FACE); if(msaa>1) Gx.enable(0x809E); /* soft letters */ Homes hs=(Homes)town; float nr=detail==2?420:detail==1?240:130; for(int i=0;i<hs.cells.size();i++){ float[] q=hs.cellAt.get(i); if(!vis(q[0],q[1],q[2],q[3])) continue; int[] e=hs.cells.get(i); float dx=q[0]-eye.x,dz=q[2]-eye.z; int to_=Math.sqrt(dx*dx+dz*dz)-q[3]<nr?e[2]:e[1]; if(to_>e[0]) Gx.drawArrays(G.TRIANGLES,e[0],to_-e[0]); } Gx.disable(G.CULL_FACE); for(float[] q:town.part) if(vis(q[0],q[1],q[2],q[3])) Gx.drawArrays(G.TRIANGLES,(int)q[4],(int)q[5]); fineParts(detail==2?330:detail==1?200:110); Gx.disable(0x809E); }
-    common(obj,true).f("uSnowy",0).f("uWind",9); drawFolk(420); obj.f("uWind",0); drawCars(700); things(900); if(showTrees){ Gx.enable(0x809E); trees(); Gx.disable(0x809E); }
+    common(obj,true).f("uSnowy",0).f("uWind",9).f("uBlob",0); drawFolk(420); if(party!=null) party.spots(obj); obj.f("uWind",0); drawCars(700); things(900); if(showTrees){ Gx.enable(0x809E); trees(); Gx.disable(0x809E); }
     // snow
     bindT(1,tN);bindT(5,tH);bindT(7,wear);if(real!=null) bindT(6,tMap); boolean lt=real!=null&&real.lots!=null; if(lt) bindT(8,tLots);
     if(lt&&lotW!=real){ lotW=real; lotT=new boolean[ta.length/2]; for(int i=0;i<lotT.length;i++) lotT[i]=real.lots.near(to[i*2],to[i*2+1]-32); }

@@ -112,9 +112,9 @@ void main(){ float c=cos(aJ.x),s=sin(aJ.x); vec3 p=aP*aI.w; p.y*=aJ.w; float k=u
 //@obj.f
 #use common
 #use snow
-in vec3 vW; in vec3 vN; in vec4 vC; flat in vec4 vJ; out vec4 o; uniform float uSnowy;
+in vec3 vW; in vec3 vN; in vec4 vC; flat in vec4 vJ; out vec4 o; uniform float uSnowy; uniform float uBlob;
 const vec3 PAINT[8]=vec3[8](vec3(.80,.81,.82),vec3(.20,.21,.23),vec3(.55,.57,.60),vec3(.93,.93,.92),vec3(.38,.40,.43),vec3(.16,.26,.44),vec3(.55,.12,.12),vec3(.12,.12,.13));
-void main(){ vec3 n=normalize(vN); vec3 v=normalize(uEye-vW); if(uSnowy<.5&&dot(n,v)<0.) n=-n; float s=shadow(vW,n); float nl=max(dot(n,uSun),0.); vec3 alb=vC.rgb*vC.rgb; float coat=0.; if(uSnowy>.5) alb*=.8+.45*vJ.y; else if(vC.a<.5){ coat=1.; if(vC.a<.1){ vec3 q=PAINT[int(vJ.z+.5)&7]; alb*=q*q; } }
+void main(){ if(uBlob>.5){ o=vec4(0.,0.,0.,vC.a*vC.a*(1.-vJ.z)*.72); return; } vec3 n=normalize(vN); vec3 v=normalize(uEye-vW); if(uSnowy<.5&&dot(n,v)<0.) n=-n; float s=shadow(vW,n); float nl=max(dot(n,uSun),0.); vec3 alb=vC.rgb*vC.rgb; float coat=0.; if(uSnowy>.5) alb*=.8+.45*vJ.y; else if(vC.a<.5){ coat=1.; if(vC.a<.1){ vec3 q=PAINT[int(vJ.z+.5)&7]; alb*=q*q; } }
  vec3 c; float sn=uSnowy>.5?vC.a:0.;
  float back=max(dot(-n,uSun),0.)*.25*uSnowy; c=alb*(uSunCol*(nl+back)*s+ambient(n)*.95*(uSnowy>.5?(.45+.55*sn):1.)); 
  float gl=pow(max(dot(n,normalize(uSun+v)),0.),40.)*(1.-uSnowy)*.25; c+=uSunCol*gl*s; if(coat>0.){ float f=1.-max(dot(n,v),0.); c+=skyBase(reflect(-v,n))*(.05+.55*f*f*f*f); }

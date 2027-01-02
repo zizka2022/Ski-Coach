@@ -230,3 +230,13 @@ A fall is a slide on the hip, a seat in the snow or a roll, by cause and speed. 
 **How you hear it.** It gets louder and clearer as you come closer, and comes from the side where the terrace is. From a few hundred metres up only the bass gets through, as from any open-air party. Snow, wind and your skis stay louder while you ski. Small speakers can't play the lowest notes, so their overtones are added.
 
 **The dancers.** They follow the bars of the track: calm in the quiet part, hands up where it builds, jumping where the beat comes back. The moves are ours, kept to what works in ski boots.
+
+# The challenge "Turn shape is your brake" (version 1.26)
+
+**What it teaches.** Instructors call it controlling speed by turn shape: skis that point down the hill speed up, skis that point across it slow down, so a round, finished turn ends slower than it was in the middle. The lesson "A parallel turn, step by step" teaches the same, from the teaching sources listed above.
+
+**How it works here.** Ten turns on the steepest wide part of a run. The brake and the pulled skid do nothing there. A turn counts when you let go at the asked speed, with the skis turned at least 48 degrees across the hill. Letting go sooner counts as too fast, unless the edge of the piste is near. There is no ice in it, and letting go gives no extra speed.
+
+**What is exaggerated.** From about 46 degrees across the hill a held turn here takes off up to 2.6 m/s² more than gliding and air would. On snow the skis are pressed hardest there and slip a little, which slows a skier too, but we have no measurement for how much. The figure is our choice, so that you feel the turn slow you within a second or two.
+
+**Who wins.** On each of the 16 runs, test players who read the arc held 8 to 10 of 10 turns at 45, 40 and 35 km/h. Players who let go at 30 or 45 degrees, went straight or never changed sides came nowhere near a medal. Two runs are too gentle for it (18 Vrcholová and 19 Vodovodní cesta), and two made-up ones are too narrow.
