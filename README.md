@@ -14,9 +14,12 @@ An Android game you can ski down a mountain in, and a coach that shows you how t
 - **Watch your turns:** after a run you see your own fall, one of your carves and one of your skids again, slowly and from any side, with the same arrows as in the lessons.
 - **Someone to chase:** in a race you ski against your own best run, or against your usual pace on a run you have not raced yet.
 - **Live weather:** the Špindlerův Mlýn runs show the sun, clouds, snowfall, fog and wind there now, and the time of day. One tap on **Pick a run** gives you a clear sky instead.
+- **A party on the roof:** in the afternoons a DJ plays on the terrace in Svatý Petr and people dance in their ski boots. You hear the bass from up the slope and the tune when you get down. After a run that ends there, go up and dance with them. One switch in Settings turns the music off.
 - **Real winter birds:** you hear only birds that live in the Krkonoše, each in its own forest, month and weather. [SOURCES.md](SOURCES.md) lists them with their sources.
 - **Real physics:** turns, edge grip, glide, air drag and stopping follow published measurements. [SOURCES.md](SOURCES.md) shows the figures.
 - **Learn:** twelve lessons with a 3D skier. You see how to stand, where the weight goes and when to shift it, next to the usual mistakes. After five of them you try it yourself: in four your thumbs become your feet, and in one the coach calls a carve or a skid.
+
+![Dancing on the terrace in Svatý Petr](docs/party.jpg)
 
 ![The lesson on carving and skidding](docs/carve-and-skid.jpg)
 
@@ -24,7 +27,7 @@ You may use, change and share Ski Coach for free, but not commercially: see [Lic
 
 ## Install it on a Samsung tablet or phone
 
-**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.24.1, about 11 MB, for Android 8 or newer)
+**[Download the newest version](https://github.com/zizka2022/Ski-Coach/raw/main/download/SkiCoach.apk)** (version 1.25, about 13 MB, for Android 8 or newer)
 
 1. Open this page on the tablet and tap the link above. If the browser warns about the file type, tap **Download anyway**.
 2. Open the downloaded file. Find it in **My Files > Downloads** if it does not open by itself.
@@ -94,6 +97,7 @@ mkdir -p out && ./run.sh T6    # taps every button
 | `T44` | changes sides where the coach does on every run, and checks that the game calls it the right moment |
 | `T45` | skiers rush at buildings, walls, fences and cars at both ends of every run: nobody gets in, nobody gets stuck, and the way stays open |
 | `T47` | lets seven kinds of players lose balance, save it and fall, and watches every kind of fall: it stops, the skier gets up, the body never jumps or sinks into the snow |
+| `T48` | the party: when it is on, nobody jerks or stands in the floor, and the dancers keep to the beat of the music |
 | `T46` | skis the same slopes with carves, steered turns and skids, and checks that speed, slide and edge tell them apart and that the thumb is read right on phones and tablets |
 | `T37` | which birds may call where, when and in what weather. `T37 slopes` goes along every run |
 | `T20` | turn radius, forces, glide and stopping on an even slope. `T20 crowd` checks the other skiers |
@@ -107,7 +111,7 @@ Three settings help: `SIZE=1920x1200` tries another screen, `WXFILE=answer.json`
 | `src/core` | the game: physics (`Sim`), hills (`Hill`, `World`), drawing (`R`, `Geo`), screens (`App`, `Ui`), lessons (`Lessons`), the coach who skis ahead (`Lead`), the one you chase (`Pace`), your own turns again (`Review`), how a move feels (`Feel`), the thumb that carves or skids (`Pull`), the practice for both (`Both`), the brushes (`Brush`), what nobody can ski through (`Solid`) |
 | `src/android` | the Android part: window, touch, tilt, sound |
 | `src/desktop` | the PC test bench |
-| `assets` | 3D skier, font, shaders and the packed slopes (`spindl.bin`) |
+| `assets` | 3D skier, font, shaders, sounds, the dance track (`party.bin`) and the packed slopes (`spindl.bin`) |
 | `geodata` | the downloaded map and height data the slopes are made from |
 | `download` | the newest app, ready to install |
 | `tools` | scripts that make everything in `assets` and the icon |

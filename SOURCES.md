@@ -219,3 +219,14 @@ A fall is a slide on the hip, a seat in the snow or a roll, by cause and speed. 
 **Who falls.** Test players on nine runs, three times each: one who skids every turn never lost balance. An average one wobbled two or three times a run, and never fell from it when they let go within a third of a second. The same player without any correction fell about every second run. On the easiest two runs nobody fell this way, and neither did a player who changes sides where the coach does.
 
 **While you slide (version 1.24.1).** In the picture series of Spörri, Müller and Kröll nobody lies still: the arm that was thrown up comes down, the upper leg lifts and drops, and the body folds and opens again before it stops. So every part of the skier here hangs on a spring of its own and answers the bumps in the snow, harder when you are fast and the run is steep. How the arms, the legs and the head go differs from fall to fall. The size and number of the bumps are our choice. To get up, both hands push on the snow beside the hip, as ski schools teach it.
+
+# The party in Svatý Petr (version 1.25)
+**The real one.** The town's event calendar lists parties with a live DJ on the terrace above the six-seat chairlift in Svatý Petr, from 11 in the morning to 4 in the afternoon, on days through the winter (read on 2 January 2027). Pictures of the terrace were only looked at: string lamps with big bulbs, yellow chairs, parasols, a bar, people in hats, headbands and sunglasses. In the game it has no name, and nobody there is a real person.
+
+**When it is on.** Every day, which is more often than in real life. With live weather from 11 to 18 o'clock in Špindlerův Mlýn, and not at night, in heavy snowfall, rain or storm. With the weather set to always clear it is always on.
+
+**The music.** Our own track, written note by note in `tools/party.py` and made there from plain waves and noise: uplifting trance, 138 beats a minute, F minor, 64 bars that join up with their own beginning. It holds no sample, no preset and no melody of anyone else's. It has the licence of the rest of our work. `assets/party.bin` adds about 1.8 MB.
+
+**How you hear it.** It gets louder and clearer as you come closer, and comes from the side where the terrace is. From a few hundred metres up only the bass gets through, as from any open-air party. Snow, wind and your skis stay louder while you ski. Small speakers can't play the lowest notes, so their overtones are added.
+
+**The dancers.** They follow the bars of the track: calm in the quiet part, hands up where it builds, jumping where the beat comes back. The moves are ours, kept to what works in ski boots.
